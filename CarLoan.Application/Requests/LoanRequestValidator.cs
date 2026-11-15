@@ -20,17 +20,7 @@ public static class LoanRequestValidator
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        List<InputError> errors = [];
-
-        if (request.PurchasePrice <= 0)
-            errors.Add(new(nameof(LoanRequest.PurchasePrice), InputErrorKind.MustBePositive));
-        else if (request.PurchasePrice > MaximumPurchasePrice)
-            errors.Add(new(nameof(LoanRequest.PurchasePrice), InputErrorKind.TooLarge));
-
-        if (request.DownPayment < 0)
-            errors.Add(new(nameof(LoanRequest.DownPayment), InputErrorKind.MustNotBeNegative));
-        else if (request.PurchasePrice > 0 && request.DownPayment >= request.PurchasePrice)
-            errors.Add(new(nameof(LoanRequest.DownPayment), InputErrorKind.MustBeLessThanPurchasePrice));
+        List<InputError> errors = [.. ValidateAmounts(request.PurchasePrice, request.DownPayment)];
 
         if (request.LoanPeriodInMonths <= 0)
             errors.Add(new(nameof(LoanRequest.LoanPeriodInMonths), InputErrorKind.MustBePositive));
@@ -45,6 +35,24 @@ public static class LoanRequestValidator
 
         if (request.CarAgeInYears < 0)
             errors.Add(new(nameof(LoanRequest.CarAgeInYears), InputErrorKind.MustNotBeNegative));
+
+        return errors;
+    }
+
+    /// <summary>The <see cref="LoanRequest.PurchasePrice"/> and <see cref="LoanRequest.DownPayment"/> errors of a request.</summary>
+    internal static IReadOnlyList<InputError> ValidateAmounts(decimal purchasePrice, decimal downPayment)
+    {
+        List<InputError> errors = [];
+
+        if (purchasePrice <= 0)
+            errors.Add(new(nameof(LoanRequest.PurchasePrice), InputErrorKind.MustBePositive));
+        else if (purchasePrice > MaximumPurchasePrice)
+            errors.Add(new(nameof(LoanRequest.PurchasePrice), InputErrorKind.TooLarge));
+
+        if (downPayment < 0)
+            errors.Add(new(nameof(LoanRequest.DownPayment), InputErrorKind.MustNotBeNegative));
+        else if (purchasePrice > 0 && downPayment >= purchasePrice)
+            errors.Add(new(nameof(LoanRequest.DownPayment), InputErrorKind.MustBeLessThanPurchasePrice));
 
         return errors;
     }

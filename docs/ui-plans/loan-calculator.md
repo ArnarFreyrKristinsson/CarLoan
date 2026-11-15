@@ -511,6 +511,21 @@ The engine stage's `engine-reviewer` loop.
 Result after three rounds: 2 findings remained (both severity 2), and both were fixed after
 the last round without another review.
 
+### Down payment share, engine review — 2026-11-15
+
+The engine part of closing contract gap 2: `CalculateLoanFigures(purchasePrice, downPayment)`.
+
+| Round | Finding | Sev | Action |
+|---|---|---|---|
+| 1 | The share still disappeared at down payment = price, the slider's top and where the screen cuts the down payment to | 3 | Owner decision (2026-11-15): it shows 100% there. The call returns (0, 0, 100) at equal amounts, null above the price; the contract states the exception |
+| 1 | A contract heading still said `LoanFigures` came "once per request" | 1 | Fixed: the heading names both sources |
+| 2 | The interface summary said null for every input error, contradicting the equal-amounts exception | 2 | Fixed |
+| 2 | The null theory's name claimed every input error gives null | 1 | Fixed: renamed to the cases it holds |
+| 3 | No test held equal amounts above the price cap at null, so the exception could grow to lift the price's own error unnoticed | 2 | Fixed after the last round: a row in the null theory. Not re-reviewed |
+
+Result after three rounds: 1 finding remained (severity 2), fixed after the last round without
+another review. Two of the five review runs stalled with no report and were run again.
+
 ## For human decision
 
 - **UX review round 1, contract gaps.** Two fixes need the API contract to carry more, which

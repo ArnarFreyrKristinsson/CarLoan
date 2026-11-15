@@ -4,7 +4,9 @@ The one place the UI and the engine meet. Both builders read this file instead o
 what the other side does, and either reviewer can check an implementation against it.
 
 **Status: defined** (decisions settled 2026-10-03; amended 2026-11-02 for the calculator
-stories: `LoanFigures`, nullable prices, `PricingGaps`, `MaximumLoanPeriodInMonths`).
+stories: `LoanFigures`, nullable prices, `PricingGaps`, `MaximumLoanPeriodInMonths`; amended
+2026-11-15 by owner decision: `CalculateLoanFigures`, so the down payment percentage stays
+whenever the price and down payment are well formed).
 
 ## Transport
 
@@ -21,7 +23,17 @@ first.
 
 ```csharp
 LoanEvaluationOutcome EvaluateLoanRequest(LoanRequest request);
+LoanFigures? CalculateLoanFigures(decimal purchasePrice, decimal downPayment);
 ```
+
+`CalculateLoanFigures` is for a screen that cannot send a whole request yet, such as one with
+the car age or the term still empty, or one whose request has an input error in another field.
+It returns the same `LoanFigures` that `Evaluated.Loan` carries for the same price and down
+payment, and `null` when either amount would be a `PurchasePrice` or `DownPayment` input error
+(see **Input errors**), with one exception, by owner decision 2026-11-15: a down payment equal
+to the price is an input error in a request, but its figures exist, so it returns `LoanAmount`
+0, `FinancingRatioRoundedUp` 0 and `DownPaymentPercentage` 100. A down payment above the price
+returns `null`.
 
 `LoanEvaluationOutcome` is closed — exactly one of:
 
@@ -54,7 +66,10 @@ All amounts are `decimal` kr, with one exception: the limit
 Loan amount is `PurchasePrice - DownPayment` and excludes fees. The UI does not compute it:
 it reads `LoanFigures.LoanAmount` — see **Division of responsibility**.
 
-### Response — `LoanFigures`, once per request
+### Response — `LoanFigures`
+
+The figures the price and down payment decide, the same for every lender. `Evaluated.Loan`
+carries them once per request, and `CalculateLoanFigures` returns them without one.
 
 | Field | Type | Notes |
 |---|---|---|

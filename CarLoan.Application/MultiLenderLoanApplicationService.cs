@@ -26,6 +26,23 @@ public class MultiLenderLoanApplicationService(
         return new LoanEvaluationOutcome.Evaluated(EvaluateLoan(loan), LoanFigures.From(loan.Terms));
     }
 
+    /// <summary>
+    /// Only the price and the down payment decide the figures, so the term and the rate are
+    /// placeholders the figures never read.
+    /// </summary>
+    public LoanFigures? CalculateLoanFigures(decimal purchasePrice, decimal downPayment) =>
+        LoanRequestValidator.ValidateAmounts(purchasePrice, downPayment)
+            .All(error => PaysWholePrice(error, purchasePrice, downPayment))
+            ? LoanFigures.From(new LoanTerms(purchasePrice, downPayment, LoanPeriodInMonths: 0, InterestRate: 0m))
+            : null;
+
+    /// <summary>
+    /// A request needs something left to finance, so a down payment of the whole price is an input
+    /// error there. Its figures still exist: nothing financed, the whole price paid down.
+    /// </summary>
+    private static bool PaysWholePrice(InputError error, decimal purchasePrice, decimal downPayment) =>
+        error.Kind == InputErrorKind.MustBeLessThanPurchasePrice && downPayment == purchasePrice;
+
     private static Dictionary<string, LenderProfile> SnapshotProfiles(
         IReadOnlyDictionary<string, LenderProfile> lenderProfiles)
     {
