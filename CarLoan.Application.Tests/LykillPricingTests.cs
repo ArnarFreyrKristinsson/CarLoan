@@ -57,7 +57,6 @@ public class LykillPricingTests
     [Theory]
     [InlineData(998_500, 80.1, 19.9)]
     [InlineData(999_990, 80.1, 19.9)]
-    [InlineData(1_000_000, 80.0, 20.0)]
     [InlineData(1_002_000, 80.0, 20.0)]
     public void EvaluateLoanRequest_RoundsFinancingRatioUpToOneDecimal_WhenRatioHasMoreDecimals(
         decimal downPayment, decimal expectedRatio, decimal expectedDownPaymentPercentage)
@@ -68,6 +67,17 @@ public class LykillPricingTests
 
         figures.FinancingRatioRoundedUp.Should().Be(expectedRatio);
         figures.DownPaymentPercentage.Should().Be(expectedDownPaymentPercentage);
+    }
+
+    [Fact]
+    public void EvaluateLoanRequest_KeepsFinancingRatio_WhenRatioIsExactTenth()
+    {
+        // Stories, Language 4–5: rounding up leaves a ratio that is already a whole tenth alone.
+        // 4,000,000 of 5,000,000 is exactly 80.0%, shown as 80.0%, so 20.0% is the down payment.
+        var figures = Evaluate(_reference with { DownPayment = 1_000_000m }).Loan;
+
+        figures.FinancingRatioRoundedUp.Should().Be(80.0m);
+        figures.DownPaymentPercentage.Should().Be(20.0m);
     }
 
     [Fact]
