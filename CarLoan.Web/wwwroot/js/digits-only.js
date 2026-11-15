@@ -1,6 +1,6 @@
 // Keeps a text field to digits (US-6 AC11). The thousands dots are added as the user types and
-// are ignored when the value is read. A refused keystroke or paste
-// is never silent: a short note beside the field says why (N1, N9).
+// are ignored when the value is read. A refused keystroke or paste is never silent: a short note
+// beside the field says why (N1, N9).
 //
 // A paste is taken only when it reads as a whole Icelandic amount: digits, optionally grouped by
 // dots, optionally followed by a decimal comma (dropped) and "kr.". "5.000.000 kr." gives

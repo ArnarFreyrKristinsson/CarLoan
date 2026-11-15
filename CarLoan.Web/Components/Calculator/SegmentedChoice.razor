@@ -2,7 +2,7 @@
 
 <fieldset class="choice">
     <legend class="visually-hidden">@Legend</legend>
-    <div class="choice-options @(Options.Count > 2 ? "choice-options--many" : null)" style="--options: @Options.Count">
+    <div class="choice-options">
         @for (int index = 0; index < Options.Count; index++)
         {
             var option = Options[index];
@@ -10,7 +10,8 @@
             <input type="radio" class="choice-input" id="@id" name="@Name" disabled="@(!_isLive)"
                    checked="@IsSelected(option.Value)"
                    @onchange="() => SelectAsync(option.Value)" />
-            <label class="choice-option" for="@id">@option.Label</label>
+            @* data-label feeds the hidden semibold copy that keeps the pill's width (app.css). *@
+            <label class="choice-option" for="@id" data-label="@option.Label">@option.Label</label>
         }
     </div>
 </fieldset>

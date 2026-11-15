@@ -1,8 +1,9 @@
 # Loan calculator
 
 **Story:** US-1 to US-6 in `docs/spec/user-stories.md`
-**Status:** built; two contract gaps open for human decision; the 2026-11-15 change has not been
-through `ux-reviewer`
+**Status:** blocked on human decision. The 2026-11-15 change finished three review rounds with 4
+findings left: two contract gaps and the card's headings for human decision, and one declined by
+the owner.
 
 ## Story review settlement
 
@@ -156,8 +157,9 @@ Requested one step at a time, and each step was the requester's decision:
 
 What the screen does now:
 - **Choices.** Above the cards are the three vehicle types, then Nýr / Notaður. Each option is a
-  pill: 44 px tall, fully rounded, with a thin border. The selected pill has a blue border, a
-  light blue fill and bold blue text. Hovering an unselected pill turns its border blue (until
+  pill: 44 px tall, fully rounded, with a thin border and regular text. The selected pill has a
+  blue border, a light blue fill and semibold blue text; in high contrast it gets a thick
+  Highlight ring. Hovering an unselected pill turns its border blue (until
   now it was a blue tint, colour brief N1/S3).
 - **Choice layout.** Above 860 px the two sets follow the cards' columns, and Nýr / Notaður ends
   flush with the results card's right edge. At 860 px and below they share one line, Nýr /
@@ -169,7 +171,9 @@ What the screen does now:
 - **Top of the page.** The question, with the instruction on its own line under it. There is no
   header banner and no brand text; the theme toggle sits top right on the page background.
 - **Typing.** Price and down payment get their thousands dots as the user types, and the caret
-  stays after the same digit. Term and car age never reach four digits, so they show none.
+  stays after the same digit. The term field takes up to four digits (the engine's 1.200-month
+  bound), so a term of 1.000 or more is grouped too, while typing and after leaving the field.
+  Car age never reaches four digits.
 - **Rule messages.** They sit in their box with no visible heading. The heading stays as
   visually hidden text that names the region.
 - **Fee rate.** It shows every decimal it has: 1,125% for an electric car on 36–47 months, where
@@ -177,11 +181,11 @@ What the screen does now:
 
 | ID | How the change satisfies it |
 |---|---|
-| N1 / S3 | The selected type and condition read at a glance: filled, blue-edged and bold. A typed amount shows its grouping as it is typed, so 5.000.000 and 500.000 can be told apart before the field is left. |
+| N1 / S3 | The selected type and condition read at a glance: filled, blue-edged and semibold against regular text. A typed amount shows its grouping as it is typed, so 5.000.000 and 500.000 can be told apart before the field is left. |
 | N2 | The reading order is unchanged: the car (type, new or used, age, price), then the financing. The options name the choice in the user's own words ("Bensín eða dísil", "Notaður"), which is why the labels could go. Whether that holds for real people is for user test (below). |
-| N3 / S6 / S7 | The dots are the only text the screen changes while a field has focus. The digits, and so the value, are only ever the user's (US-6 AC13), and the caret stays after the digit just typed. |
+| N3 / S6 / S7 | The dots are the only text the screen changes while a field has focus. The digits, and so the value, are only ever the user's (US-6 AC13), and the caret stays after the digit just typed. Every pill is as wide as its semibold label from the start, so selecting one never widens it or rewraps the row (review round 1). |
 | N4 / S1 | The two choices are still one component, and the pills share the theme toggle's shape and hover. Two places no longer match: the choices no longer share the fields' label-left shape (the 2026-11-10 N4/S1 row no longer holds), and the card's first group has no heading while the second keeps "Fjármögnun" (for human decision, below). |
-| N5 / S5 | Not changed. A typed dot still gets "Punktarnir bætast við sjálfkrafa.", which is now literally what happens. |
+| N5 / S5 | In the krónur fields a typed dot still gets "Punktarnir bætast við sjálfkrafa.", which is now literally what happens. In the term and car age a typed dot means a decimal point, so it gets "Aðeins heilar tölur, án kommu." (review round 1; the term used to get the dots note). |
 | N6 / S8 | Every input and figure is still on one screen. The choices' names are no longer visible, but their options are (for user test). |
 | N7 / S2 | Pills are 44 px tall. Below 420 px the type options no longer stack (the 2026-11-02 fix); they wrap as pills instead. The hidden legends keep each group named for assistive technology. |
 | N8 | Less chrome: no banner, no brand line, no labels on the choices and no heading over the messages. Nothing was added. |
@@ -194,7 +198,17 @@ Needs user test, from this change:
 - whether, with no header, people know the figures are Lykill's before they reach the status
   line or the footnote;
 - whether Nýr / Notaður, flush right and apart from the types, is seen as part of the same set of
-  questions.
+  questions. On wide screens it sits above the results column while the car age it reveals is
+  in the input card; at 860 px and below, once the row wraps, the gap between the two sets is
+  the same as between pills in a set (review round 1);
+- whether a petrol, hybrid or used-car buyer who misses the unlabelled pills reads off the
+  starting payment, which is electric and new, the lowest rate and fee (review round 1);
+- whether, when a loan is declined, people take the refusal as Lykill's: neither the badge nor
+  the messages name Lykill, only the footnote does (review round 1);
+- whether, in the light theme, a hovered pill (blue border) is mistaken for the selected one,
+  whose soft fill is faint on the page background (review round 1);
+- whether, with no visible heading, the amber messages after the "can't calculate" reasons are
+  read as what to change rather than as more reasons (review round 1).
 
 ## Acceptance criteria
 
@@ -322,11 +336,65 @@ selected).
 | S2 / N7 | Pill height and wrapping | 2.75rem (44 px) minimum. The options wrap, and at 860 px and below the condition pair wraps as one, flush right. |
 | N4 / S1 | Older claims in this plan against the screen | Two no longer describe it: the 2026-11-10 row saying the choices share the fields' label-left shape, and the 2026-11-02 fix that stacks the types below 420 px. They are recorded here, not rewritten. |
 | US-2 AC1, Language 6 | Fee rate format | Fixed: the rate shows all its decimals (1,125%, not 1,13%). |
-| — | CSS left without effect | `.choice .field-label` and its `@container (min-width: 31rem)` float, `.choice + .field`, the 420 px `.choice-options--many` stacking rule and the `--options` property no longer match anything or do anything. Harmless; left for a cleanup pass. |
+| — | CSS left without effect | `.choice .field-label` and its `@container (min-width: 31rem)` float, `.choice + .field`, the 420 px `.choice-options--many` stacking rule and the `--options` property no longer matched anything or did anything. Removed after review round 1, with the class and style that fed them. |
 
-Not reviewed: no `ux-reviewer` round has run on this change.
+After review round 1 (2026-11-15), on the running screen in headless Edge:
+- **Pill widths.** For each window width, every pill was selected in turn while each pill's
+  width, the number of pill rows and the cards' top edge were measured.
+  - Windows Edge maps Segoe UI 500 and 600 to the same face, so the pills never changed width
+    there. The finding shows with a font whose 500 and 600 differ.
+  - With Arial forced, the measurement ran at 1366, 1024, 860, 760, 700, 640, 600, 560 and
+    520 px, which covers one, two and three pill rows. Before the fix, every selection changed
+    the pill widths ("Tengiltvinnbíll" 133 to 144 px). After it, nothing changed at any width.
+  - Headless Edge does not lay out windows narrower than about 500 px, so phone widths were not
+    measured. The fix does not depend on width.
+- **Look.** Screenshots at 1366 px show the pills as before, labels centred.
+- **Term dot note.** Checked from the code, not typed on the screen.
+
+After review round 2, with the same measurement in three modes: the page as served, Arial forced,
+and the stylesheet's forced-colors rules applied as if high contrast were on. At 1366, 1024, 860,
+700, 560 and 520 px, no selection changed a pill's width or height, the pill rows or the cards'
+top edge, in any mode. Every resting pill now computes weight 400 and every selected one 600.
+Before the ring, the high-contrast 3 px border made a selected pill 1 px wider even with the
+padding reduced to match, because the 1.5 px resting border is drawn as 1 px at this zoom.
+Screenshots show the regular and semibold labels clearly apart, and the ring at the pill's own
+size.
 
 ## Review rounds
+
+### Vehicle choices, round 3 — 2026-11-15
+Round 2's fixes held and nothing new was found.
+
+**Result after three rounds:** 4 findings remain, all carried over from round 1 and none
+caused by the round fixes:
+1. The car-age message names nothing to change in the over-80% band (AC US-5 AC3, N9;
+   severity 3). Contract gap 1, for human decision.
+2. Delete does nothing at a thousands dot, and Backspace steps over it (S7/N3, N4/S1;
+   severity 2). Declined by the owner.
+3. "x% af kaupverði" disappears without `LoanFigures` (AC US-6 AC4; severity 2). Contract gap 2,
+   for human decision.
+4. The card's first group has no heading while the second keeps "Fjármögnun" (S1/N4;
+   severity 1). For human decision.
+
+### Vehicle choices, round 2 — 2026-11-15
+Round 1's fixes held. Its four open findings carried over unchanged: the car-age message (3) and
+the disappearing down-payment share (2) are the contract gaps, the Delete key at a dot (2) is
+declined by the owner, and the card's headings (1) are for human decision.
+
+| Finding | Rule | Severity | Action |
+|---|---|---|---|
+| Segoe UI draws 500 as semibold, so on Windows the selected pill was no heavier than the rest, and the plan's "bold" selected state rested on colour alone | N1/S3, S2/N7, plan vs screen | 2 | Fixed: pills rest at 400, so the 600 label is heavier on every platform; the width copy already reserves it. Measured and seen (self-check) |
+| In high contrast a selected pill's border doubled to 3 px, so it still widened and could rewrap the row | S7/N3, plan vs screen | 1 | Fixed: the selection is a 3 px Highlight ring drawn over the pill's own border, taking no space at any zoom; focus keeps its outline. Measured with the forced-colors rules applied (self-check) |
+
+### Vehicle choices, round 1 — 2026-11-15
+| Finding | Rule | Severity | Action |
+|---|---|---|---|
+| A used car aged 12–19 at over 80% is told no term is possible, with nothing to change, though an 80% loan would allow one | AC US-5 AC3, N9 | 3 | For human: contract gap 1, open since 2026-11-02. Not caused by this change |
+| At a thousands dot, Delete removes the dot and gets it back, so nothing happens; Backspace steps over it | S7/N3, N4/S1 | 2 | Declined (owner decision, 2026-11-15): the owner judged that a field staying the same is fine at a dot, and that making the key skip the dot to delete the digit past it does not make sense. Still counts as remaining |
+| The term field took the thousands note: a typed "2.5" said the dots are added automatically, never true for 6–84 months; the plan said the term never reaches four digits | N9/S5, plan vs screen | 2 | Fixed: the note follows `IsAmount`, so the term and car age get "Aðeins heilar tölur, án kommu."; the plan's claim is corrected (the term is grouped from 1.000) |
+| "x% af kaupverði" disappears whenever the engine returns no `LoanFigures` | AC US-6 AC4 | 2 | For human: contract gap 2, open since 2026-11-02. Not caused by this change |
+| A selected pill turns semibold and widens, which can rewrap the row and move the cards | S7/N3 | 1 | Fixed: an invisible semibold copy of each label gives every pill its selected width from the start; measured stable (self-check) |
+| The card's first group has no heading while the second keeps "Fjármögnun" | S1/N4 | 1 | For human: already listed below; comes from the requested removal of "Bíllinn" |
 
 ### Less scrolling, round 3 — 2026-11-10
 | Finding | Rule | Severity | Action |
@@ -461,6 +529,12 @@ the last round without another review.
 - **The input card's headings (2026-11-15).** With "Bíllinn" removed by request, the card's
   first group (car age, price) has no heading, while the second keeps "Fjármögnun" (S1/N4).
   Either both groups go without a heading, or the first gets one back. Left as requested.
+  Reported again in review round 1 of the change, severity 1.
+- **Dots while typing and US-6 AC13 (2026-11-15).** AC13 says the screen shall not change a
+  value while the user is still typing it. The dots added while typing change the text in the
+  field but never a digit. `ux-reviewer` counts AC13 as met, since Language 2 asks for that
+  format. If "value" means the text in the field, the story and the requested behaviour
+  disagree, and one of them has to change. The story is left as it is.
 - **Story 12, car age counting.** `lykill.md` §4.3 does not say what the car's age is counted
   from (first registration or model year) or how part years round. That decides C1/C2 near a
   limit. It belongs in `lykill.md`, then in the field's help text.

@@ -169,7 +169,8 @@
 
     protected override void OnParametersSet()
     {
-        // Never rewrite what the user is typing (US-6 AC13); show the settled value otherwise.
+        // Never change the number the user is typing (US-6 AC13); show the settled value otherwise.
+        // The thousands dots added while typing are digits-only.js's, and never change a digit.
         if (!_isEditing)
             _text = Value is decimal value ? IcelandicFormat.Number(value) : string.Empty;
     }
@@ -184,8 +185,9 @@
         {
             digitsOnly = Labels.DigitsOnly,
             noDecimals = Labels.NoDecimals,
-            // Only a field long enough for thousands shows dots; elsewhere a dot is a decimal point.
-            dotsAreAdded = MaxDigits > 3 ? Labels.DotsAreAdded : Labels.NoDecimals,
+            // Only a krónur amount is typed with thousands dots. In the months and years fields a
+            // typed dot means a decimal point, so it gets the whole-number note.
+            dotsAreAdded = IsAmount ? Labels.DotsAreAdded : Labels.NoDecimals,
             // An example that fits the field: an amount only where amounts go.
             pasteRefused = IsAmount ? Labels.PasteRefused : Labels.PasteRefusedWholeNumber,
             tooManyDigits = Labels.TooManyDigits,
