@@ -36,8 +36,6 @@
         </div>
 
         <div class="group">
-            <h3 class="group-title">Fjármögnun</h3>
-
             <SliderField Id="down-payment" Label="@Labels.DownPayment" Unit="kr." FormatValue="IcelandicFormat.Krona" IsAmount="true"
                          MaxDigits="AmountDigits" Min="DownPaymentSliderMin" Max="@(_price ?? DownPaymentSliderMin)"
                          Step="DownPaymentSliderStep" SliderDisabled="@(_price is null or < DownPaymentSliderMin)"
@@ -107,6 +105,10 @@
 
     private LoanEvaluationOutcome? _outcome;
     private ResultView _view = default!;
+
+    // The figures the price and down payment decide alone, so the down payment's share stays
+    // while another field is empty or has an error (docs/api-contract.md, CalculateLoanFigures).
+    private LoanFigures? _amountFigures;
 
     private bool _downPaymentHighlighted;
     private string? _downPaymentNotice;
@@ -201,6 +203,10 @@
             : null;
 
         _view = ResultView.From(_outcome, missing, _category != RequestedVehicleCategory.PetrolOrDiesel);
+
+        _amountFigures = _price is decimal price && _downPayment is decimal downPayment
+            ? Engine.CalculateLoanFigures(price, downPayment)
+            : null;
     }
 
     // The UI's own check stops at "filled in" (docs/api-contract.md); ranges are the engine's.
@@ -220,7 +226,7 @@
             : null;
 
     private string? DownPaymentShare =>
-        _view.Loan is LoanFigures loan ? $"{IcelandicFormat.Ratio(loan.DownPaymentPercentage)} af kaupverði" : null;
+        _amountFigures is LoanFigures loan ? $"{IcelandicFormat.Ratio(loan.DownPaymentPercentage)} af kaupverði" : null;
 
     // US-6 AC8: mark the longest allowed term when it falls inside the slider, short of its end.
     private decimal? TermMarker =>

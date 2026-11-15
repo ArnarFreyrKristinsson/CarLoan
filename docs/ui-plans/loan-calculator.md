@@ -1,9 +1,10 @@
 # Loan calculator
 
 **Story:** US-1 to US-6 in `docs/spec/user-stories.md`
-**Status:** blocked on human decision. The 2026-11-15 change finished three review rounds with 4
-findings left: two contract gaps and the card's headings for human decision, and one declined by
-the owner.
+**Status:** built and reviewed. The owner settled three of the four findings left by the vehicle
+choices change on 2026-11-15 (contract gap 2, the card's headings, and AC13), and declined a
+fourth; the change that followed had no review findings. Contract gap 1 is still open for human
+decision.
 
 ## Story review settlement
 
@@ -210,6 +211,33 @@ Needs user test, from this change:
 - whether, with no visible heading, the amber messages after the "can't calculate" reasons are
   read as what to change rather than as more reasons (review round 1).
 
+### Change: the down payment's share stays, and no headings in the card (2026-11-15)
+
+Owner decisions on the findings left by the vehicle choices change:
+- **Contract gap 2:** the share is kept when there are no `LoanFigures`. The engine gained
+  `CalculateLoanFigures(purchasePrice, downPayment)`, and the screen reads "x% af kaupverði" from
+  it whenever the price and down payment are filled in, whatever the other fields hold. At a down
+  payment equal to the price it reads "100,0% af kaupverði" (owner decision); above the price, or
+  with the price empty, there is no share.
+- **Headings:** "Fjármögnun" is removed too, so neither group in the card has a heading. The line
+  between the groups stays. The 2026-11-14–15 "Input card" line and its N4/S1 row above no longer
+  describe the screen on this point; they are recorded here, not rewritten.
+- **US-6 AC13:** the dots added while typing do not change the value ("It's the same value"), so
+  AC13 is met.
+
+| ID | How the change satisfies it |
+|---|---|
+| N1 / S3 | The share answers every change of the price or down payment, including while the car age or term is empty, so the down payment's effect is seen before the loan can be priced. |
+| N3 / S6 / S7 | The share's line is reserved under the label, so it coming or going moves nothing. |
+| N4 / S1 | The card's two groups now match: neither has a heading, and one divider line separates the car from the financing. |
+| N6 / S8 | The share no longer vanishes when the user switches to a used car, so they need not remember it while entering the age. |
+| N8 | One heading fewer; nothing added. |
+| N2, N5, N7 / S2, N9, N10, S4, S5 | Not changed. The share keeps its words and format, and stays the hint describing both the field and its slider. |
+
+Needs user test, from review round 1: whether people see a contradiction between the share
+beside the down payment and the "—" the waiting results show for the financing ratio and loan
+amount while the car age or term is empty.
+
 ## Acceptance criteria
 
 Checked against the running screen (2026-11-02) by driving it through each state and reading
@@ -245,13 +273,13 @@ re-driven on the screen.
 | US-6 AC1 | Price, down payment and term each have a slider and a typed field, kept in sync. |
 | US-6 AC2 | Sliders and choices re-evaluate on every movement, with no button. |
 | US-6 AC3 | Typing re-evaluates after a 600 ms pause or on leaving the field. |
-| US-6 AC4 | The down payment shows in kr. and as "x% af kaupverði" (engine's figure). |
+| US-6 AC4 | The down payment shows in kr. and as "x% af kaupverði" (engine's figure). Since 2026-11-15 the share stays while another field is empty or has an error, and reads 100,0% at a down payment equal to the price (checked on the running screen). |
 | US-6 AC5–7 | Price 900.000–20.000.000 in 50.000 steps. Down payment 150.000 up to the price. Term 6–84. |
 | US-6 AC8–9 | Marker "Hámark 48 mán." at the longest allowed term when it is below 84. The slider moves past it freely; the fill turns amber past the marker and the rule message appears. |
 | US-6 AC10 | Nothing but the user changes the term. |
 | US-6 AC11 | Only digits can be typed; in the krónur fields the thousands dots are added as the user types (2026-11-15). A paste keeps the digits before a decimal comma, and the fields take no more digits than the engine's bounds need. |
 | US-6 AC12 | Typed 3 months: kept, slider at 6, T4 message. Typed 100.000 kr. down: kept, A2 message. Typed 35.000.000 kr.: kept, slider at its 20.000.000 end. |
-| US-6 AC13 | The number in a field is never changed while it has focus. Only the thousands dots are added as the user types, with the caret kept after the same digit (2026-11-15). A typed price of "4" left the down payment at 1.000.000 during the pause. |
+| US-6 AC13 | The number in a field is never changed while it has focus. Only the thousands dots are added as the user types, with the caret kept after the same digit (2026-11-15). A typed price of "4" left the down payment at 1.000.000 during the pause. The owner settled on 2026-11-15 that the dots do not change the value, so they meet AC13. |
 | US-6 AC14 | Price slider to 900.000: the down payment drops to 900.000 and is highlighted, with a note. Price back to 5.000.000: it returns to 1.000.000, also with a note (human decision). |
 | US-6 AC15 | A typed 6.000.000 kr. down payment on 5.000.000 shows "no loan" while in the field, and comes down to 5.000.000, highlighted, on leaving it. |
 
@@ -360,7 +388,31 @@ padding reduced to match, because the 1.5 px resting border is drawn as 1 px at 
 Screenshots show the regular and semibold labels clearly apart, and the ring at the pill's own
 size.
 
+### Self-check: the down payment's share and no headings (2026-11-15)
+
+Driven on the running screen in headless Edge (1366 px, the system's dark theme), reading the
+share, the field's `aria-describedby` and the card's headings in each state:
+
+| State | Share under "Útborgun" |
+|---|---|
+| Start (5.000.000, 1.000.000, 60 months) | 20,0% af kaupverði |
+| Used, car age empty | 20,0% af kaupverði (it vanished here before) |
+| Used, age 5, term empty | 20,0% af kaupverði (it vanished here before) |
+| Down payment typed to 5.000.000 | 100,0% af kaupverði, beside "Útborgunin nær yfir allt kaupverðið…" |
+| 6.000.000 typed, still in the field | none |
+| After leaving it, cut to 5.000.000 | 100,0% af kaupverði |
+| Price emptied | none |
+
+When the share is empty, the field and slider are described by nothing, and when it shows, by the
+hint. The card has only its visually hidden "Forsendur" heading. Screenshots at 1366 and 390 px
+show the divider line between price and down payment, with even spacing above and below it.
+Nothing needed fixing.
+
 ## Review rounds
+
+### Down payment share and headings, round 1 — 2026-11-15
+No findings. The reviewer noted that the "Acceptance criteria" heading had been lost when the
+change section was inserted; it is restored.
 
 ### Vehicle choices, round 3 — 2026-11-15
 Round 2's fixes held and nothing new was found.
@@ -533,7 +585,9 @@ another review. Two of the five review runs stalled with no report and were run 
   1. A `CarAge` failure should say which band it is in (above the used-car threshold or not), so
      the message can name the 80% threshold and offer "raise the down payment" in the C1 band
      only. Comparing the ratio to the threshold in the UI would be eligibility logic.
-  2. The down payment percentage should be available whenever the price and down payment are
+  2. **Settled 2026-11-15:** the owner chose to keep the share, and the contract gained
+     `CalculateLoanFigures` (see the change of that date). As first raised: the down payment
+     percentage should be available whenever the price and down payment are
      valid, so "x% af kaupverði" never disappears. Two parts differ. With the down payment at or
      above the price, or another value out of bounds, the engine answers `InvalidRequest`, which
      could carry the figures. With an empty field, such as the car age just after switching to used,
@@ -541,11 +595,12 @@ another review. Two of the five review runs stalled with no report and were run 
      either a separate figures call on the contract or a request that allows a missing value.
 
 
-- **The input card's headings (2026-11-15).** With "Bíllinn" removed by request, the card's
-  first group (car age, price) has no heading, while the second keeps "Fjármögnun" (S1/N4).
-  Either both groups go without a heading, or the first gets one back. Left as requested.
-  Reported again in review round 1 of the change, severity 1.
-- **Dots while typing and US-6 AC13 (2026-11-15).** AC13 says the screen shall not change a
+- **The input card's headings (2026-11-15). Settled the same day:** the owner removed
+  "Fjármögnun" too, so both groups go without a heading. As first raised: with "Bíllinn" removed
+  by request, the card's first group (car age, price) has no heading, while the second keeps
+  "Fjármögnun" (S1/N4). Reported again in review round 1 of the change, severity 1.
+- **Dots while typing and US-6 AC13 (2026-11-15). Settled the same day:** the owner judged that
+  a dot does not change the value, so AC13 is met and the story stays. As first raised: AC13 says the screen shall not change a
   value while the user is still typing it. The dots added while typing change the text in the
   field but never a digit. `ux-reviewer` counts AC13 as met, since Language 2 asks for that
   format. If "value" means the text in the field, the story and the requested behaviour
