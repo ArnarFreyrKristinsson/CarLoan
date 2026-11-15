@@ -38,3 +38,17 @@ Excused mutants. Is the argument right, that no valid input can tell the two ver
 Agent-written tests. Does each expected value trace back to the lender's terms in docs/rules/?
 
 - none yet
+
+## Sample 2026-11-15
+
+Result: _not checked yet_
+
+Excused mutants. Is the argument right, that no valid input can tell the two versions apart?
+
+- [ ] CarLoan.Application/Mapping/LoanRequestMapper.cs:14 Statement mutation: ArgumentOutOfRangeException.ThrowIfNegative(request.CarAgeInYears); -> ;
+      Excuse: the guard is a no-op for any CarAgeInYears >= 0, and a negative age still throws ArgumentOutOfRangeException from Car's constructor (Guard.NonNegative), so only the exception's ParamName and message wording differ.
+
+Agent-written tests. Does each expected value trace back to the lender's terms in docs/rules/?
+
+- [ ] `CarLoan.Domain.Tests/LenderProfileTests.cs`: Constructor_ThrowsArgumentNullExceptionNamingRules_WhenRulesIsNull
+      Written to kill: CarLoan.Domain/Guards/Guard.cs:35 Statement mutation: ArgumentNullException.ThrowIfNull(values, parameterName); -> ;
