@@ -271,9 +271,28 @@ button:focus-visible {
         gap: 0.5rem;
     }
 
-    /* Nýr / Notaður ends flush with the right edge of the full-width card below. */
+    /* The category pills join the shared line themselves, so when the last of them wraps,
+       Nýr / Notaður can still sit beside it instead of a whole row below. The fieldset keeps its
+       hidden legend and stays the group's name. Nýr / Notaður stays one box, so the pair never
+       splits across lines. */
+    .vehicle-choices .choice:first-child,
+    .vehicle-choices .choice:first-child .choice-options {
+        display: contents;
+    }
+
+    /* Nýr / Notaður ends flush with the right edge of the full-width card below. On a shared line
+       it keeps at least twice the gap between pills of one set, so the two sets read apart. */
     .vehicle-choices .choice:last-child {
         margin-left: auto;
+        padding-left: 0.5rem;
+    }
+}
+
+/* On phones, slimmer pills leave room for Nýr / Notaður beside the last vehicle type. They stay
+   44 px tall and wider than they are tall. */
+@media (max-width: 440px) {
+    .vehicle-choices .choice-option {
+        padding-inline: 0.75rem;
     }
 }
 
@@ -668,9 +687,11 @@ button:focus-visible {
     margin: 0;
 }
 
-/* A column, so the hidden copy below sits under the label and only adds width. */
+/* A column, so the hidden copy below sits under the label and only adds width. Inline, so that a
+   browser which does not apply `display: contents` to the type set's fieldset (narrow screens,
+   below) wraps the pills like words rather than stacking them; as flex items they lay out the same. */
 .choice-option {
-    display: flex;
+    display: inline-flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;

@@ -204,8 +204,9 @@
 
         _view = ResultView.From(_outcome, missing, _category != RequestedVehicleCategory.PetrolOrDiesel);
 
-        _amountFigures = _price is decimal price && _downPayment is decimal downPayment
-            ? Engine.CalculateLoanFigures(price, downPayment)
+        // An empty down payment shows the share of none, as a typed 0 does (owner decision, 2026-11-15).
+        _amountFigures = _price is decimal price
+            ? Engine.CalculateLoanFigures(price, _downPayment ?? 0m)
             : null;
     }
 

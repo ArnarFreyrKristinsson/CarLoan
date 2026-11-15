@@ -238,6 +238,45 @@ Needs user test, from review round 1: whether people see a contradiction between
 beside the down payment and the "—" the waiting results show for the financing ratio and loan
 amount while the car age or term is empty.
 
+### Change: a share for an empty down payment, and Nýr / Notaður beside the last type (2026-11-15)
+
+Requested by the owner, with both details chosen by them:
+- **Empty down payment.** The share shows "0,0% af kaupverði", as a typed 0 does. The screen
+  asks `CalculateLoanFigures` for a down payment of 0 while the field is empty; the results still
+  ask for the down payment.
+- **Nýr / Notaður below 860 px.** When the vehicle types wrap and "Rafmagn eða vetni" starts a
+  line, Nýr / Notaður sits on that line, flush right, instead of a line below. Where the types
+  fit on one line and Nýr / Notaður does not (about 560–700 px), it keeps its own line, flush
+  right, as before.
+
+How: below 860 px the type set's fieldset and its option row are `display: contents`, so the type
+pills flow in the shared row themselves. Nýr / Notaður stays one box, so the pair never splits. On
+a shared line it keeps a gap of at least 1rem from the types, twice the gap between pills of one
+set. Below 440 px every pill's side padding drops from 1.1rem to 0.75rem, so the pair fits beside
+"Rafmagn eða vetni" on 375–430 px phones. The 2026-11-14–15 "Choice layout" line no longer
+describes the screen on this point; it is recorded here, not rewritten.
+
+| ID | How the change satisfies it |
+|---|---|
+| N1 / S3 | Every down payment state now shows its share, so emptying the field shows at once what it means for the share. |
+| N2 | Same words. The order is unchanged: the types, then new or used. |
+| N3 / S6 / S7 | The share's line was already reserved, so it showing for an empty field moves nothing. Pills keep their selected width from the start, so selecting one never rewraps the line, now shared by both sets. |
+| N4 / S1 | The two sets keep one pill shape. On a shared line the wider gap keeps the sets apart, and each set still shows one selected pill. |
+| N5 / S5 | Not changed. |
+| N6 / S8 | On phones the choices take one line fewer, so more of the card is in view with them. |
+| N7 / S2 | Pills stay 44 px tall, and the narrowest, "Nýr", is about 53 px wide. Both sets are still native radio groups named by their hidden legends: checked in Edge's accessibility tree at 390 px, where the type set's fieldset is `display: contents`. Arrow keys still move within a set. |
+| N8 | Nothing added; one row fewer on phones. |
+| N9, N10, S4 | Not changed. |
+
+Needs user test, from this change:
+- whether "0,0% af kaupverði" under an empty field reads as "no down payment" or as a fault;
+- whether, on a phone, Nýr / Notaður beside "Rafmagn eða vetni" is read as a separate question,
+  not as two more vehicle types. In the starting state on a 375–520 px phone both selected pills
+  ("Rafmagn eða vetni" and "Nýr") share line 2 and line 1 has none, so the test should include
+  whether that line reads as one group with two selections (review round 1);
+- on an iPhone (Safari, San Francisco): that the pair sits beside "Rafmagn eða vetni" as measured
+  in Edge, and the type pills flow in the line (review round 1).
+
 ## Acceptance criteria
 
 Checked against the running screen (2026-11-02) by driving it through each state and reading
@@ -273,7 +312,7 @@ re-driven on the screen.
 | US-6 AC1 | Price, down payment and term each have a slider and a typed field, kept in sync. |
 | US-6 AC2 | Sliders and choices re-evaluate on every movement, with no button. |
 | US-6 AC3 | Typing re-evaluates after a 600 ms pause or on leaving the field. |
-| US-6 AC4 | The down payment shows in kr. and as "x% af kaupverði" (engine's figure). Since 2026-11-15 the share stays while another field is empty or has an error, and reads 100,0% at a down payment equal to the price (checked on the running screen). |
+| US-6 AC4 | The down payment shows in kr. and as "x% af kaupverði" (engine's figure). Since 2026-11-15 the share stays while another field is empty or has an error, and reads 100,0% at a down payment equal to the price (checked on the running screen). With the field empty it reads 0,0%, as a typed 0 does (owner decision, 2026-11-15). |
 | US-6 AC5–7 | Price 900.000–20.000.000 in 50.000 steps. Down payment 150.000 up to the price. Term 6–84. |
 | US-6 AC8–9 | Marker "Hámark 48 mán." at the longest allowed term when it is below 84. The slider moves past it freely; the fill turns amber past the marker and the rule message appears. |
 | US-6 AC10 | Nothing but the user changes the term. |
@@ -408,7 +447,41 @@ hint. The card has only its visually hidden "Forsendur" heading. Screenshots at 
 show the divider line between price and down payment, with even spacing above and below it.
 Nothing needed fixing.
 
+### Self-check: empty down payment and Nýr / Notaður beside the last type (2026-11-15)
+
+Driven on the running screen in headless Edge (Segoe UI). Down payment: typed 149.000, 100.000, 1
+and 0, then emptied; the share read 2,9%, 2,0%, 0,0%, 0,0% and, empty, 0,0%, both while in the field
+and after leaving it.
+
+Pill positions measured with phone emulation (overlay scrollbars) and desktop widths:
+
+| Width | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| 760–860 px | three types, Nýr / Notaður | | |
+| 560–700 px | three types | Nýr / Notaður, flush right | |
+| 375–520 px | Bensín, Tengiltvinnbíll | Rafmagn eða vetni … Nýr / Notaður | |
+| 360 px, 320 px | Bensín, Tengiltvinnbíll | Rafmagn eða vetni | Nýr / Notaður, flush right |
+
+At 360 and 320 px the pair needs about 5 px more than the line has, so it keeps its own line, as
+before. At 390 px the pair fits only with the slimmer pills: with the old padding it missed by
+under a pixel. Other fonts (San Francisco, Roboto) were not measured, so the widths where the pair
+fits may shift a little on real phones. Edge's accessibility tree at 390 and 1366 px: group "Tegund
+bíls" and group "Nýr eða notaður", each holding its radios. ArrowLeft on the selected type moved to
+the previous type. Safari and Firefox were not checked.
+
+After review round 1: a browser that does not apply `display: contents` to a fieldset would have
+stacked the type pills in a column. The pills are now `inline-flex`, which lays out the same as
+flex items (re-measured at every width above, no change). With the fieldset forced back to a block
+at 390 px, the pills wrap two to a line, 44 px tall, touching with no gap: plainer, but not a
+column.
+
 ## Review rounds
+
+### Empty down payment and Nýr / Notaður, round 1 — 2026-11-15
+No findings. Not verified by review or self-check: Safari, Firefox and the phones' own fonts. The
+reviewer pointed out that a browser not applying `display: contents` to the fieldset would stack
+the type pills; the pills were made `inline-flex` so they wrap instead (self-check above). That
+change was not re-reviewed.
 
 ### Down payment share and headings, round 1 — 2026-11-15
 No findings. The reviewer noted that the "Acceptance criteria" heading had been lost when the
