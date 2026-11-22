@@ -45,6 +45,7 @@ internal static class LenderSettingsReader
             if (property.Set is null && !constructorParameters.Contains(property.Name))
             {
                 typeInfo.Properties.RemoveAt(index);
+                // Stryker disable once Statement: equivalent, because the skipped Set and IsRequired writes hit a JsonPropertyInfo already removed from typeInfo.Properties, which System.Text.Json never configures or reads, and the type info is still mutable, so neither write throws.
                 continue;
             }
 

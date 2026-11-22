@@ -11,6 +11,30 @@
                       "tests":  [
                                     "Constructor_ThrowsArgumentNullExceptionNamingRules_WhenRulesIsNull"
                                 ]
+                  },
+                  {
+                      "key":  "cf434b9081",
+                      "date":  "2026-11-22",
+                      "project":  "CarLoan.Application",
+                      "mutant":  "CarLoan.Application/Lenders/LenderSettingsReader.cs:41  Equality mutation:  index \u003e= 0  -\u003e  index \u003e 0",
+                      "files":  [
+                                    "CarLoan.Application.Tests/Lenders/LenderSettingsReaderTests.cs"
+                                ],
+                      "tests":  [
+                                    "Read_ThrowsJsonException_WhenFirstSettingIsMissing"
+                                ]
+                  },
+                  {
+                      "key":  "31ea001704",
+                      "date":  "2026-11-22",
+                      "project":  "CarLoan.Application",
+                      "mutant":  "CarLoan.Application/Lenders/LenderSettingsReader.cs:53  CoalesceAssignmentExpression to SimpleAssignmentExpression mutation:  property.Set ??= (_, _) =\u003e { }  -\u003e  property.Set = (_, _) =\u003e { }",
+                      "files":  [
+                                    "CarLoan.Application.Tests/Lenders/LenderSettingsReaderTests.cs"
+                                ],
+                      "tests":  [
+                                    "Read_ReturnsSettingFromFile_WhenSetterFillsIt"
+                                ]
                   }
               ]
 }

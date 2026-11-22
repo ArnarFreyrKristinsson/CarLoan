@@ -72,6 +72,17 @@ public class LenderSettingsReaderTests
         public WithTwoConstructors() : this(12) { }
     }
 
+    // A settings type whose one setting is also its first, read by one test only: the reader
+    // checks a type once per run, so a type an earlier test read would already be checked.
+    private sealed record WithOneSetting(int MaximumContractMonths);
+
+    // A settings type with one setting its setter fills rather than its constructor, read by one
+    // test only for the same reason.
+    private sealed record WithSettableSetting(int MinimumContractMonths)
+    {
+        public decimal MinimumFee { get; init; }
+    }
+
     [Fact]
     public void Read_ReturnsEverySetting_WhenEveryKeyPresent()
     {
@@ -126,6 +137,26 @@ public class LenderSettingsReaderTests
     public void Read_ThrowsJsonException_WhenSettablePropertyIsMissing()
     {
         Assert.ThrowsAny<JsonException>(() => Read<WithSettableProperty>("{ \"months\": 24 }"));
+    }
+
+    [Fact]
+    public void Read_ReturnsSettingFromFile_WhenSetterFillsIt()
+    {
+        // docs/architecture.md: a lender's settings live in its JSON file and reach the engine
+        // through LenderSettingsReader. A setting a setter fills is still a setting: F4's minimum
+        // fee of 18,000 kr. (lykill.md §6.1), stated in the file, must load as 18,000, not as 0.
+        Read<WithSettableSetting>("{ \"minimumContractMonths\": 1, \"minimumFee\": 18000 }")
+            .Should().Be(new WithSettableSetting(1) { MinimumFee = 18_000m });
+    }
+
+    [Fact]
+    public void Read_ThrowsJsonException_WhenFirstSettingIsMissing()
+    {
+        // docs/architecture.md: LenderSettingsReader "refuses a file with a missing or unknown key",
+        // wherever the key sits. The first setting of an object is a real one: lykill.json's "name"
+        // (the contract's LenderName) or a fee tier's "maximumContractMonths" (the top edge of
+        // FR1-FR6, lykill.md §6). Loaded without its key it would be 0 or null without a word.
+        Assert.ThrowsAny<JsonException>(() => Read<WithOneSetting>("{ }"));
     }
 
     [Fact]
