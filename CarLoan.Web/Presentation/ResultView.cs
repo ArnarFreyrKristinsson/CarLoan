@@ -111,7 +111,9 @@ public sealed record ResultView(
         if (showsAmountSaved)
             rows.Add(new("Sparnaður á lántökugjaldi", Text(fee?.AmountSaved, Krona)));
 
-        rows.Add(new("Lánsfjárhæð með lántökugjaldi", Text(lender?.Principal, Krona)));
+        // US-2 AC5–6: the registration fee has a price whatever the term; the principal needs the fee too.
+        rows.Add(new("Þinglýsingargjald", Text(lender?.RegistrationFee, Krona)));
+        rows.Add(new("Höfuðstóll (lánsfjárhæð með lántökugjaldi og þinglýsingargjaldi)", Text(lender?.Principal, Krona)));
 
         return rows;
     }

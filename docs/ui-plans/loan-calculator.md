@@ -18,7 +18,7 @@ first car age (8).
 |---|---|---|---|
 | 1 | The stories need figures the contract does not carry | 4 | The contract gains them: loan amount, financing ratio rounded up to one decimal, down payment percentage (100 − that ratio, so Language 5 is the engine's), financed amount, total interest (P5), whether the loan is accepted, and the reasons a price is missing. Human decision: `MonthlyPayment`, `InterestRate` and `OriginationFee` become nullable, null exactly when the lender's schedule has no price for the terms. |
 | 2 | The term marker needs eligibility logic, edge cases undefined | 4 | The engine reports the longest term the term and car-age rules allow. The marker shows when that is from 6 up to 83 months. At 84 it is not shown (AC10's "moves to 84" means the marker leaves the slider). Below 6, or when there is none, there is no marker; the rule message says what to change. |
-| 3 | "Always show" against "can't be calculated" | 4 | Every US-2 row is always on screen. A figure the lender has no price for shows "—", never a number: above 90% financing the interest rate. Past the fee schedule (over 84 months since schedule no. 95, outside 6–84 before it): the fee rate, fee, amount saved and financed amount. With no loan (down payment covers the price): every loan figure. Whenever a rule fails, all figures are muted with the payment, not only the payment. |
+| 3 | "Always show" against "can't be calculated" | 4 | Every US-2 row is always on screen. A figure the lender has no price for shows "—", never a number: above 90% financing the interest rate. Past the fee schedule (over 84 months since schedule no. 95, outside 6–84 before it): the fee rate, fee, amount saved and principal (the financed amount before 2026-11-22); the registration fee still shows. With no loan (down payment covers the price): every loan figure. Whenever a rule fails, all figures are muted with the payment, not only the payment. |
 | 4 | No story covers `InvalidRequest` | 3 | An empty field: the results ask for that field and show no rule message. A price or term of 0, or a value above the contract's `Maximum…` constants: a plain message beside that field, and the payment area says why it can't be calculated. The fields take no more digits than those constants need. A down payment above the price while the user is still in the field: the "no loan" statement, until the user leaves the field (AC15). |
 | 5 | "Digits only" against the Icelandic format and pasting | 3 | Typing inserts digits only. The dots already shown stay as separators while editing and are ignored when the value is read. The field is reformatted when the user leaves it. A paste keeps the digits before a decimal comma and drops "kr.", spaces and dots: "5.000.000 kr." gives 5.000.000, and "4.500.000,50" gives 4.500.000, never 450.000.050. Since 2026-11-15, by request: in the krónur fields the dots are added as the user types. |
 | 6 | AC14 overwrites the down payment and never restores it | 3 | Human decision: the down payment the user set comes back when the price rises again (S6). A typed price cuts the down payment only when the user leaves the price field, never during a typing pause. |
@@ -303,25 +303,68 @@ joins T4 to the gap on the screen, since that would be loan logic in the UI.
 | N7 / S2, N8, N10, S4 | Not changed. |
 | N9 | The message states the limit that was crossed and so what to change (a shorter term). It no longer states a lower limit the schedule does not have. The minimum term is T4's message, shown when it applies. |
 
+### Change: the principal and the registration fee (2026-11-22)
+
+The owner compared the screen with Lykill's own calculator: Lykill's principal ("Höfuðstóll
+láns") is the loan amount plus the origination fee plus the 1.500 kr. registration fee, the fee
+for registering the loan contract, which makes it legally valid (`lykill.md` RF1). By owner
+decision the engine now does the same, and the contract reports `RegistrationFee` and
+`Principal` in place of `FinancedAmount`. The monthly payment stays without Lykill's payment fee
+per instalment (greiðslugjald), and the screen says so (US-2 AC7).
+
+- **Figures list.** A "Þinglýsingargjald" row follows the origination-fee rows. The last row is
+  "Höfuðstóll (lánsfjárhæð með lántökugjaldi og þinglýsingargjaldi)", in the owner's words. Its
+  value comes from `Principal`; the screen adds nothing.
+- **No loan** (down payment covers the price): both rows show "—", like every loan figure
+  (US-2 AC5). **Past 84 months:** the principal shows "—" and the registration fee still shows
+  1.500 kr., since its price does not depend on the term (US-2 AC6). Both follow settlement 3:
+  "—" means the lender has no price for that figure.
+- **Payment fee.** Under the payment amount, in the full results only, a quiet line: "Án
+  greiðslugjalds á hverjum gjalddaga." It uses the fee schedule's own phrase ("Greiðslugjald á
+  hverjum gjalddaga"), and shows only when there is a payment number. It gives no amount: the
+  contract carries none, and the UI may not hold a lender's price. The compact bar stays as it
+  is.
+
+| ID | How the change satisfies it |
+|---|---|
+| N1 / S3 | Not changed: both new rows update with every evaluation, like the rest of the list. |
+| N2 | Lykill's own words: "Höfuðstóll" as in Lykill's calculator, "þinglýsingargjald" and "greiðslugjald á hverjum gjalddaga" as in its fee schedule. The parenthesis says what the principal is made of, so no one has to know the term. |
+| N3 / S6 / S7 | Not changed. |
+| N4 / S1 | The row "Þinglýsingargjald" and the word in the principal's label are the same fee in the same words, as are "Lántökugjald" and "lántökugjaldi". The new rows look like every other row. |
+| N5 / S5 | Not changed. |
+| N6 / S8 | The principal's parts are named in its label and listed above it, so nothing has to be remembered or worked out. The payment note sits next to the number it qualifies, not in the footer. |
+| N7 / S2 | Not changed. The long label wraps; its value never does (the 2026-11-02 rule). Checked at 320 and 390 px. |
+| N8 | One row and one short line added, both quiet. The payment stays the one emphasised number. |
+| N9, N10, S4 | Not changed. The registration fee needs no help text: its name is the one on Lykill's fee schedule. |
+
+Needs user test, from this change:
+- whether people tell the loan amount from the principal, and which they take as what they borrow;
+- whether the principal's long label is read on a phone, or crowds the list;
+- whether "Án greiðslugjalds á hverjum gjalddaga" without an amount lets people judge what leaves
+  their account each month.
+
 ## Acceptance criteria
 
 Checked against the running screen (2026-11-02) by driving it through each state and reading
 what it showed. "Engine" means the behaviour is proven by the engine tests, and the screen only
 shows the result. Rows marked 2026-11-15 were updated from the code for the later change, not
-re-driven on the screen. Rows marked 2026-11-22 were re-checked on the running screen for the
-term message change (its self-check).
+re-driven on the screen. Rows marked 2026-11-22 were re-checked on the running screen that day,
+by the self-checks of the term message change and of the principal and registration fee change.
 
 | Criterion | How the built screen satisfies it |
 |---|---|
 | US-1 AC1 | Purchase price, down payment and term, each a typed field with a slider, with the term in months. |
-| US-1 AC2 | The payment is the one large number at the top of the results, with only total interest and the status line beside it. |
-| US-1 AC3 | Reference example (used V3, 5 years, 5.000.000, 1.000.000, 84 months) shows 69.479 kr. (2026-11-22, schedule no. 95) |
-| US-1 AC4 | The screen opens on V3, new, 5.000.000 kr., 1.000.000 kr., 60 months, already calculated (88.173 kr.; 2026-11-22, schedule no. 95). The page is rendered with it, so there is no empty first frame. |
+| US-1 AC2 | The payment is the one large number at the top of the results, with only the payment-fee note under it, and total interest and the status line beside it (2026-11-22). |
+| US-1 AC3 | Reference example (used V3, 5 years, 5.000.000, 1.000.000, 84 months) shows 69.504 kr. (2026-11-22, principal with the registration fee) |
+| US-1 AC4 | The screen opens on V3, new, 5.000.000 kr., 1.000.000 kr., 60 months, already calculated (88.206 kr.; 2026-11-22, principal with the registration fee). The page is rendered with it, so there is no empty first frame. |
 | US-1 AC5 | Starting state shows no rule message. Its loan passes every rule. |
-| US-2 AC1 | Loan amount, financing ratio, interest rate, fee rate, fee amount and financed amount are always listed. Total interest sits under the payment. A figure the engine has no number for shows "—". |
+| US-2 AC1 | Loan amount, financing ratio, interest rate, fee rate, fee amount, registration fee and principal are always listed (2026-11-22). Total interest sits under the payment. A figure the engine has no number for shows "—". |
 | US-2 AC2 | "Sparnaður á lántökugjaldi" is shown for plug-in hybrid and electric/hydrogen. |
 | US-2 AC3 | Not shown for petrol/diesel. |
-| US-2 AC4 | Reference example shows 4.000.000 kr., 80,0%, 20,0% (beside the down payment), 10,95%, 1,60%, 64.000 kr., 64.000 kr., 4.064.000 kr., 69.479 kr. and 1.772.218 kr. |
+| US-2 AC4 | Reference example shows 4.000.000 kr., 80,0%, 20,0% (beside the down payment), 10,95%, 1,60%, 64.000 kr., 64.000 kr., 1.500 kr., 4.065.500 kr., 69.504 kr. and 1.772.872 kr. (2026-11-22) |
+| US-2 AC5 | Down payment = price: "Þinglýsingargjald" and "Höfuðstóll …" show "—" with every loan figure (2026-11-22). |
+| US-2 AC6 | Term 85: "Höfuðstóll …" shows "—", "Þinglýsingargjald" shows 1.500 kr. (2026-11-22). |
+| US-2 AC7 | "Án greiðslugjalds á hverjum gjalddaga." under the payment amount whenever there is one, in the full results (2026-11-22). |
 | US-3 AC1–2 | One radio group with exactly the three types, and one always selected, shown as pill buttons above the cards (2026-11-15). |
 | US-3 AC3–5 | Engine: the rate table and fee discount per type (`LykillPricingTests`, `LykillPricingBoundaryTests`). The screen shows 10,95% / 1,60% for V3 and 11,65% / 2,20% for V2 on the reference loan. |
 | US-3 AC6 | Changing the type re-evaluates at once. |
@@ -529,7 +572,40 @@ mánuðir" from the term rule while the car-age message next to it says "Styttu 
 mánuði eða skemur". The 72 is right (T3), and the 84 is the general limit the term rule reports
 first, so shortening to 84 brings a second message.
 
+### Self-check: the principal and the registration fee (2026-11-22)
+
+Driven on the running screen in headless Edge at 1366 px, and the starting state also at 320 and
+390 px.
+
+| State | Payment area | Þinglýsingargjald | Höfuðstóll |
+|---|---|---|---|
+| Start (V3, new, 5.000.000 / 1.000.000, 60 months) | 88.206 kr., "Án greiðslugjalds á hverjum gjalddaga.", 1.230.837 kr. | 1.500 kr. | 4.061.500 kr. |
+| Term 85 | "Ekki er hægt að reikna mánaðarlega greiðslu" · "Lykill veitir lán til að hámarki 84 mánaða." (no note) | 1.500 kr. | — |
+| Term 5 | 829.739 kr., muted, with the note | 1.500 kr. | 4.037.500 kr. |
+| Reference example (used, 5 years, 84 months) | 69.504 kr., total interest 1.772.872 kr. | 1.500 kr. | 4.065.500 kr. |
+| Lykill's comparison (petrol, new, 2.500.000 / 500.000, 84 months) | 36.076 kr., total interest 964.904 kr. | 1.500 kr. | 2.065.500 kr. |
+| Down payment = price | "…það er ekkert lán." | — | — |
+
+The principal for the owner's comparison is Lykill's 2.065.500 kr. The payment is Lykill's 36.196
+kr. less its 120 kr. payment fee, which the note says is left out. US-2 AC5 (no loan), AC6 (term
+85) and AC7 (the note, only beside a payment number) hold.
+
+Layout: at 390 px the principal's label takes three lines beside its value, at 320 px four; the
+value never wraps (N7). At 320 px the total interest's value broke "kr." onto a second line, a
+break the 2026-11-02 rule forbids for figure values but which the payment area's own row had
+never been given. Not caused by this change, and fixed: `.payment-interest-amount` no longer
+wraps (re-checked at 320 and 390 px).
+
 ## Review rounds
+
+### Principal and registration fee, round 1 — 2026-11-22
+US-2 AC1 and AC4–AC7 met, and the rule lines hold on the screen. One finding (severity 1, plan vs
+screen): the US-1 AC2 row did not name the payment-fee note; fixed. The reviewer's notes were
+applied: the acceptance table's introduction names both self-checks of the day, and the plan now
+gives the true reason the note has no amount (the contract carries none). Needs user test: on a
+phone the compact bar shows the payment without the note, so whether someone reading the bar
+learns the fee is left out; and whether the bare phrase is read as being about the payment above.
+Round 2: no findings.
 
 ### Term message after fee schedule no. 95, round 1 — 2026-11-22
 AC7 and AC8 met, and the plan's rule lines match the screen. One finding (severity 2, AC US-5 AC3

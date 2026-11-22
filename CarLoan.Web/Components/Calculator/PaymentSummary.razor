@@ -10,6 +10,9 @@
 
         @if (!Compact)
         {
+            @* US-2 AC7: the payment leaves out Lykill's payment fee per instalment. *@
+            <p class="payment-note">Án greiðslugjalds á hverjum gjalddaga.</p>
+
             <p class="payment-interest">
                 <span>@Labels.TotalInterest</span>
                 <span class="payment-interest-amount">@View.TotalInterest</span>
