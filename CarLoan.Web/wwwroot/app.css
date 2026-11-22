@@ -772,6 +772,7 @@ button:focus-visible {
 }
 
 .payment--declined .payment-amount,
+.payment--declined .payment-note,
 .payment--declined .payment-interest-amount {
     color: var(--text-quiet);
 }
@@ -1002,11 +1003,30 @@ button:focus-visible {
         font-size: 0.8rem;
     }
 
+    /* Across the whole bar, so it keeps to one line even at 320 px. */
+    .payment--compact .payment-note {
+        grid-column: 1 / -1;
+        margin: 0.15rem 0 0;
+        font-size: 0.75rem;
+    }
+
     .payment--compact .payment-prompt,
     .payment--compact .payment-none {
         grid-column: 1 / -1;
         margin: 0;
         font-size: 0.95rem;
+    }
+}
+
+/* Below 360 px the payment bar's status wraps, and with the payment-fee line the bar is taller
+   than the room kept for it above; keep room for all of it (S2). */
+@media (max-width: 360px) {
+    html {
+        scroll-padding-bottom: calc(6.75rem + env(safe-area-inset-bottom));
+    }
+
+    body {
+        padding-bottom: calc(6.75rem + env(safe-area-inset-bottom));
     }
 }
 

@@ -87,6 +87,14 @@ public sealed record ResultView(
         }
     }
 
+    /// <summary>The payment fee the payment includes; only beside a payment number (US-2 AC7).</summary>
+    public string? PaymentFeeNote =>
+        MonthlyPayment is not null && Lender is not null ? LoanText.PaymentFeeNote(Lender.PaymentFee) : null;
+
+    /// <summary>The same statement for the compact payment bar.</summary>
+    public string? PaymentFeeNoteShort =>
+        MonthlyPayment is not null && Lender is not null ? LoanText.PaymentFeeNoteShort(Lender.PaymentFee) : null;
+
     /// <summary>The rule messages and payment reasons that concern one input.</summary>
     public IReadOnlyList<string> MessagesFor(InputField field) =>
         [.. RuleMessages.Concat(Reasons).Where(message => message.Field == field).Select(message => message.Text)];

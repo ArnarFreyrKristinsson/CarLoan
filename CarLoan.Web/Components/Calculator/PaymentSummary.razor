@@ -10,8 +10,8 @@
 
         @if (!Compact)
         {
-            @* US-2 AC7: the payment leaves out Lykill's payment fee per instalment. *@
-            <p class="payment-note">Án greiðslugjalds á hverjum gjalddaga.</p>
+            @* US-2 AC7: the payment fee the payment includes, from the engine. *@
+            <p class="payment-note">@View.PaymentFeeNote</p>
 
             <p class="payment-interest">
                 <span>@Labels.TotalInterest</span>
@@ -29,6 +29,12 @@
         else
         {
             <p class="payment-status payment-status--declined">@Labels.NotOnTheseTerms</p>
+        }
+
+        @if (Compact)
+        {
+            @* US-2 AC7 holds in the bar too: the payment it shows includes the fee. *@
+            <p class="payment-note">@View.PaymentFeeNoteShort</p>
         }
     }
     else if (View.State == PaymentState.AwaitingInput)

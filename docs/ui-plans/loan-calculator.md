@@ -343,6 +343,32 @@ Needs user test, from this change:
 - whether "Án greiðslugjalds á hverjum gjalddaga" without an amount lets people judge what leaves
   their account each month.
 
+### Change: the payment fee in the monthly payment (2026-11-22)
+
+By owner decision the monthly payment now includes Lykill's payment fee per instalment by direct
+debit (greiðslugjald, 120 kr., `lykill.md` P6), as Lykill's own calculator does; the contract
+reports it as `PaymentFee`. This replaces the earlier note "Án greiðslugjalds á hverjum
+gjalddaga." from the change above. Total interest is unchanged: it counts the annuity alone (P5).
+
+- **The note** under the payment amount now reads "Með greiðslugjaldi, 120 kr. á hverjum gjalddaga
+  (beingreiðsla)." The amount is the engine's `PaymentFee`, formatted like every other amount; the
+  screen holds no fee of its own. It shows whenever a payment number does (US-2 AC7), and turns
+  quiet with a muted payment (US-5 AC7). With no payment there is no note.
+- **The compact bar** on narrow screens shows the payment too, so it carries a short form, "Með
+  120 kr. greiðslugjaldi", on its own line across the bar (review round 1, US-2 AC7). Below 360 px
+  the bar's status already wraps, so with this line the bar is 6.56rem tall; the room kept under
+  the page grows from 5.5rem to 6.75rem there, so the bar never covers the footnote or a focused
+  control (S2).
+
+| ID | How the change satisfies it |
+|---|---|
+| N2 | The fee schedule's own words: "greiðslugjald", "á hverjum gjalddaga", "beingreiðsla". |
+| N4 / S1 | In the results: same place, size and colour as the note it replaces. In the compact bar: the same statement in short form, the same quiet colour. Both are muted with the payment, as the total interest is. |
+| N6 / S8 | The amount is beside the number it is part of, in the results and in the bar, so no one has to look it up. |
+| N7 / S2 | The bar's line is 0.75rem, the size `.figure-note` already uses, in colours already checked at AA. It runs across the bar, so it keeps to one line at 320 px. The room kept under the page stays 5.5rem from 361 to 860 px, where the bar is 5.36rem, and grows to 6.75rem below 360 px, where it is 6.56rem, so the bar never covers the footnote or a focused control. |
+| N8 | One short line in the results, as before, and one in the bar, which gains a line; the payment stays the one emphasised number. |
+| N1 / S3, N3 / S6 / S7, N5 / S5, N9, N10, S4 | Not changed. |
+
 ## Acceptance criteria
 
 Checked against the running screen (2026-11-02) by driving it through each state and reading
@@ -355,16 +381,16 @@ by the self-checks of the term message change and of the principal and registrat
 |---|---|
 | US-1 AC1 | Purchase price, down payment and term, each a typed field with a slider, with the term in months. |
 | US-1 AC2 | The payment is the one large number at the top of the results, with only the payment-fee note under it, and total interest and the status line beside it (2026-11-22). |
-| US-1 AC3 | Reference example (used V3, 5 years, 5.000.000, 1.000.000, 84 months) shows 69.504 kr. (2026-11-22, principal with the registration fee) |
-| US-1 AC4 | The screen opens on V3, new, 5.000.000 kr., 1.000.000 kr., 60 months, already calculated (88.206 kr.; 2026-11-22, principal with the registration fee). The page is rendered with it, so there is no empty first frame. |
+| US-1 AC3 | Reference example (used V3, 5 years, 5.000.000, 1.000.000, 84 months) shows 69.624 kr. (2026-11-22, with the payment fee; from the engine, not re-driven on screen) |
+| US-1 AC4 | The screen opens on V3, new, 5.000.000 kr., 1.000.000 kr., 60 months, already calculated (88.326 kr.; 2026-11-22, with the payment fee). The page is rendered with it, so there is no empty first frame. |
 | US-1 AC5 | Starting state shows no rule message. Its loan passes every rule. |
 | US-2 AC1 | Loan amount, financing ratio, interest rate, fee rate, fee amount, registration fee and principal are always listed (2026-11-22). Total interest sits under the payment. A figure the engine has no number for shows "—". |
 | US-2 AC2 | "Sparnaður á lántökugjaldi" is shown for plug-in hybrid and electric/hydrogen. |
 | US-2 AC3 | Not shown for petrol/diesel. |
-| US-2 AC4 | Reference example shows 4.000.000 kr., 80,0%, 20,0% (beside the down payment), 10,95%, 1,60%, 64.000 kr., 64.000 kr., 1.500 kr., 4.065.500 kr., 69.504 kr. and 1.772.872 kr. (2026-11-22) |
+| US-2 AC4 | Reference example shows 4.000.000 kr., 80,0%, 20,0% (beside the down payment), 10,95%, 1,60%, 64.000 kr., 64.000 kr., 1.500 kr., 4.065.500 kr., 69.624 kr. with the 120 kr. payment-fee note, and 1.772.872 kr. (2026-11-22; payment from the engine, not re-driven on screen) |
 | US-2 AC5 | Down payment = price: "Þinglýsingargjald" and "Höfuðstóll …" show "—" with every loan figure (2026-11-22). |
 | US-2 AC6 | Term 85: "Höfuðstóll …" shows "—", "Þinglýsingargjald" shows 1.500 kr. (2026-11-22). |
-| US-2 AC7 | "Án greiðslugjalds á hverjum gjalddaga." under the payment amount whenever there is one, in the full results (2026-11-22). |
+| US-2 AC7 | "Með greiðslugjaldi, 120 kr. á hverjum gjalddaga (beingreiðsla)." under the payment amount whenever there is one, quiet with a muted payment, none without a payment; the compact bar says "Með 120 kr. greiðslugjaldi" (2026-11-22). |
 | US-3 AC1–2 | One radio group with exactly the three types, and one always selected, shown as pill buttons above the cards (2026-11-15). |
 | US-3 AC3–5 | Engine: the rate table and fee discount per type (`LykillPricingTests`, `LykillPricingBoundaryTests`). The screen shows 10,95% / 1,60% for V3 and 11,65% / 2,20% for V2 on the reference loan. |
 | US-3 AC6 | Changing the type re-evaluates at once. |
@@ -596,7 +622,40 @@ break the 2026-11-02 rule forbids for figure values but which the payment area's
 never been given. Not caused by this change, and fixed: `.payment-interest-amount` no longer
 wraps (re-checked at 320 and 390 px).
 
+### Self-check: the payment fee in the monthly payment (2026-11-22)
+
+Driven on the running screen in headless Edge at 1366 px, and Lykill's comparison loan at 320 px.
+
+| State | Payment | Note | Total interest |
+|---|---|---|---|
+| Start (V3, new, 5.000.000 / 1.000.000, 60 months) | 88.326 kr. | "Með greiðslugjaldi, 120 kr. á hverjum gjalddaga (beingreiðsla)." | 1.230.837 kr. (unchanged) |
+| Term 5 (declined, priced) | 829.859 kr., muted | the same, in the quiet colour with the payment | 111.196 kr. |
+| Term 85 (no payment) | "Ekki er hægt að reikna mánaðarlega greiðslu" | none | — |
+| Lykill's comparison (petrol, new, 2.500.000 / 500.000, 84 months) | 36.196 kr., as on Lykill's own calculator | as at the start | 964.904 kr. |
+
+The reference example's 69.624 kr. was not re-driven on the screen; the engine tests pin
+69.624,43, and the screen shows the engine's number. At 320 px the note takes two lines under the
+payment and nothing else moves. US-2 AC7 holds in every state above.
+
+After review round 1, the compact bar: "Með 120 kr. greiðslugjaldi" under the status, across the
+bar. Measured bar height against the room kept for it: 320 px 6.56rem / 6.75rem, 360 px 5.36 /
+6.75, 390 px 5.36 / 5.5; with no payment (term 85) 4.02rem and no line. A first try with the line
+in the bar's left column wrapped it to two lines at 320 px (7.63rem), so it runs across the bar.
+
 ## Review rounds
+
+### Payment fee in the monthly payment, round 1 — 2026-11-22
+One finding (severity 2, US-2 AC7): the compact bar showed the payment without the fee
+statement. Fixed: a short form in the bar, with more room kept under the page below 360 px (self-check
+above). Needs user test: whether "Með greiðslugjaldi, 120 kr. …" is read as already included, not on
+top; whether people who will not pay by direct debit see that their fee may differ; whether hand
+checkers distrust total interest, now 120 kr. × term below payment × term − principal (P5).
+
+### Payment fee in the monthly payment, round 2 — 2026-11-22
+The bar fix holds. One finding (severity 1, plan vs screen): the rule table still called N7/S2 not
+changed and did not cover the bar's line; fixed (N4/S1, N6/S8, N7/S2, N8 rows). Needs user test:
+whether the bar's 0.75rem line is read at all, and as included; whether the bar's third line on
+phones below 360 px crowds the inputs. Round 3: no findings.
 
 ### Principal and registration fee, round 1 — 2026-11-22
 US-2 AC1 and AC4–AC7 met, and the rule lines hold on the screen. One finding (severity 1, plan vs

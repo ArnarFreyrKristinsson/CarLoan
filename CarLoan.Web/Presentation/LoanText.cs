@@ -66,6 +66,13 @@ internal static class LoanText
         _ => "Lykill verðleggur ekki lán á þessum kjörum."
     };
 
+    /// <summary>US-2 AC7: the payment fee the monthly payment already includes (P6).</summary>
+    public static string PaymentFeeNote(decimal paymentFee) =>
+        $"Með greiðslugjaldi, {Krona(paymentFee)} á hverjum gjalddaga (beingreiðsla).";
+
+    /// <summary>The same, short enough for the compact payment bar.</summary>
+    public static string PaymentFeeNoteShort(decimal paymentFee) => $"Með {Krona(paymentFee)} greiðslugjaldi";
+
     public const string NoLoanReason = "Útborgunin nær yfir allt kaupverðið, svo það er ekkert lán.";
 
     /// <summary>A malformed input, worded for the field it belongs to.</summary>
