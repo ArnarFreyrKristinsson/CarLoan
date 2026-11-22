@@ -5,39 +5,30 @@
 [![codecov](https://codecov.io/gh/ArnarFreyrKristinsson/CarLoan/branch/master/graph/badge.svg)](https://codecov.io/gh/ArnarFreyrKristinsson/CarLoan)
 [![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2FArnarFreyrKristinsson%2FCarLoan%2Fmaster)](https://dashboard.stryker-mutator.io/reports/github.com/ArnarFreyrKristinsson/CarLoan/master)
 
-A .NET 8 loan comparison engine for car loans. Give it a loan request and it evaluates that request 
-against every lender it knows about, returning each lender's answer: the interest rate, the origination fee, 
-the monthly payment, and when a lender would decline, exactly which rules failed and why.
+A .NET 8 eligibility and pricing calculator for a car loan from one lender, Lykill, built on
+Lykill's gjaldskrá. Give it a loan request and it shows every detail of
+the loan: the interest rate, the origination fee, the monthly payment and total interest, and when
+the loan is not available on those terms, exactly which rules failed and why.
 
-A Blazor Server calculator for one lender, Lykill, sits on top of it (`CarLoan.Web`).
+The engine is built so more lenders can be added later, but the scope today is one lender. A
+Blazor Server calculator in Icelandic sits on top of it (`CarLoan.Web`).
 
 ## Status
 
 | Piece | State |
 |---|---|
-| Engine | Working end to end, validated against a published rule spec |
-| Lenders | **1 — Lykill.** More will be added; the engine fans out over however many are registered |
-| Comparison / ranking layer | Not written yet — results come back one per lender, unranked |
+| Engine | Working end to end, validated against Lykill's gjaldskrá |
+| Lender | **Lykill.** The engine is structured so a lender can be added without changing it. None is planned in the current scope |
 | UI | Single-lender calculator for Lykill, Blazor Server, in Icelandic (`CarLoan.Web`) |
 
-## How a request flows
+## Rules and pricing
 
-1. `LoanRequest` → `LoanRequestMapper` → a domain `Loan` (pre-fee amount, LTV, car).
-2. For each registered `LenderProfile`: look up the interest rate, compute the origination fee, 
-   then run that lender's rules against the priced loan.
-3. Return a `LenderLoanEvaluationResult` per lender: rate, fee, monthly payment, and every rule result.
+Lykill's rules and pricing come from its gjaldskrá, written up as a spec in
+[docs/rules/lykill.md](docs/rules/lykill.md). Every rule in the spec has an ID, and the spec is
+the source of truth: where it and the code disagree, the code is the bug.
 
-Each `LoanRuleResult` carries the rule name, a human-readable message, and a parameter dictionary, 
-so a consumer can show why a lender said no rather than just that it did.
-
-## Lenders
-
-Each lender's rules and pricing come from a spec in [`docs/rules/`](docs/rules/), and every rule in a spec has a an ID. 
-The spec is the source of truth.
-
-| Lender | Spec |
-|---|---|
-| Lykill | [docs/rules/lykill.md](docs/rules/lykill.md) |
+Adding a lender later means adding its spec to [`docs/rules/`](docs/rules/) and registering it
+(see [docs/architecture.md](docs/architecture.md)).
 
 ## Prerequisites
 
@@ -62,4 +53,4 @@ dotnet run --project CarLoan.Web --launch-profile http
 
 ## Architecture
 
-Design patterns and testing practice: [docs/architecture.md](docs/architecture.md).
+How a request flows, design patterns and testing practice: [docs/architecture.md](docs/architecture.md).

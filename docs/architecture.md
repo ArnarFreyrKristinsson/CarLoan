@@ -2,6 +2,16 @@
 
 How the engine is put together, and why.
 
+## How a request flows
+
+1. `LoanRequest` → `LoanRequestMapper` → a domain `Loan` (pre-fee amount, LTV, car).
+2. For the registered `LenderProfile` (Lykill): look up the interest rate, compute the origination
+   fee, then run the lender's rules against the priced loan.
+3. Return a `LenderLoanEvaluationResult`: rate, fee, monthly payment, and every rule result.
+
+Each `LoanRuleResult` carries the rule name, a human-readable message, and a parameter dictionary,
+so the calculator can show which rules failed and why, not just that the loan was declined.
+
 ## Specification pattern
 
 Every validation rule is a class behind `ILoanRule`, evaluated independently and reported
