@@ -17,14 +17,14 @@ public class LoanCalculator() : ILoanCalculator
         decimal monthlyRate = loanTerms.InterestRate / 100m / 12m;
         decimal compoundFactor = DecimalPow(1 + monthlyRate, loanTerms.LoanPeriodInMonths);
 
-        return Math.Round(loanTerms.FinancedAmount * monthlyRate * compoundFactor / (compoundFactor - 1), 2);
+        return Math.Round(loanTerms.Principal * monthlyRate * compoundFactor / (compoundFactor - 1), 2);
     }
 
     /// <summary>
-    /// Every monthly payment, rounded as charged, less the financed amount they repay.
+    /// Every monthly payment, rounded as charged, less the principal they repay.
     /// </summary>
     public decimal CalculateTotalInterest(LoanTerms loanTerms) =>
-        CalculateMonthlyPayment(loanTerms) * loanTerms.LoanPeriodInMonths - loanTerms.FinancedAmount;
+        CalculateMonthlyPayment(loanTerms) * loanTerms.LoanPeriodInMonths - loanTerms.Principal;
 
     internal static decimal DecimalPow(decimal baseValue, int exponent) =>
         Enumerable.Repeat(baseValue, exponent).Aggregate(1m, (acc, x) => acc * x);

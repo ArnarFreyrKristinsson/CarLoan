@@ -13,7 +13,7 @@ Every rule has a stable ID (`A1`, `T2`, `F4`, …).
 | Purchase price | The price of the car. |
 | Down payment | The buyer's own contribution. A single field. |
 | Loan amount | Purchase price minus down payment. **Excludes fees.** |
-| Financed amount | Loan amount plus the origination fee (F5). Used only for the monthly payment (§7). |
+| Principal (höfuðstóll) | Loan amount plus the origination fee (F5) and the registration fee (RF1). Used only for the monthly payment (§7). |
 | LTV / financing ratio | Loan amount as a percentage of the purchase price. |
 | Term | Loan length. Given in years in the eligibility rules, in months in the fee schedule and the monthly payment. |
 | Green | Electric or hydrogen vehicles, whatever energy they run on (V3). Plug-in hybrids are **not** green. |
@@ -154,6 +154,22 @@ less. Green car, 1,000,000 kr. loan, 84 months: without F1 the fee is 32,000 kr.
 F1 halves it to 16,000 kr.; F4 raises that to 18,000 kr. The amount saved is
 32,000 − 18,000 = 14,000 kr., not the 16,000 kr. F1 took off.
 
+### 6.2 Registration fee
+
+| ID | Rule |
+|---|---|
+| RF1 | The registration fee (rafrænt þinglýsingargjald), 1,500 kr., is added on top of the loan, with the origination fee (F5). |
+
+It is the fee for registering the loan contract electronically (þinglýsing), which is what
+makes the contract legally valid. It is one of the schedule's public fees ("Opinber gjöld"),
+not part of the origination fee: F1, F2, F4 and F6 do not apply to it, and it does not
+depend on the term. Lykill's own calculator includes it in the principal ("Höfuðstóll
+láns"): for a petrol car at 2,500,000 kr. with 500,000 kr. down over 84 months it shows
+2,065,500 kr., that is 2,000,000 + 64,000 (FR6) + 1,500. The schedule's payment fee per
+instalment (greiðslugjald; 120 kr. by direct debit) is not part of the monthly payment (§7).
+Lykill's calculator adds it: for that loan it shows 36,196 kr., the §7 payment of 36,076.24
+kr. plus 120 kr.
+
 ---
 
 ## 7. Monthly payment
@@ -161,12 +177,12 @@ F1 halves it to 16,000 kr.; F4 raises that to 18,000 kr. The amount saved is
 | ID | Rule |
 |---|---|
 | P1 | Equal monthly payments over the whole term (an annuity): the same amount every month, covering interest and principal together. |
-| P2 | The principal is the financed amount: loan amount plus the fee (F5). |
+| P2 | The principal: loan amount plus the origination fee (F5) and the registration fee (RF1). |
 | P3 | The §5 rate is a nominal annual rate. The monthly rate is one twelfth of it. |
 | P4 | The number of payments is the term in months. |
-| P5 | Total interest: the monthly payment (rounded, as in §7) × the term in months, minus the financed amount. |
+| P5 | Total interest: the monthly payment (rounded, as in §7) × the term in months, minus the principal. |
 
-`payment = financed amount × r × (1 + r)^n ÷ ((1 + r)^n − 1)`, where `r` is the
+`payment = principal × r × (1 + r)^n ÷ ((1 + r)^n − 1)`, where `r` is the
 monthly rate as a fraction (10.95% → `0.1095 ÷ 12`) and `n` is the term in months.
 The payment is rounded to 2 decimals.
 
@@ -178,8 +194,9 @@ Example: a used electric car, purchase price 5,000,000 kr., down payment 1,000,0
 | Loan amount | 4,000,000 kr., 80% LTV |
 | Rate | 10.95% (R-GRN-3) |
 | Fee | 4,000,000 × 3.20% = 128,000 kr., halved by F1 to 64,000 kr. — above the F4 minimum |
-| Financed amount | 4,064,000 kr. |
-| Monthly payment | `r = 0.1095 ÷ 12`, `n = 84` → 69,478.79 kr. |
+| Registration fee | 1,500 kr. (RF1) |
+| Principal | 4,065,500 kr. |
+| Monthly payment | `r = 0.1095 ÷ 12`, `n = 84` → 69,504.43 kr. |
 
 ---
 
@@ -196,11 +213,11 @@ Example: a used electric car, purchase price 5,000,000 kr., down payment 1,000,0
 9. Compute the fee on the loan amount.
 10. Apply F1 if V3 — halve the fee.
 11. Apply F4 — raise the fee to 18,000 kr. if it came out lower.
-12. Add the fee on top of the loan (F5). This is the financed amount.
+12. Add the fee and the registration fee on top of the loan (F5, RF1). This is the principal.
 13. Amount saved (F6): the fee at the step-7 rate with no discount, raised to 18,000 kr.
     if lower, minus the fee from step 11.
-14. Monthly payment (P1–P4): the financed amount from step 12, at the step-6 rate, over
+14. Monthly payment (P1–P4): the principal from step 12, at the step-6 rate, over
     the term in months.
 
-The fee never re-enters steps 2–5. Those checks are already done against the
+Neither fee re-enters steps 2–5. Those checks are already done against the
 pre-fee loan amount and are not revisited.

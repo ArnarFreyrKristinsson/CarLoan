@@ -47,7 +47,8 @@ public class LenderSettingsReaderTests
             "greenFeeDiscountPercentage": 50,
             "plugInHybridRateDiscount": 1.00,
             "minimumContractMonths": 1
-          }
+          },
+          "registrationFee": 1500
         }
         """;
 
@@ -92,7 +93,8 @@ public class LenderSettingsReaderTests
             new CarAgeLimits(80m, 12, 20),
             [new RateTier(90m, 12.45m)],
             [new RateTier(90m, 11.75m)],
-            new OriginationFeeSettings([new FeeTier(84, 3.20m)], 18_000m, 50m, 1.00m, 1));
+            new OriginationFeeSettings([new FeeTier(84, 3.20m)], 18_000m, 50m, 1.00m, 1),
+            1_500m);
 
         Read(ValidJson).Should().BeEquivalentTo(expected);
     }

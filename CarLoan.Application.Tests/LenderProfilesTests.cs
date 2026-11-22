@@ -27,6 +27,13 @@ public class LenderProfilesTests
             typeof(CarAgeValidator));
     }
 
+    [Fact]
+    public void Build_ConfiguresRegistrationFee_WhenCalled()
+    {
+        // lykill.md RF1: an electronic registration fee of 1,500 kr.
+        LenderProfiles.Build()["Lykill"].RegistrationFee.Should().Be(1_500m);
+    }
+
     [Theory]
     [InlineData(1_000_000, 10.60)]
     [InlineData(600_000, 11.45)]

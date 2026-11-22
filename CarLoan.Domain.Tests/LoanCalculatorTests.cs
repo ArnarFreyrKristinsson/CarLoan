@@ -58,7 +58,7 @@ public class LoanCalculatorTests
     }
 
     [Fact]
-    public void CalculateMonthlyPayment_IncludesOriginationFeeInFinancedAmount_WhenOriginationFeeApplied()
+    public void CalculateMonthlyPayment_IncludesOriginationFeeInPrincipal_WhenOriginationFeeApplied()
     {
         var withFee = _loanTerms with { OriginationFee = 48_000m };
 
@@ -75,12 +75,12 @@ public class LoanCalculatorTests
     }
 
     [Fact]
-    public void CalculateTotalInterest_ReturnsPaymentsLessFinancedAmount_WhenLoanTermsProvided()
+    public void CalculateTotalInterest_ReturnsPaymentsLessPrincipal_WhenLoanTermsProvided()
     {
-        // lykill.md §7 example and P5: 69,478.79 × 84 − 4,064,000 = 1,772,218.36.
-        var loanTerms = new LoanTerms(5_000_000m, 1_000_000m, 84, 10.95m, OriginationFee: 64_000m);
+        // lykill.md §7 example and P5: 69,504.43 × 84 − 4,065,500 = 1,772,872.12.
+        var loanTerms = new LoanTerms(5_000_000m, 1_000_000m, 84, 10.95m, OriginationFee: 64_000m, RegistrationFee: 1_500m);
 
-        Assert.Equal(1_772_218.36m, _loanCalculator.CalculateTotalInterest(loanTerms));
+        Assert.Equal(1_772_872.12m, _loanCalculator.CalculateTotalInterest(loanTerms));
     }
 
     [Fact]

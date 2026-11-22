@@ -40,16 +40,18 @@ public class LykillPricingTests
     public void EvaluateLoanRequest_ReportsEveryFigureBehindThePayment_WhenReferenceExampleRequested()
     {
         // R-GRN-3 10.95%. FR6 3.20% halved by F1: 1.60%, 64,000, which F6 counts as saved in full.
-        // F5: 4,064,000 financed. §7: 69,478.79 a month. P5: 69,478.79 × 84 − 4,064,000 = 1,772,218.36.
+        // F5 and RF1: 4,000,000 + 64,000 + 1,500 = 4,065,500 principal. §7: 69,504.43 a month.
+        // P5: 69,504.43 × 84 − 4,065,500 = 1,772,872.12.
         // C2 allows 20 − 5 = 15 years and T2 84 months, so 84 is the longest term.
         var lykill = Lykill(_reference);
 
         lykill.IsAccepted.Should().BeTrue();
         lykill.InterestRate.Should().Be(10.95m);
         lykill.OriginationFee.Should().Be(new OriginationFee(64_000m, 64_000m, 1.60m, false));
-        lykill.FinancedAmount.Should().Be(4_064_000m);
-        lykill.MonthlyPayment.Should().Be(69_478.79m);
-        lykill.TotalInterest.Should().Be(1_772_218.36m);
+        lykill.RegistrationFee.Should().Be(1_500m);
+        lykill.Principal.Should().Be(4_065_500m);
+        lykill.MonthlyPayment.Should().Be(69_504.43m);
+        lykill.TotalInterest.Should().Be(1_772_872.12m);
         lykill.PricingGaps.Should().BeEmpty();
         lykill.MaximumLoanPeriodInMonths.Should().Be(84);
     }
@@ -84,14 +86,14 @@ public class LykillPricingTests
     public void EvaluateLoanRequest_ReportsNoRateAndNoPayment_WhenFinancingRatioAboveEveryRateBand()
     {
         // §5 has no band above 90%. 4,600,000 of 5,000,000 is 92%. The fee still exists:
-        // FR5 3.00% halved by F1 is 1.50% of 4,600,000 = 69,000, financed 4,669,000.
+        // FR5 3.00% halved by F1 is 1.50% of 4,600,000 = 69,000; with RF1's 1,500 the principal is 4,670,500.
         var lykill = Lykill(new LoanRequest(5_000_000m, 400_000m, 60, New, Green, 0));
 
         lykill.InterestRate.Should().BeNull();
         lykill.MonthlyPayment.Should().BeNull();
         lykill.TotalInterest.Should().BeNull();
         lykill.OriginationFee!.Amount.Should().Be(69_000m);
-        lykill.FinancedAmount.Should().Be(4_669_000m);
+        lykill.Principal.Should().Be(4_670_500m);
         lykill.PricingGaps.Should().BeEquivalentTo([new PricingGap(PricingGapCode.InterestRate, 0m, 90m)]);
     }
 
@@ -124,10 +126,11 @@ public class LykillPricingTests
         var lykill = Lykill(_reference with { LoanPeriodInMonths = 85 });
 
         lykill.OriginationFee.Should().BeNull();
-        lykill.FinancedAmount.Should().BeNull();
+        lykill.Principal.Should().BeNull();
         lykill.MonthlyPayment.Should().BeNull();
         lykill.TotalInterest.Should().BeNull();
         lykill.InterestRate.Should().Be(10.95m);
+        lykill.RegistrationFee.Should().Be(1_500m);
         lykill.PricingGaps.Should().BeEquivalentTo([new PricingGap(PricingGapCode.OriginationFee, 1m, 84m)]);
     }
 
@@ -172,15 +175,15 @@ public class LykillPricingTests
     public void EvaluateLoanRequest_PricesDeclinedLoan_WhenTermBelowMinimumButInsideFeeSchedule()
     {
         // §6: FR1 covers 1–23 months, but T4 declines anything under 6. At 5 months: FR1 1.80%
-        // halved by F1 to 0.90% of 4,000,000 = 36,000, financed 4,036,000, at R-GRN-3 10.95%.
+        // halved by F1 to 0.90% of 4,000,000 = 36,000; principal with RF1 4,037,500, at R-GRN-3 10.95%.
         var lykill = Lykill(_reference with { LoanPeriodInMonths = 5 });
 
         lykill.IsAccepted.Should().BeFalse();
         lykill.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code)
             .Should().BeEquivalentTo([LoanRuleCode.MinimumLoanPeriod]);
         lykill.OriginationFee.Should().Be(new OriginationFee(36_000m, 36_000m, 0.90m, false));
-        lykill.FinancedAmount.Should().Be(4_036_000m);
-        lykill.MonthlyPayment.Should().Be(829_430.91m);
+        lykill.Principal.Should().Be(4_037_500m);
+        lykill.MonthlyPayment.Should().Be(829_739.17m);
         lykill.PricingGaps.Should().BeEmpty();
     }
 

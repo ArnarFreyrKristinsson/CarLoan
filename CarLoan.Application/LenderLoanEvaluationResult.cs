@@ -13,7 +13,8 @@ public sealed record LenderLoanEvaluationResult(
     decimal? MonthlyPayment,
     decimal? InterestRate,
     OriginationFee? OriginationFee,
-    decimal? FinancedAmount,
+    decimal RegistrationFee,
+    decimal? Principal,
     decimal? TotalInterest,
     IReadOnlyList<PricingGap> PricingGaps,
     int? MaximumLoanPeriodInMonths)

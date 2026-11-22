@@ -72,9 +72,11 @@ public class MultiLenderLoanApplicationService(
         IReadOnlyList<PricingGap> pricingGaps =
             [.. new[] { profile.RateProvider.FindPricingGap(loan), profile.FeeCalculator.FindPricingGap(loan) }.OfType<PricingGap>()];
 
-        var financedTerms = fee is null ? null : loan.Terms with { OriginationFee = fee.Amount };
-        var pricedTerms = interestRate is decimal rate && financedTerms is not null
-            ? financedTerms with { InterestRate = rate }
+        var principalTerms = fee is null
+            ? null
+            : loan.Terms with { OriginationFee = fee.Amount, RegistrationFee = profile.RegistrationFee };
+        var pricedTerms = interestRate is decimal rate && principalTerms is not null
+            ? principalTerms with { InterestRate = rate }
             : null;
 
         return new LenderLoanEvaluationResult(
@@ -83,7 +85,8 @@ public class MultiLenderLoanApplicationService(
             pricedTerms is null ? null : _loanCalculator.CalculateMonthlyPayment(pricedTerms),
             interestRate,
             fee,
-            financedTerms?.FinancedAmount,
+            profile.RegistrationFee,
+            principalTerms?.Principal,
             pricedTerms is null ? null : _loanCalculator.CalculateTotalInterest(pricedTerms),
             pricingGaps,
             MaximumLoanPeriodInMonths(profile, loan));

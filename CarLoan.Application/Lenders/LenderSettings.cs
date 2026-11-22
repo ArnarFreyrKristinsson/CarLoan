@@ -16,4 +16,5 @@ internal sealed record LenderSettings(
     CarAgeLimits CarAgeLimits,
     IReadOnlyList<RateTier> GeneralRateTiers,
     IReadOnlyList<RateTier> GreenRateTiers,
-    OriginationFeeSettings FeeSettings);
+    OriginationFeeSettings FeeSettings,
+    decimal RegistrationFee);

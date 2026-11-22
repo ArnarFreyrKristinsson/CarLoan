@@ -45,5 +45,6 @@ public static class LenderProfiles
         new(lenderSettings.Name,
             [.. StandardRules(lenderSettings)],
             BuildRateProvider(lenderSettings),
-            new OriginationFeeCalculator(lenderSettings.FeeSettings));
+            new OriginationFeeCalculator(lenderSettings.FeeSettings),
+            lenderSettings.RegistrationFee);
 }

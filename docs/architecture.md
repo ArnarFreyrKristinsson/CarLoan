@@ -6,8 +6,10 @@ How the engine is put together, and why.
 
 1. `LoanRequest` → `LoanRequestMapper` → a domain `Loan` (pre-fee amount, LTV, car).
 2. For the registered `LenderProfile` (Lykill): look up the interest rate, compute the origination
-   fee, then run the lender's rules against the priced loan.
-3. Return a `LenderLoanEvaluationResult`: rate, fee, monthly payment, and every rule result.
+   fee, add it and the registration fee to the loan for the principal, and run the lender's rules
+   against the pre-fee loan amount.
+3. Return a `LenderLoanEvaluationResult`: rate, fees, principal, monthly payment, and every rule
+   result.
 
 Each `LoanRuleResult` carries the rule name, a human-readable message, and a parameter dictionary,
 so the calculator can show which rules failed and why, not just that the loan was declined.
@@ -30,7 +32,7 @@ in its own pricing behavior without touching the engine that drives it.
 ## Per-lender policy objects
 
 A `LenderProfile` (`CarLoan.Domain/Lenders/LenderProfile.cs`) bundles one lender's name, rule set,
-rate provider and a fee calculator into a single record. `LenderProfiles.Build()`
+rate provider, fee calculator and registration fee into a single record. `LenderProfiles.Build()`
 (`CarLoan.Application/LenderProfiles.cs`) is the registry: it builds each lender's `LenderProfile`
 from a `LenderSettings` record and returns them keyed by name. A lender's settings live in a JSON
 file under `CarLoan.Application/Lenders/` (`lykill.json`), embedded in the assembly and read by

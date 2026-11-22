@@ -26,12 +26,14 @@ public class MultiLenderLoanApplicationServiceTests
             "LenderA",
             [new MinimumDownPaymentValidator(150_000m)],
             RateProvider(10.00m),
-            FeeCalculator(3.20m)),
+            FeeCalculator(3.20m),
+            0m),
         ["LenderB"] = new LenderProfile(
             "LenderB",
             [new MinimumDownPaymentValidator(2_000_000m)],
             RateProvider(8.00m),
-            FeeCalculator(2.00m))
+            FeeCalculator(2.00m),
+            0m)
     };
 
     private readonly MultiLenderLoanApplicationService _service = new(new LoanCalculator(), _profiles);
@@ -170,6 +172,39 @@ public class MultiLenderLoanApplicationServiceTests
             new Domain.Models.LoanTerms(2_000_000m, 1_000_000m, 84, 10.00m, OriginationFee: 32_000m));
 
         withFee.MonthlyPayment.Should().Be(expected);
+    }
+
+    // A lender that charges a registration fee: P2 puts it in the principal with the origination fee.
+    private static readonly MultiLenderLoanApplicationService _registrationFeeService = new(
+        new LoanCalculator(),
+        new Dictionary<string, LenderProfile>
+        {
+            ["LenderC"] = new LenderProfile("LenderC", [], RateProvider(10.00m), FeeCalculator(3.20m), 2_500m)
+        });
+
+    [Fact]
+    public void EvaluateLoanRequest_AddsRegistrationFeeToPrincipal_WhenLenderChargesOne()
+    {
+        var lender = Lenders(_registrationFeeService.EvaluateLoanRequest(_defaultRequest)).Single();
+
+        // 1,000,000 plus a 32,000 origination fee plus the 2,500 registration fee, at 10.00% over 84 months.
+        var expected = new LoanCalculator().CalculateMonthlyPayment(
+            new Domain.Models.LoanTerms(2_000_000m, 1_000_000m, 84, 10.00m, OriginationFee: 32_000m, RegistrationFee: 2_500m));
+
+        lender.RegistrationFee.Should().Be(2_500m);
+        lender.Principal.Should().Be(1_034_500m);
+        lender.MonthlyPayment.Should().Be(expected);
+    }
+
+    [Fact]
+    public void EvaluateLoanRequest_ReportsRegistrationFee_WhenTermHasNoOriginationFee()
+    {
+        // The fee schedule ends at 84 months; the registration fee does not depend on the term.
+        var lender = Lenders(_registrationFeeService.EvaluateLoanRequest(_defaultRequest with { LoanPeriodInMonths = 85 })).Single();
+
+        lender.OriginationFee.Should().BeNull();
+        lender.Principal.Should().BeNull();
+        lender.RegistrationFee.Should().Be(2_500m);
     }
 
     [Fact]

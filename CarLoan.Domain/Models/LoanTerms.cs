@@ -5,11 +5,12 @@ public sealed record LoanTerms(
     decimal DownPayment,
     int LoanPeriodInMonths,
     decimal InterestRate,
-    decimal OriginationFee = 0m)
+    decimal OriginationFee = 0m,
+    decimal RegistrationFee = 0m)
 {
     public decimal LoanAmount => PurchasePrice - DownPayment;
 
     public decimal LoanRatio => LoanAmount / PurchasePrice * 100m;
 
-    public decimal FinancedAmount => LoanAmount + OriginationFee;
+    public decimal Principal => LoanAmount + OriginationFee + RegistrationFee;
 }

@@ -17,7 +17,11 @@ Story IDs use the `US-` prefix so they never clash with the UX rule IDs (`S1`–
 Add to `lykill.md` §7 before implementing US-2:
 
 > **P5** — Total interest: the monthly payment (rounded, as in §7) × the term in months,
-> minus the financed amount.
+> minus the principal.
+
+Before implementing US-2's registration fee and principal (RF1): the API contract reports the
+registration fee, and the principal in place of the financed amount, with total interest
+measured against the principal.
 
 ## Out of scope
 
@@ -63,9 +67,10 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
 | Origination fee rate | 1,60% |
 | Origination fee | 64.000 kr. |
 | Amount saved | 64.000 kr. |
-| Financed amount | 4.064.000 kr. |
-| Monthly payment | 69.479 kr. |
-| Total interest | 1.772.218 kr. |
+| Registration fee | 1.500 kr. |
+| Principal | 4.065.500 kr. |
+| Monthly payment | 69.504 kr. |
+| Total interest | 1.772.872 kr. |
 
 ---
 
@@ -81,7 +86,7 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
 2. WHEN the inputs give an allowed loan, THE SCREEN SHALL show the monthly payment as
    the most prominent result (P1–P4).
 3. WHEN the user enters the reference example, THE SCREEN SHALL show a monthly
-   payment of 69.479 kr.
+   payment of 69.504 kr.
 
 *Starting state*
 
@@ -112,7 +117,8 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
    - interest rate (§5)
    - origination fee rate, after any F2 discount (§6)
    - origination fee amount (F1–F4)
-   - financed amount (F5)
+   - registration fee (RF1)
+   - principal: loan amount, origination fee and registration fee (F5, RF1)
    - total interest (P5)
 2. WHEN the vehicle type is plug-in hybrid or electric/hydrogen, THE SCREEN SHALL
    show the amount saved (F6).
@@ -120,6 +126,14 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
    (it is always 0 for V1).
 4. WHEN the user enters the reference example, THE SCREEN SHALL show every value in
    the reference output table.
+5. WHEN there is no loan (the down payment covers the price), THE SCREEN SHALL show no
+   amount for the registration fee and the principal, as for every other loan figure.
+6. WHEN the term has no origination fee (85 up to the longest term the screen accepts),
+   THE SCREEN SHALL show no amount for the principal and SHALL still show the
+   registration fee, whose price does not depend on the term (RF1). A term the screen does
+   not accept at all is an input error, and both rows show no amount.
+7. THE SCREEN SHALL state that the monthly payment does not include Lykill's payment fee
+   per instalment (greiðslugjald).
 
 ## US-3 — Choose my vehicle type
 

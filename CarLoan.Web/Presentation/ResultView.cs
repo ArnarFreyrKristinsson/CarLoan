@@ -111,7 +111,7 @@ public sealed record ResultView(
         if (showsAmountSaved)
             rows.Add(new("Sparnaður á lántökugjaldi", Text(fee?.AmountSaved, Krona)));
 
-        rows.Add(new("Lánsfjárhæð með lántökugjaldi", Text(lender?.FinancedAmount, Krona)));
+        rows.Add(new("Lánsfjárhæð með lántökugjaldi", Text(lender?.Principal, Krona)));
 
         return rows;
     }

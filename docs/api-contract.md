@@ -6,7 +6,8 @@ what the other side does, and either reviewer can check an implementation agains
 **Status: defined** (decisions settled 2026-10-03; amended 2026-11-02 for the calculator
 stories: `LoanFigures`, nullable prices, `PricingGaps`, `MaximumLoanPeriodInMonths`; amended
 2026-11-15 by owner decision: `CalculateLoanFigures`, so the down payment percentage stays
-whenever the price and down payment are well formed).
+whenever the price and down payment are well formed; amended 2026-11-22 by owner decision:
+`RegistrationFee`, and `Principal` in place of `FinancedAmount`).
 
 ## Transport
 
@@ -89,8 +90,9 @@ The rules and rates use the exact ratio, never the rounded one.
 | `MonthlyPayment` | decimal? | kr, rounded to 2 decimals as in `lykill.md` §7; null when `PricingGaps` is not empty |
 | `InterestRate` | decimal? | **percent**: `10.35` means 10.35 %, not `0.1035`; null when the lender has no rate for the financing ratio |
 | `OriginationFee` | `OriginationFee?` | null when the lender has no fee for the term |
-| `FinancedAmount` | decimal? | kr, loan amount plus the fee; null with `OriginationFee` |
-| `TotalInterest` | decimal? | kr, the monthly payment × the term in months, minus the financed amount; null with `MonthlyPayment` |
+| `RegistrationFee` | decimal | kr, the lender's registration fee (`lykill.md` RF1); it does not depend on the term, so it is set even when `OriginationFee` is null |
+| `Principal` | decimal? | kr, loan amount plus the origination fee and the registration fee (P2); null with `OriginationFee` |
+| `TotalInterest` | decimal? | kr, the monthly payment × the term in months, minus the principal; null with `MonthlyPayment` |
 | `PricingGaps` | `IReadOnlyList<PricingGap>` | why a price is missing; empty when the lender prices the loan |
 | `MaximumLoanPeriodInMonths` | int? | the longest term the lender's term and car-age rules allow for this car and financing ratio, `0` when no term is; null when no rule limits the term |
 
@@ -108,7 +110,7 @@ The range the lender's schedule prices, reported when the loan falls outside it.
 | `Code` | Range | Meaning |
 |---|---|---|
 | `InterestRate` | financing ratio in percent, e.g. `0`–`90` | no rate band for this financing ratio, so no rate and no payment |
-| `OriginationFee` | term in months, e.g. `1`–`84` | no fee band for this term, so no fee, no financed amount and no payment |
+| `OriginationFee` | term in months, e.g. `1`–`84` | no fee band for this term, so no fee, no principal and no payment |
 
 Both can be reported at once.
 

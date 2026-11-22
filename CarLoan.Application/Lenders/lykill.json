@@ -40,5 +40,6 @@
     "greenFeeDiscountPercentage": 50,
     "plugInHybridRateDiscount": 1.00,
     "minimumContractMonths": 1
-  }
+  },
+  "registrationFee": 1500
 }
