@@ -18,7 +18,7 @@ first car age (8).
 |---|---|---|---|
 | 1 | The stories need figures the contract does not carry | 4 | The contract gains them: loan amount, financing ratio rounded up to one decimal, down payment percentage (100 − that ratio, so Language 5 is the engine's), financed amount, total interest (P5), whether the loan is accepted, and the reasons a price is missing. Human decision: `MonthlyPayment`, `InterestRate` and `OriginationFee` become nullable, null exactly when the lender's schedule has no price for the terms. |
 | 2 | The term marker needs eligibility logic, edge cases undefined | 4 | The engine reports the longest term the term and car-age rules allow. The marker shows when that is from 6 up to 83 months. At 84 it is not shown (AC10's "moves to 84" means the marker leaves the slider). Below 6, or when there is none, there is no marker; the rule message says what to change. |
-| 3 | "Always show" against "can't be calculated" | 4 | Every US-2 row is always on screen. A figure the lender has no price for shows "—", never a number: above 90% financing the interest rate. Outside 6–84 months: the fee rate, fee, amount saved and financed amount. With no loan (down payment covers the price): every loan figure. Whenever a rule fails, all figures are muted with the payment, not only the payment. |
+| 3 | "Always show" against "can't be calculated" | 4 | Every US-2 row is always on screen. A figure the lender has no price for shows "—", never a number: above 90% financing the interest rate. Past the fee schedule (over 84 months since schedule no. 95, outside 6–84 before it): the fee rate, fee, amount saved and financed amount. With no loan (down payment covers the price): every loan figure. Whenever a rule fails, all figures are muted with the payment, not only the payment. |
 | 4 | No story covers `InvalidRequest` | 3 | An empty field: the results ask for that field and show no rule message. A price or term of 0, or a value above the contract's `Maximum…` constants: a plain message beside that field, and the payment area says why it can't be calculated. The fields take no more digits than those constants need. A down payment above the price while the user is still in the field: the "no loan" statement, until the user leaves the field (AC15). |
 | 5 | "Digits only" against the Icelandic format and pasting | 3 | Typing inserts digits only. The dots already shown stay as separators while editing and are ignored when the value is read. The field is reformatted when the user leaves it. A paste keeps the digits before a decimal comma and drops "kr.", spaces and dots: "5.000.000 kr." gives 5.000.000, and "4.500.000,50" gives 4.500.000, never 450.000.050. Since 2026-11-15, by request: in the krónur fields the dots are added as the user types. |
 | 6 | AC14 overwrites the down payment and never restores it | 3 | Human decision: the down payment the user set comes back when the price rises again (S6). A typed price cuts the down payment only when the user leaves the price field, never during a typing pause. |
@@ -277,19 +277,46 @@ Needs user test, from this change:
 - on an iPhone (Safari, San Francisco): that the pair sits beside "Rafmagn eða vetni" as measured
   in Edge, and the type pills flow in the line (review round 1).
 
+### Change: the term message after fee schedule no. 95 (2026-11-22)
+
+Lykill's fee schedule no. 95 prices the origination fee from 1 month (`lykill.md` §6, FR1 1–23),
+so the engine's fee gap for the term is now 1–84, while T4 still declines terms under 6 months.
+The message built from both ends of the gap would read "1 til 84 mánaða", which is false: Lykill
+does not lend for 1–5 months. The owner chose the story's new wording, "loans are offered for at
+most 84 months" (US-5 AC8). The message uses only the gap's maximum. It neither hardcodes 6 nor
+joins T4 to the gap on the screen, since that would be loan logic in the UI.
+
+- **Over 84 months:** "Ekki er hægt að reikna mánaðarlega greiðslu" with "Lykill veitir lán til að
+  hámarki 84 mánaða." The T1–T3 term message shows beside it, as before.
+- **1–5 months** (typed; the slider starts at 6): the fee rate, fee, amount saved, financed amount,
+  payment and total interest now have numbers instead of "—". They show muted with the T4 message
+  (AC7), like any other loan a rule declines.
+
+| ID | How the change satisfies it |
+|---|---|
+| N1 / S3 | Not changed: the payment area still says which of its three states it is in. |
+| N2 | Plain Icelandic in the lender's words, a limit in months, no codes. |
+| N3 / S6 / S7 | Not changed. |
+| N4 / S1 | The fee-gap message keeps the shape of the rate-gap message beside it: "Lykill …" and the limit. A 1–5 month term now behaves like every other declined loan: muted figures and a rule message. |
+| N5 / S5 | Not changed. The slider still runs 6–84. |
+| N6 / S8 | The message still states the limit, so nothing has to be remembered. |
+| N7 / S2, N8, N10, S4 | Not changed. |
+| N9 | The message states the limit that was crossed and so what to change (a shorter term). It no longer states a lower limit the schedule does not have. The minimum term is T4's message, shown when it applies. |
+
 ## Acceptance criteria
 
 Checked against the running screen (2026-11-02) by driving it through each state and reading
 what it showed. "Engine" means the behaviour is proven by the engine tests, and the screen only
 shows the result. Rows marked 2026-11-15 were updated from the code for the later change, not
-re-driven on the screen.
+re-driven on the screen. Rows marked 2026-11-22 were re-checked on the running screen for the
+term message change (its self-check).
 
 | Criterion | How the built screen satisfies it |
 |---|---|
 | US-1 AC1 | Purchase price, down payment and term, each a typed field with a slider, with the term in months. |
 | US-1 AC2 | The payment is the one large number at the top of the results, with only total interest and the status line beside it. |
-| US-1 AC3 | Reference example (used V3, 5 years, 5.000.000, 1.000.000, 84 months) shows 69.479 kr. (figure updated from the engine for schedule no. 95, not re-checked on screen) |
-| US-1 AC4 | The screen opens on V3, new, 5.000.000 kr., 1.000.000 kr., 60 months, already calculated (88.173 kr.; figure updated from the engine for schedule no. 95, not re-checked on screen). The page is rendered with it, so there is no empty first frame. |
+| US-1 AC3 | Reference example (used V3, 5 years, 5.000.000, 1.000.000, 84 months) shows 69.479 kr. (2026-11-22, schedule no. 95) |
+| US-1 AC4 | The screen opens on V3, new, 5.000.000 kr., 1.000.000 kr., 60 months, already calculated (88.173 kr.; 2026-11-22, schedule no. 95). The page is rendered with it, so there is no empty first frame. |
 | US-1 AC5 | Starting state shows no rule message. Its loan passes every rule. |
 | US-2 AC1 | Loan amount, financing ratio, interest rate, fee rate, fee amount and financed amount are always listed. Total interest sits under the payment. A figure the engine has no number for shows "—". |
 | US-2 AC2 | "Sparnaður á lántökugjaldi" is shown for plug-in hybrid and electric/hydrogen. |
@@ -308,7 +335,7 @@ re-driven on the screen.
 | US-5 AC5 | "Fjármögnunarhlutfall" in the figures and in every message. |
 | US-5 AC6, AC9 | Messages and states are rebuilt from each evaluation, so a passing rule's message disappears and the normal state returns. |
 | US-5 AC7 | The payment and total interest turn grey with the "Ekki í boði á þessum kjörum" badge, and the figures are muted with them. |
-| US-5 AC8 | No number. "Ekki er hægt að reikna mánaðarlega greiðslu" with the reasons: no rate above 90%, loans only for 6 to 84 months, no loan when the down payment covers the price. Both reasons show when both apply. |
+| US-5 AC8 | No number. "Ekki er hægt að reikna mánaðarlega greiðslu" with the reasons: no rate above 90%, loans for at most 84 months, no loan when the down payment covers the price. Both reasons show when both apply. A 1–5 month term is priced and falls under AC7 (2026-11-22). |
 | US-6 AC1 | Price, down payment and term each have a slider and a typed field, kept in sync. |
 | US-6 AC2 | Sliders and choices re-evaluate on every movement, with no button. |
 | US-6 AC3 | Typing re-evaluates after a 600 ms pause or on leaving the field. |
@@ -475,7 +502,43 @@ flex items (re-measured at every width above, no change). With the fieldset forc
 at 390 px, the pills wrap two to a line, 44 px tall, touching with no gap: plainer, but not a
 column.
 
+### Self-check: the term message after fee schedule no. 95 (2026-11-22)
+
+Driven on the running screen in headless Edge at 1366 px, with the 85-month state also at 390 px.
+Starting state (V3, new, 5.000.000 / 1.000.000, 60 months): 88.173 kr., 10,95%, "Stenst
+lánareglur Lykils".
+
+| Term | Payment area | Rule message | Fee figures |
+|---|---|---|---|
+| 85 | "Ekki er hægt að reikna mánaðarlega greiðslu" · "Lykill veitir lán til að hámarki 84 mánaða." | "Lengsti lánstími er 84 mánuðir. Styttu lánstímann." | "—" |
+| 5 | 829.431 kr., muted, "Ekki í boði á þessum kjörum" | "Lánstíminn þarf að vera að minnsta kosti 6 mánuðir. Lengdu lánstímann." | 0,90%, 36.000 kr., 4.036.000 kr. |
+| 1 | 4.072.829 kr., muted, as for 5 | as for 5 | as for 5 |
+| 6 | 694.313 kr., "Stenst lánareglur Lykils" | none | as for 5 |
+
+Reference example (used, 5 years, 84 months): 69.479 kr., total interest 1.772.218 kr., 10,95%,
+1,60%, 64.000 kr., matching US-1 AC3 and US-2 AC4. A used car aged 5 at 85% over 90 months shows
+both gap and rule messages with the rate (11,75%) still priced.
+
+Against the rules: N2 and N9 hold for the new text (plain Icelandic, the limit, no lower bound
+that is not there). N4: the fee-gap line has the same shape as the rate-gap line. US-5 AC7
+covers 1–5 months (muted, with the T4 message), and US-5 AC8 covers 85 (no number, the reason).
+Nothing else on the screen changed.
+
+Seen, not caused by this change: the used car at 85% over 90 months gets "Lengsti lánstími er 84
+mánuðir" from the term rule while the car-age message next to it says "Styttu lánstímann í 72
+mánuði eða skemur". The 72 is right (T3), and the 84 is the general limit the term rule reports
+first, so shortening to 84 brings a second message.
+
 ## Review rounds
+
+### Term message after fee schedule no. 95, round 1 — 2026-11-22
+AC7 and AC8 met, and the plan's rule lines match the screen. One finding (severity 2, AC US-5 AC3
+/ N9): past 84 months a used car above 80% is told 84, though 72 applies. It is an engine
+question, not caused by this change, and is under "For human decision". The reviewer's notes were
+applied: the US-1 AC3 and AC4 rows now say they were re-checked on screen, and the US-5 AC8 row
+carries the date. A further round would only report the same engine question, so none was run.
+Needs user test: whether a muted payment reads as "not an offer" when it is as large as a typed
+1-month term makes it (4.072.829 kr.).
 
 ### Empty down payment and Nýr / Notaður, round 1 — 2026-11-15
 No findings. Not verified by review or self-check: Safari, Firefox and the phones' own fonts. The
@@ -652,6 +715,16 @@ Result after three rounds: 1 finding remained (severity 2), fixed after the last
 another review. Two of the five review runs stalled with no report and were run again.
 
 ## For human decision
+
+- **The term limit a used car above 80% is told (UX review of the term message, 2026-11-22,
+  severity 2, AC US-5 AC3 / N9).** Typed past 84 months, a used car above 80% financing is told
+  "Lengsti lánstími er 84 mánuðir" by the term rule and "Lykill veitir lán til að hámarki 84
+  mánaða" by the payment area, while the limit that applies to it is 72 (T3), as the slider marker
+  shows. Shortening to 84 brings the T3 message and a second change. The cause is in the engine:
+  `MaximumLoanPeriodValidator` reports the general limit before it checks the used-car band, and
+  the contract does not say which limit the rule reports when both are exceeded. Choosing 72 on
+  the screen would be eligibility logic, so the UI leaves it. Not caused by this change: the old
+  "6 til 84" wording gave the same 84.
 
 - **UX review round 1, contract gaps.** Two fixes need the API contract to carry more, which
   the UI skill says to raise rather than work around:

@@ -62,7 +62,7 @@ internal static class LoanText
         PricingGapCode.InterestRate =>
             $"Lykill býður enga vexti fyrir fjármögnunarhlutfall yfir {Limit(gap.Maximum)}.",
         PricingGapCode.OriginationFee =>
-            $"Lykill veitir aðeins lán til {Number(gap.Minimum)} til {Number(gap.Maximum)} mánaða.",
+            $"Lykill veitir lán til að hámarki {Number(gap.Maximum)} mánaða.",
         _ => "Lykill verðleggur ekki lán á þessum kjörum."
     };
 
