@@ -4,7 +4,7 @@ namespace CarLoan.Domain.Calculators;
 
 public interface ILoanCalculator
 {
-    decimal CalculateMonthlyPayment(LoanTerms loanTerms);
+    decimal CalculateAnnuityPayment(LoanTerms loanTerms);
 
     decimal CalculateTotalInterest(LoanTerms loanTerms);
 }

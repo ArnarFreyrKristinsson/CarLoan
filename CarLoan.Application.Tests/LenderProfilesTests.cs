@@ -34,6 +34,13 @@ public class LenderProfilesTests
         LenderProfiles.Build()["Lykill"].RegistrationFee.Should().Be(1_500m);
     }
 
+    [Fact]
+    public void Build_ConfiguresPaymentFee_WhenCalled()
+    {
+        // lykill.md P6: a payment fee of 120 kr. per instalment by direct debit.
+        LenderProfiles.Build()["Lykill"].PaymentFee.Should().Be(120m);
+    }
+
     [Theory]
     [InlineData(1_000_000, 10.60)]
     [InlineData(600_000, 11.45)]

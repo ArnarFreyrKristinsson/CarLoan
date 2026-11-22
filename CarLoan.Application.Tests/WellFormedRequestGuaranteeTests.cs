@@ -93,6 +93,7 @@ public class WellFormedRequestGuaranteeTests
             lender.OriginationFee?.Amount,
             lender.OriginationFee?.AmountSaved,
             lender.RegistrationFee,
+            lender.PaymentFee,
             lender.Principal,
             lender.TotalInterest
         })

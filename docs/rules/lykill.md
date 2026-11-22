@@ -165,10 +165,8 @@ makes the contract legally valid. It is one of the schedule's public fees ("Opin
 not part of the origination fee: F1, F2, F4 and F6 do not apply to it, and it does not
 depend on the term. Lykill's own calculator includes it in the principal ("Höfuðstóll
 láns"): for a petrol car at 2,500,000 kr. with 500,000 kr. down over 84 months it shows
-2,065,500 kr., that is 2,000,000 + 64,000 (FR6) + 1,500. The schedule's payment fee per
-instalment (greiðslugjald; 120 kr. by direct debit) is not part of the monthly payment (§7).
-Lykill's calculator adds it: for that loan it shows 36,196 kr., the §7 payment of 36,076.24
-kr. plus 120 kr.
+2,065,500 kr., that is 2,000,000 + 64,000 (FR6) + 1,500. Its monthly payment for that loan,
+36,196 kr., is the annuity of 36,076.24 kr. (P1–P4) plus the payment fee of 120 kr. (P6).
 
 ---
 
@@ -180,11 +178,13 @@ kr. plus 120 kr.
 | P2 | The principal: loan amount plus the origination fee (F5) and the registration fee (RF1). |
 | P3 | The §5 rate is a nominal annual rate. The monthly rate is one twelfth of it. |
 | P4 | The number of payments is the term in months. |
-| P5 | Total interest: the monthly payment (rounded, as in §7) × the term in months, minus the principal. |
+| P5 | Total interest: the annuity payment (P1–P4, rounded as in §7) × the term in months, minus the principal. The payment fee (P6) is not interest. |
+| P6 | Each monthly payment adds the payment fee per instalment (greiðslugjald), 120 kr. by direct debit (beingreiðsla), as Lykill's own calculator does. It neither pays interest nor repays the principal. |
 
 `payment = principal × r × (1 + r)^n ÷ ((1 + r)^n − 1)`, where `r` is the
 monthly rate as a fraction (10.95% → `0.1095 ÷ 12`) and `n` is the term in months.
-The payment is rounded to 2 decimals.
+The annuity payment is rounded to 2 decimals. The monthly payment is that plus the payment
+fee (P6).
 
 Example: a used electric car, purchase price 5,000,000 kr., down payment 1,000,000 kr.,
 84 months.
@@ -196,7 +196,9 @@ Example: a used electric car, purchase price 5,000,000 kr., down payment 1,000,0
 | Fee | 4,000,000 × 3.20% = 128,000 kr., halved by F1 to 64,000 kr. — above the F4 minimum |
 | Registration fee | 1,500 kr. (RF1) |
 | Principal | 4,065,500 kr. |
-| Monthly payment | `r = 0.1095 ÷ 12`, `n = 84` → 69,504.43 kr. |
+| Annuity payment | `r = 0.1095 ÷ 12`, `n = 84` → 69,504.43 kr. |
+| Payment fee | 120 kr. (P6) |
+| Monthly payment | 69,624.43 kr. |
 
 ---
 
@@ -216,8 +218,9 @@ Example: a used electric car, purchase price 5,000,000 kr., down payment 1,000,0
 12. Add the fee and the registration fee on top of the loan (F5, RF1). This is the principal.
 13. Amount saved (F6): the fee at the step-7 rate with no discount, raised to 18,000 kr.
     if lower, minus the fee from step 11.
-14. Monthly payment (P1–P4): the principal from step 12, at the step-6 rate, over
+14. Annuity payment (P1–P4): the principal from step 12, at the step-6 rate, over
     the term in months.
+15. Monthly payment (P6): the annuity payment plus the payment fee.
 
-Neither fee re-enters steps 2–5. Those checks are already done against the
+None of the fees (F5, RF1, P6) re-enters steps 2–5. Those checks are already done against the
 pre-fee loan amount and are not revisited.

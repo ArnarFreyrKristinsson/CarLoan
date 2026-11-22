@@ -48,7 +48,8 @@ public class LenderSettingsReaderTests
             "plugInHybridRateDiscount": 1.00,
             "minimumContractMonths": 1
           },
-          "registrationFee": 1500
+          "registrationFee": 1500,
+          "paymentFee": 120
         }
         """;
 
@@ -98,7 +99,8 @@ public class LenderSettingsReaderTests
             [new RateTier(90m, 12.45m)],
             [new RateTier(90m, 11.75m)],
             new OriginationFeeSettings([new FeeTier(84, 3.20m)], 18_000m, 50m, 1.00m, 1),
-            1_500m);
+            1_500m,
+            120m);
 
         Read(ValidJson).Should().BeEquivalentTo(expected);
     }

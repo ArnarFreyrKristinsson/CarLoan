@@ -7,7 +7,8 @@ what the other side does, and either reviewer can check an implementation agains
 stories: `LoanFigures`, nullable prices, `PricingGaps`, `MaximumLoanPeriodInMonths`; amended
 2026-11-15 by owner decision: `CalculateLoanFigures`, so the down payment percentage stays
 whenever the price and down payment are well formed; amended 2026-11-22 by owner decision:
-`RegistrationFee`, and `Principal` in place of `FinancedAmount`).
+`RegistrationFee`, and `Principal` in place of `FinancedAmount`; amended again 2026-11-22 by
+owner decision: `PaymentFee`, included in `MonthlyPayment`).
 
 ## Transport
 
@@ -87,12 +88,13 @@ The rules and rates use the exact ratio, never the rounded one.
 | `LenderName` | string | |
 | `ValidationResults` | `IReadOnlyList<LoanRuleResult>` | every rule's result, not just failures, so the UI can show all reasons a loan was declined at once — see below |
 | `IsAccepted` | bool | every rule passed |
-| `MonthlyPayment` | decimal? | kr, rounded to 2 decimals as in `lykill.md` §7; null when `PricingGaps` is not empty |
+| `MonthlyPayment` | decimal? | kr, the annuity payment rounded to 2 decimals as in `lykill.md` §7, plus `PaymentFee` (P6); null when `PricingGaps` is not empty |
+| `PaymentFee` | decimal | kr per instalment, the lender's payment fee by direct debit (`lykill.md` P6), already included in `MonthlyPayment`; set even when there is no payment |
 | `InterestRate` | decimal? | **percent**: `10.35` means 10.35 %, not `0.1035`; null when the lender has no rate for the financing ratio |
 | `OriginationFee` | `OriginationFee?` | null when the lender has no fee for the term |
 | `RegistrationFee` | decimal | kr, the lender's registration fee (`lykill.md` RF1); it does not depend on the term, so it is set even when `OriginationFee` is null |
 | `Principal` | decimal? | kr, loan amount plus the origination fee and the registration fee (P2); null with `OriginationFee` |
-| `TotalInterest` | decimal? | kr, the monthly payment × the term in months, minus the principal; null with `MonthlyPayment` |
+| `TotalInterest` | decimal? | kr, the annuity payment (`MonthlyPayment` less `PaymentFee`) × the term in months, minus the principal (P5); null with `MonthlyPayment` |
 | `PricingGaps` | `IReadOnlyList<PricingGap>` | why a price is missing; empty when the lender prices the loan |
 | `MaximumLoanPeriodInMonths` | int? | the longest term the lender's term and car-age rules allow for this car and financing ratio, `0` when no term is; null when no rule limits the term |
 

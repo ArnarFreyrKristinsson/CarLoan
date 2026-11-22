@@ -33,7 +33,7 @@ public class LykillRuleSpecificationTests
         result.OriginationFee!.EffectiveRate.Should().Be(1.60m);
         result.OriginationFee!.Amount.Should().Be(64_000m);
         result.OriginationFee!.AmountSaved.Should().Be(64_000m);
-        result.MonthlyPayment.Should().Be(69_504.43m);
+        result.MonthlyPayment.Should().Be(69_624.43m);
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class LykillRuleSpecificationTests
         result.OriginationFee!.EffectiveRate.Should().Be(2.00m);
         result.OriginationFee!.Amount.Should().Be(64_000m);
         result.OriginationFee!.AmountSaved.Should().Be(32_000m);
-        result.MonthlyPayment.Should().Be(72_063.01m);
+        result.MonthlyPayment.Should().Be(72_183.01m);
     }
 
     [Fact]
@@ -157,15 +157,15 @@ public class LykillRuleSpecificationTests
     public void EvaluateLoanRequest_MatchesLykillsOwnPrincipal_WhenPetrolCarAtEightyPercentOverEightyFourMonths()
     {
         // lykill.md §6.2: Lykill's own calculator shows 2,065,500 for this loan, 2,000,000 + 64,000
-        // (FR6) + 1,500 (RF1). Its payment, 36,196, adds the 120 kr. greiðslugjald that §6.2 leaves
-        // out: 36,076.24 at R-GEN-3 11.65% over 84 months.
+        // (FR6) + 1,500 (RF1). Its payment, 36,196, is the annuity of 36,076.24 at R-GEN-3 11.65%
+        // over 84 months plus the 120 kr. payment fee (P6).
         var request = new LoanRequest(
             2_500_000m, 500_000m, 84, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
 
         var result = Evaluate(request);
 
         result.Principal.Should().Be(2_065_500m);
-        result.MonthlyPayment.Should().Be(36_076.24m);
+        result.MonthlyPayment.Should().Be(36_196.24m);
     }
 
     [Fact]

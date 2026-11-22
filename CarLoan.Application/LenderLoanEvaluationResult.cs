@@ -14,6 +14,7 @@ public sealed record LenderLoanEvaluationResult(
     decimal? InterestRate,
     OriginationFee? OriginationFee,
     decimal RegistrationFee,
+    decimal PaymentFee,
     decimal? Principal,
     decimal? TotalInterest,
     IReadOnlyList<PricingGap> PricingGaps,

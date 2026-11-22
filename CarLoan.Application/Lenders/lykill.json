@@ -41,5 +41,6 @@
     "plugInHybridRateDiscount": 1.00,
     "minimumContractMonths": 1
   },
-  "registrationFee": 1500
+  "registrationFee": 1500,
+  "paymentFee": 120
 }

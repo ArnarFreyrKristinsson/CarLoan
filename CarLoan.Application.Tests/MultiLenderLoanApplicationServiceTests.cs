@@ -27,12 +27,14 @@ public class MultiLenderLoanApplicationServiceTests
             [new MinimumDownPaymentValidator(150_000m)],
             RateProvider(10.00m),
             FeeCalculator(3.20m),
+            0m,
             0m),
         ["LenderB"] = new LenderProfile(
             "LenderB",
             [new MinimumDownPaymentValidator(2_000_000m)],
             RateProvider(8.00m),
             FeeCalculator(2.00m),
+            0m,
             0m)
     };
 
@@ -168,7 +170,7 @@ public class MultiLenderLoanApplicationServiceTests
             .Single(result => result.LenderName == "LenderA");
 
         // LenderA finances 1,000,000 plus a 32,000 fee at 10.00% over 84 months.
-        var expected = new LoanCalculator().CalculateMonthlyPayment(
+        var expected = new LoanCalculator().CalculateAnnuityPayment(
             new Domain.Models.LoanTerms(2_000_000m, 1_000_000m, 84, 10.00m, OriginationFee: 32_000m));
 
         withFee.MonthlyPayment.Should().Be(expected);
@@ -179,7 +181,7 @@ public class MultiLenderLoanApplicationServiceTests
         new LoanCalculator(),
         new Dictionary<string, LenderProfile>
         {
-            ["LenderC"] = new LenderProfile("LenderC", [], RateProvider(10.00m), FeeCalculator(3.20m), 2_500m)
+            ["LenderC"] = new LenderProfile("LenderC", [], RateProvider(10.00m), FeeCalculator(3.20m), 2_500m, 0m)
         });
 
     [Fact]
@@ -188,7 +190,7 @@ public class MultiLenderLoanApplicationServiceTests
         var lender = Lenders(_registrationFeeService.EvaluateLoanRequest(_defaultRequest)).Single();
 
         // 1,000,000 plus a 32,000 origination fee plus the 2,500 registration fee, at 10.00% over 84 months.
-        var expected = new LoanCalculator().CalculateMonthlyPayment(
+        var expected = new LoanCalculator().CalculateAnnuityPayment(
             new Domain.Models.LoanTerms(2_000_000m, 1_000_000m, 84, 10.00m, OriginationFee: 32_000m, RegistrationFee: 2_500m));
 
         lender.RegistrationFee.Should().Be(2_500m);
@@ -205,6 +207,44 @@ public class MultiLenderLoanApplicationServiceTests
         lender.OriginationFee.Should().BeNull();
         lender.Principal.Should().BeNull();
         lender.RegistrationFee.Should().Be(2_500m);
+    }
+
+    // A lender that charges a payment fee per instalment: P6 adds it to each monthly payment.
+    private static readonly MultiLenderLoanApplicationService _paymentFeeService = new(
+        new LoanCalculator(),
+        new Dictionary<string, LenderProfile>
+        {
+            ["LenderD"] = new LenderProfile("LenderD", [], RateProvider(10.00m), FeeCalculator(3.20m), 0m, 300m)
+        });
+
+    private static readonly Domain.Models.LoanTerms _lenderDTerms =
+        new(2_000_000m, 1_000_000m, 84, 10.00m, OriginationFee: 32_000m);
+
+    [Fact]
+    public void EvaluateLoanRequest_AddsPaymentFeeToMonthlyPayment_WhenLenderChargesOne()
+    {
+        var lender = Lenders(_paymentFeeService.EvaluateLoanRequest(_defaultRequest)).Single();
+
+        lender.PaymentFee.Should().Be(300m);
+        lender.MonthlyPayment.Should().Be(new LoanCalculator().CalculateAnnuityPayment(_lenderDTerms) + 300m);
+    }
+
+    [Fact]
+    public void EvaluateLoanRequest_LeavesPaymentFeeOutOfTotalInterest_WhenLenderChargesOne()
+    {
+        // P5: the payment fee is not interest.
+        var lender = Lenders(_paymentFeeService.EvaluateLoanRequest(_defaultRequest)).Single();
+
+        lender.TotalInterest.Should().Be(new LoanCalculator().CalculateTotalInterest(_lenderDTerms));
+    }
+
+    [Fact]
+    public void EvaluateLoanRequest_ReportsPaymentFee_WhenThereIsNoPayment()
+    {
+        var lender = Lenders(_paymentFeeService.EvaluateLoanRequest(_defaultRequest with { LoanPeriodInMonths = 85 })).Single();
+
+        lender.MonthlyPayment.Should().BeNull();
+        lender.PaymentFee.Should().Be(300m);
     }
 
     [Fact]

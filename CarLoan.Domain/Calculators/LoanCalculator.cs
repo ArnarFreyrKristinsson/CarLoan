@@ -4,7 +4,7 @@ namespace CarLoan.Domain.Calculators;
 
 public class LoanCalculator() : ILoanCalculator
 {
-    public decimal CalculateMonthlyPayment(LoanTerms loanTerms)
+    public decimal CalculateAnnuityPayment(LoanTerms loanTerms)
     {
         ArgumentNullException.ThrowIfNull(loanTerms);
 
@@ -21,10 +21,10 @@ public class LoanCalculator() : ILoanCalculator
     }
 
     /// <summary>
-    /// Every monthly payment, rounded as charged, less the principal they repay.
+    /// Every annuity payment, rounded as charged, less the principal they repay (P5).
     /// </summary>
     public decimal CalculateTotalInterest(LoanTerms loanTerms) =>
-        CalculateMonthlyPayment(loanTerms) * loanTerms.LoanPeriodInMonths - loanTerms.Principal;
+        CalculateAnnuityPayment(loanTerms) * loanTerms.LoanPeriodInMonths - loanTerms.Principal;
 
     internal static decimal DecimalPow(decimal baseValue, int exponent) =>
         Enumerable.Repeat(baseValue, exponent).Aggregate(1m, (acc, x) => acc * x);

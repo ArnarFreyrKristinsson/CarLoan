@@ -17,4 +17,5 @@ internal sealed record LenderSettings(
     IReadOnlyList<RateTier> GeneralRateTiers,
     IReadOnlyList<RateTier> GreenRateTiers,
     OriginationFeeSettings FeeSettings,
-    decimal RegistrationFee);
+    decimal RegistrationFee,
+    decimal PaymentFee);

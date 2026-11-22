@@ -63,7 +63,9 @@ public class MultiLenderLoanApplicationService(
     /// <summary>
     /// Prices the loan wherever the lender's schedule has a price for it, and validates it. The
     /// rules run against the pre-fee loan amount, which no price changes. A payment needs both
-    /// the rate and the fee, so a missing one leaves it out, and the gaps say why.
+    /// the rate and the fee, so a missing one leaves it out, and the gaps say why. The monthly
+    /// payment adds the lender's payment fee to the annuity (P6); total interest counts the
+    /// annuity alone (P5).
     /// </summary>
     private LenderLoanEvaluationResult EvaluateForLender(LenderProfile profile, Loan loan)
     {
@@ -82,10 +84,11 @@ public class MultiLenderLoanApplicationService(
         return new LenderLoanEvaluationResult(
             profile.Name,
             new LoanValidator(profile.Rules).Validate(loan),
-            pricedTerms is null ? null : _loanCalculator.CalculateMonthlyPayment(pricedTerms),
+            pricedTerms is null ? null : _loanCalculator.CalculateAnnuityPayment(pricedTerms) + profile.PaymentFee,
             interestRate,
             fee,
             profile.RegistrationFee,
+            profile.PaymentFee,
             principalTerms?.Principal,
             pricedTerms is null ? null : _loanCalculator.CalculateTotalInterest(pricedTerms),
             pricingGaps,

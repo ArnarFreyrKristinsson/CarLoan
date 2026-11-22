@@ -16,12 +16,13 @@ Story IDs use the `US-` prefix so they never clash with the UX rule IDs (`S1`–
 
 Add to `lykill.md` §7 before implementing US-2:
 
-> **P5** — Total interest: the monthly payment (rounded, as in §7) × the term in months,
-> minus the principal.
+> **P5** — Total interest: the annuity payment (P1–P4, rounded as in §7) × the term in
+> months, minus the principal. The payment fee (P6) is not interest.
 
 Before implementing US-2's registration fee and principal (RF1): the API contract reports the
 registration fee, and the principal in place of the financed amount, with total interest
-measured against the principal.
+measured against the principal. Before US-2 AC7: the API contract reports the payment fee (P6),
+included in the monthly payment and left out of total interest.
 
 ## Out of scope
 
@@ -69,8 +70,9 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
 | Amount saved | 64.000 kr. |
 | Registration fee | 1.500 kr. |
 | Principal | 4.065.500 kr. |
-| Monthly payment | 69.504 kr. |
+| Monthly payment | 69.624 kr. |
 | Total interest | 1.772.872 kr. |
+| Payment fee in the monthly payment | 120 kr. |
 
 ---
 
@@ -84,9 +86,9 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
 
 1. The screen shows inputs for purchase price, down payment and term (in months).
 2. WHEN the inputs give an allowed loan, THE SCREEN SHALL show the monthly payment as
-   the most prominent result (P1–P4).
+   the most prominent result (P1–P4, P6).
 3. WHEN the user enters the reference example, THE SCREEN SHALL show a monthly
-   payment of 69.504 kr.
+   payment of 69.624 kr.
 
 *Starting state*
 
@@ -132,8 +134,10 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
    THE SCREEN SHALL show no amount for the principal and SHALL still show the
    registration fee, whose price does not depend on the term (RF1). A term the screen does
    not accept at all is an input error, and both rows show no amount.
-7. THE SCREEN SHALL state that the monthly payment does not include Lykill's payment fee
-   per instalment (greiðslugjald).
+7. WHEN a monthly payment is shown, THE SCREEN SHALL state beside it that it includes
+   Lykill's payment fee per instalment by direct debit (greiðslugjald, P6), and its amount;
+   muted with the payment when the payment is muted (US-5 AC7). WHEN no payment is shown
+   (US-5 AC8, or no evaluated loan), THE SCREEN SHALL show no such statement.
 
 ## US-3 — Choose my vehicle type
 

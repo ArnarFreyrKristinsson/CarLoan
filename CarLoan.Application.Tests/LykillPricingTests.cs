@@ -41,7 +41,7 @@ public class LykillPricingTests
     {
         // R-GRN-3 10.95%. FR6 3.20% halved by F1: 1.60%, 64,000, which F6 counts as saved in full.
         // F5 and RF1: 4,000,000 + 64,000 + 1,500 = 4,065,500 principal. §7: 69,504.43 a month.
-        // P5: 69,504.43 × 84 − 4,065,500 = 1,772,872.12.
+        // P6 adds 120: 69,624.43. P5 counts the annuity only: 69,504.43 × 84 − 4,065,500 = 1,772,872.12.
         // C2 allows 20 − 5 = 15 years and T2 84 months, so 84 is the longest term.
         var lykill = Lykill(_reference);
 
@@ -50,7 +50,8 @@ public class LykillPricingTests
         lykill.OriginationFee.Should().Be(new OriginationFee(64_000m, 64_000m, 1.60m, false));
         lykill.RegistrationFee.Should().Be(1_500m);
         lykill.Principal.Should().Be(4_065_500m);
-        lykill.MonthlyPayment.Should().Be(69_504.43m);
+        lykill.PaymentFee.Should().Be(120m);
+        lykill.MonthlyPayment.Should().Be(69_624.43m);
         lykill.TotalInterest.Should().Be(1_772_872.12m);
         lykill.PricingGaps.Should().BeEmpty();
         lykill.MaximumLoanPeriodInMonths.Should().Be(84);
@@ -183,7 +184,7 @@ public class LykillPricingTests
             .Should().BeEquivalentTo([LoanRuleCode.MinimumLoanPeriod]);
         lykill.OriginationFee.Should().Be(new OriginationFee(36_000m, 36_000m, 0.90m, false));
         lykill.Principal.Should().Be(4_037_500m);
-        lykill.MonthlyPayment.Should().Be(829_739.17m);
+        lykill.MonthlyPayment.Should().Be(829_859.17m);
         lykill.PricingGaps.Should().BeEmpty();
     }
 
