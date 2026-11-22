@@ -134,7 +134,7 @@ public class OriginationFeeCalculatorTests
     [InlineData(120)]
     public void Calculate_ReturnsNoFee_WhenContractLengthOutsideSchedule(int loanPeriodInMonths)
     {
-        // lykill.md §6: the schedule runs from 6 (FR1) to 84 months (FR6); there is no fee outside it.
+        // This schedule runs from 6 to 84 months; there is no fee outside it.
         Assert.Null(_calculator.Calculate(CreateLoan(loanPeriodInMonths, VehicleCategory.PetrolOrDiesel)));
     }
 

@@ -1,0 +1,44 @@
+{
+  "name": "Lykill",
+  "minAmount": 750000,
+  "maxAmount": 30000000,
+  "minPeriod": 6,
+  "minDownPayment": 150000,
+  "maxLoanRatio": 90,
+  "periodLimits": {
+    "usedCarLoanRatioThreshold": 80,
+    "maximumLoanPeriodMonths": 84,
+    "usedCarMaximumLoanPeriodMonths": 72
+  },
+  "carAgeLimits": {
+    "loanRatioThreshold": 80,
+    "maximumCombinedYearsAboveThreshold": 12,
+    "maximumCombinedYearsWithinThreshold": 20
+  },
+  "generalRateTiers": [
+    { "maximumFinancingRatio": 50, "interestRate": 10.60 },
+    { "maximumFinancingRatio": 70, "interestRate": 11.45 },
+    { "maximumFinancingRatio": 80, "interestRate": 11.65 },
+    { "maximumFinancingRatio": 90, "interestRate": 12.45 }
+  ],
+  "greenRateTiers": [
+    { "maximumFinancingRatio": 50, "interestRate": 9.90 },
+    { "maximumFinancingRatio": 70, "interestRate": 10.75 },
+    { "maximumFinancingRatio": 80, "interestRate": 10.95 },
+    { "maximumFinancingRatio": 90, "interestRate": 11.75 }
+  ],
+  "feeSettings": {
+    "tiers": [
+      { "maximumContractMonths": 23, "feeRate": 1.80 },
+      { "maximumContractMonths": 35, "feeRate": 2.00 },
+      { "maximumContractMonths": 47, "feeRate": 2.25 },
+      { "maximumContractMonths": 59, "feeRate": 2.50 },
+      { "maximumContractMonths": 71, "feeRate": 3.00 },
+      { "maximumContractMonths": 84, "feeRate": 3.20 }
+    ],
+    "minimumFee": 18000,
+    "greenFeeDiscountPercentage": 50,
+    "plugInHybridRateDiscount": 1.00,
+    "minimumContractMonths": 1
+  }
+}

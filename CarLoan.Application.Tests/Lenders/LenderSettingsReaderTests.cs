@@ -1,0 +1,145 @@
+using System.Text;
+using System.Text.Json;
+using CarLoan.Application.Lenders;
+using CarLoan.Domain.Fees;
+using CarLoan.Domain.Providers;
+using CarLoan.Domain.Validators;
+using FluentAssertions;
+using Xunit;
+
+namespace CarLoan.Application.Tests.Lenders;
+
+/// <summary>
+/// A lender's settings file must state every setting, and nothing else: a misspelled or
+/// missing key must stop the lender loading rather than leave a setting at 0.
+/// </summary>
+public class LenderSettingsReaderTests
+{
+    private const string ValidJson = """
+        {
+          "name": "Test lender",
+          "minAmount": 750000,
+          "maxAmount": 30000000,
+          "minPeriod": 6,
+          "minDownPayment": 150000,
+          "maxLoanRatio": 90,
+          "periodLimits": {
+            "usedCarLoanRatioThreshold": 80,
+            "maximumLoanPeriodMonths": 84,
+            "usedCarMaximumLoanPeriodMonths": 72
+          },
+          "carAgeLimits": {
+            "loanRatioThreshold": 80,
+            "maximumCombinedYearsAboveThreshold": 12,
+            "maximumCombinedYearsWithinThreshold": 20
+          },
+          "generalRateTiers": [
+            { "maximumFinancingRatio": 90, "interestRate": 12.45 }
+          ],
+          "greenRateTiers": [
+            { "maximumFinancingRatio": 90, "interestRate": 11.75 }
+          ],
+          "feeSettings": {
+            "tiers": [
+              { "maximumContractMonths": 84, "feeRate": 3.20 }
+            ],
+            "minimumFee": 18000,
+            "greenFeeDiscountPercentage": 50,
+            "plugInHybridRateDiscount": 1.00,
+            "minimumContractMonths": 1
+          }
+        }
+        """;
+
+    private static LenderSettings Read(string json) => Read<LenderSettings>(json);
+
+    private static TSettings Read<TSettings>(string json) =>
+        LenderSettingsReader.Read<TSettings>(new MemoryStream(Encoding.UTF8.GetBytes(json)), "test.json");
+
+    // A settings type with a value worked out from its settings, as a Domain record may grow one.
+    private sealed record WithComputedProperty(int Months)
+    {
+        public int Years => Months / 12;
+    }
+
+    private sealed record WithSettableProperty(int Months)
+    {
+        public int Extra { get; init; }
+    }
+
+    private sealed record WithTwoConstructors(int Months)
+    {
+        public WithTwoConstructors() : this(12) { }
+    }
+
+    [Fact]
+    public void Read_ReturnsEverySetting_WhenEveryKeyPresent()
+    {
+        var expected = new LenderSettings(
+            "Test lender", 750_000m, 30_000_000m, 6, 150_000m, 90m,
+            new LoanPeriodLimits(80m, 84, 72),
+            new CarAgeLimits(80m, 12, 20),
+            [new RateTier(90m, 12.45m)],
+            [new RateTier(90m, 11.75m)],
+            new OriginationFeeSettings([new FeeTier(84, 3.20m)], 18_000m, 50m, 1.00m, 1));
+
+        Read(ValidJson).Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public void Read_ThrowsInvalidOperationException_WhenJsonIsNull()
+    {
+        Assert.Throws<InvalidOperationException>(() => Read("null"));
+    }
+
+    [Theory]
+    [InlineData("\"minDownPayment\": 150000,", "\"minDownPaymnt\": 150000,")]
+    [InlineData("\"minimumFee\": 18000,", "\"minimumFe\": 18000,")]
+    public void Read_ThrowsJsonException_WhenKeyIsMisspelled(string key, string misspelled)
+    {
+        Assert.ThrowsAny<JsonException>(() => Read(ValidJson.Replace(key, misspelled)));
+    }
+
+    [Theory]
+    [InlineData("\"minDownPayment\": 150000,")]
+    [InlineData("\"minimumFee\": 18000,")]
+    public void Read_ThrowsJsonException_WhenKeyIsMissing(string key)
+    {
+        Assert.ThrowsAny<JsonException>(() => Read(ValidJson.Replace(key, "")));
+    }
+
+    [Fact]
+    public void Read_ReadsEverySetting_WhenTypeHasComputedProperty()
+    {
+        // A computed property is not a setting: the file need not, and may not, state it.
+        Read<WithComputedProperty>("{ \"months\": 24 }").Should().Be(new WithComputedProperty(24));
+    }
+
+    [Fact]
+    public void Read_ThrowsJsonException_WhenKeyNamesComputedProperty()
+    {
+        // Accepting the key would throw its value away without a word.
+        Assert.ThrowsAny<JsonException>(() => Read<WithComputedProperty>("{ \"months\": 24, \"years\": 2 }"));
+    }
+
+    [Fact]
+    public void Read_ThrowsJsonException_WhenSettablePropertyIsMissing()
+    {
+        Assert.ThrowsAny<JsonException>(() => Read<WithSettableProperty>("{ \"months\": 24 }"));
+    }
+
+    [Fact]
+    public void Read_ThrowsInvalidOperationException_WhenTypeHasMoreThanOnePublicConstructor()
+    {
+        // Which constructor fills the type decides which keys are settings; with two, that is a guess.
+        Assert.Throws<InvalidOperationException>(() => Read<WithTwoConstructors>("{ \"months\": 24 }"));
+    }
+
+    [Fact]
+    public void Read_ThrowsJsonException_WhenKeyIsUnknown()
+    {
+        var withExtraKey = ValidJson.Replace("\"minimumFee\": 18000,", "\"minimumFee\": 18000, \"maximumFee\": 90000,");
+
+        Assert.ThrowsAny<JsonException>(() => Read(withExtraKey));
+    }
+}

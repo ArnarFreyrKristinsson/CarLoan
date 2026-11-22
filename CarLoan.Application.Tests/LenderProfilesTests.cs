@@ -28,10 +28,10 @@ public class LenderProfilesTests
     }
 
     [Theory]
-    [InlineData(1_000_000, 10.35)]
-    [InlineData(600_000, 11.20)]
-    [InlineData(400_000, 11.45)]
-    [InlineData(200_000, 12.20)]
+    [InlineData(1_000_000, 10.60)]
+    [InlineData(600_000, 11.45)]
+    [InlineData(400_000, 11.65)]
+    [InlineData(200_000, 12.45)]
     public void Build_ConfiguresGeneralRateTable_WhenVehicleIsPetrolOrDiesel(decimal downPayment, decimal expectedRate)
     {
         var lykill = LenderProfiles.Build()["Lykill"];
@@ -40,10 +40,10 @@ public class LenderProfilesTests
     }
 
     [Theory]
-    [InlineData(1_000_000, 9.65)]
-    [InlineData(600_000, 10.50)]
-    [InlineData(400_000, 10.75)]
-    [InlineData(200_000, 11.50)]
+    [InlineData(1_000_000, 9.90)]
+    [InlineData(600_000, 10.75)]
+    [InlineData(400_000, 10.95)]
+    [InlineData(200_000, 11.75)]
     public void Build_ConfiguresGreenRateTable_WhenVehicleIsElectricOrHydrogen(decimal downPayment, decimal expectedRate)
     {
         var lykill = LenderProfiles.Build()["Lykill"];
@@ -63,14 +63,14 @@ public class LenderProfilesTests
     }
 
     [Theory]
-    [InlineData(5)]
+    [InlineData(0)]
     [InlineData(85)]
-    public void Build_ConfiguresFeeScheduleFromSixToEightyFourMonths_WhenTermOutsideIt(int months)
+    public void Build_ConfiguresFeeScheduleFromOneToEightyFourMonths_WhenTermOutsideIt(int months)
     {
-        // lykill.md §6: FR1 starts at 6 months, FR6 ends at 84.
+        // lykill.md §6: FR1 starts at 1 month, FR6 ends at 84.
         var lykill = LenderProfiles.Build()["Lykill"];
         var loan = new Loan(new LoanTerms(2_000_000m, 1_000_000m, months, 0m), new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
 
-        lykill.FeeCalculator.FindPricingGap(loan).Should().Be(new PricingGap(PricingGapCode.OriginationFee, 6m, 84m));
+        lykill.FeeCalculator.FindPricingGap(loan).Should().Be(new PricingGap(PricingGapCode.OriginationFee, 1m, 84m));
     }
 }

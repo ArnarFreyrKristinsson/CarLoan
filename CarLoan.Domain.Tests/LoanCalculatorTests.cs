@@ -77,10 +77,10 @@ public class LoanCalculatorTests
     [Fact]
     public void CalculateTotalInterest_ReturnsPaymentsLessFinancedAmount_WhenLoanTermsProvided()
     {
-        // lykill.md §7 example and P5: 69,052.53 × 84 − 4,064,000 = 1,736,412.52.
-        var loanTerms = new LoanTerms(5_000_000m, 1_000_000m, 84, 10.75m, OriginationFee: 64_000m);
+        // lykill.md §7 example and P5: 69,478.79 × 84 − 4,064,000 = 1,772,218.36.
+        var loanTerms = new LoanTerms(5_000_000m, 1_000_000m, 84, 10.95m, OriginationFee: 64_000m);
 
-        Assert.Equal(1_736_412.52m, _loanCalculator.CalculateTotalInterest(loanTerms));
+        Assert.Equal(1_772_218.36m, _loanCalculator.CalculateTotalInterest(loanTerms));
     }
 
     [Fact]

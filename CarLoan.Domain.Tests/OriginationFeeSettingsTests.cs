@@ -120,7 +120,7 @@ public class OriginationFeeSettingsTests
     [InlineData(85)]
     public void FeeRateFor_ReturnsNoRate_WhenContractLengthOutsideSchedule(int contractMonths)
     {
-        // lykill.md §6: FR1 starts at 6 months and FR6 ends at 84; there is no fee outside them.
+        // This schedule starts at 6 months and ends at 84; there is no fee outside it.
         var settings = new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, 6);
 
         Assert.Null(settings.FeeRateFor(contractMonths));
@@ -163,7 +163,7 @@ public class OriginationFeeSettingsTests
     [InlineData(85)]
     public void FindGap_ReportsScheduledContractLengths_WhenContractLengthOutsideSchedule(int contractMonths)
     {
-        // lykill.md §6: the fee schedule runs from 6 (FR1) to 84 months (FR6).
+        // This fee schedule runs from 6 to 84 months.
         var settings = new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, 6);
 
         Assert.Equal(new PricingGap(PricingGapCode.OriginationFee, 6m, 84m), settings.FindGap(contractMonths));

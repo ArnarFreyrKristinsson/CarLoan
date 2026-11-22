@@ -32,9 +32,11 @@ in its own pricing behavior without touching the engine that drives it.
 A `LenderProfile` (`CarLoan.Domain/Lenders/LenderProfile.cs`) bundles one lender's name, rule set,
 rate provider and a fee calculator into a single record. `LenderProfiles.Build()`
 (`CarLoan.Application/LenderProfiles.cs`) is the registry: it builds each lender's `LenderProfile`
-from a `LenderSettings` record and returns them keyed by name. The engine fans out over whatever
-is in that registry — adding a lender is adding one `LenderSettings` entry and, if its rule set
-differs from the standard one, wiring that up in `Build()`.
+from a `LenderSettings` record and returns them keyed by name. A lender's settings live in a JSON
+file under `CarLoan.Application/Lenders/` (`lykill.json`), embedded in the assembly and read by
+`Build()` through `LenderSettingsReader`, which refuses a file with a missing or unknown key.
+The engine fans out over whatever is in that registry — adding a lender is adding one settings
+JSON file and, if its rule set differs from the standard one, wiring that up in `Build()`.
 
 ## Testing
 

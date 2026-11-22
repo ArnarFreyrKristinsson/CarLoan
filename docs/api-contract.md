@@ -108,7 +108,7 @@ The range the lender's schedule prices, reported when the loan falls outside it.
 | `Code` | Range | Meaning |
 |---|---|---|
 | `InterestRate` | financing ratio in percent, e.g. `0`–`90` | no rate band for this financing ratio, so no rate and no payment |
-| `OriginationFee` | term in months, e.g. `6`–`84` | no fee band for this term, so no fee, no financed amount and no payment |
+| `OriginationFee` | term in months, e.g. `1`–`84` | no fee band for this term, so no fee, no financed amount and no payment |
 
 Both can be reported at once.
 

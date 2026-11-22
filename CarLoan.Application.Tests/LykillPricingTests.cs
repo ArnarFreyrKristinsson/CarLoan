@@ -39,17 +39,17 @@ public class LykillPricingTests
     [Fact]
     public void EvaluateLoanRequest_ReportsEveryFigureBehindThePayment_WhenReferenceExampleRequested()
     {
-        // R-GRN-3 10.75%. FR6 3.20% halved by F1: 1.60%, 64,000, which F6 counts as saved in full.
-        // F5: 4,064,000 financed. §7: 69,052.53 a month. P5: 69,052.53 × 84 − 4,064,000 = 1,736,412.52.
+        // R-GRN-3 10.95%. FR6 3.20% halved by F1: 1.60%, 64,000, which F6 counts as saved in full.
+        // F5: 4,064,000 financed. §7: 69,478.79 a month. P5: 69,478.79 × 84 − 4,064,000 = 1,772,218.36.
         // C2 allows 20 − 5 = 15 years and T2 84 months, so 84 is the longest term.
         var lykill = Lykill(_reference);
 
         lykill.IsAccepted.Should().BeTrue();
-        lykill.InterestRate.Should().Be(10.75m);
+        lykill.InterestRate.Should().Be(10.95m);
         lykill.OriginationFee.Should().Be(new OriginationFee(64_000m, 64_000m, 1.60m, false));
         lykill.FinancedAmount.Should().Be(4_064_000m);
-        lykill.MonthlyPayment.Should().Be(69_052.53m);
-        lykill.TotalInterest.Should().Be(1_736_412.52m);
+        lykill.MonthlyPayment.Should().Be(69_478.79m);
+        lykill.TotalInterest.Should().Be(1_772_218.36m);
         lykill.PricingGaps.Should().BeEmpty();
         lykill.MaximumLoanPeriodInMonths.Should().Be(84);
     }
@@ -98,10 +98,10 @@ public class LykillPricingTests
     [Fact]
     public void EvaluateLoanRequest_PricesTopRateBand_WhenFinancingRatioExactlyNinety()
     {
-        // R-GRN-4: above 80% up to and including 90%, 11.50%.
+        // R-GRN-4: above 80% up to and including 90%, 11.75%.
         var lykill = Lykill(new LoanRequest(5_000_000m, 500_000m, 60, New, Green, 0));
 
-        lykill.InterestRate.Should().Be(11.50m);
+        lykill.InterestRate.Should().Be(11.75m);
         lykill.MonthlyPayment.Should().NotBeNull();
         lykill.PricingGaps.Should().BeEmpty();
     }
@@ -116,24 +116,23 @@ public class LykillPricingTests
         lykill.PricingGaps.Should().BeEquivalentTo([new PricingGap(PricingGapCode.InterestRate, 0m, 90m)]);
     }
 
-    [Theory]
-    [InlineData(5)]
-    [InlineData(85)]
-    public void EvaluateLoanRequest_ReportsNoFeeAndNoPayment_WhenTermOutsideFeeSchedule(int months)
+    [Fact]
+    public void EvaluateLoanRequest_ReportsNoFeeAndNoPayment_WhenTermOutsideFeeSchedule()
     {
-        // §6: FR1 starts at 6 months and FR6 ends at 84. The rate still exists: R-GRN-3 at 80%.
-        var lykill = Lykill(_reference with { LoanPeriodInMonths = months });
+        // §6: FR6 ends at 84 months. The rate still exists: R-GRN-3 at 80%. Nothing falls below
+        // the schedule: FR1 starts at 1 month, and a 0-month term is not a well-formed request.
+        var lykill = Lykill(_reference with { LoanPeriodInMonths = 85 });
 
         lykill.OriginationFee.Should().BeNull();
         lykill.FinancedAmount.Should().BeNull();
         lykill.MonthlyPayment.Should().BeNull();
         lykill.TotalInterest.Should().BeNull();
-        lykill.InterestRate.Should().Be(10.75m);
-        lykill.PricingGaps.Should().BeEquivalentTo([new PricingGap(PricingGapCode.OriginationFee, 6m, 84m)]);
+        lykill.InterestRate.Should().Be(10.95m);
+        lykill.PricingGaps.Should().BeEquivalentTo([new PricingGap(PricingGapCode.OriginationFee, 1m, 84m)]);
     }
 
     [Theory]
-    [InlineData(6)]
+    [InlineData(1)]
     [InlineData(84)]
     public void EvaluateLoanRequest_PricesFee_WhenTermAtEitherEndOfFeeSchedule(int months)
     {
@@ -152,7 +151,7 @@ public class LykillPricingTests
         lykill.PricingGaps.Should().BeEquivalentTo(
         [
             new PricingGap(PricingGapCode.InterestRate, 0m, 90m),
-            new PricingGap(PricingGapCode.OriginationFee, 6m, 84m)
+            new PricingGap(PricingGapCode.OriginationFee, 1m, 84m)
         ]);
     }
 
@@ -164,9 +163,25 @@ public class LykillPricingTests
         var lykill = Lykill(_reference with { DownPayment = 750_000m });
 
         lykill.IsAccepted.Should().BeFalse();
-        lykill.InterestRate.Should().Be(11.50m);
+        lykill.InterestRate.Should().Be(11.75m);
         lykill.MonthlyPayment.Should().NotBeNull();
         lykill.TotalInterest.Should().NotBeNull();
+    }
+
+    [Fact]
+    public void EvaluateLoanRequest_PricesDeclinedLoan_WhenTermBelowMinimumButInsideFeeSchedule()
+    {
+        // §6: FR1 covers 1–23 months, but T4 declines anything under 6. At 5 months: FR1 1.80%
+        // halved by F1 to 0.90% of 4,000,000 = 36,000, financed 4,036,000, at R-GRN-3 10.95%.
+        var lykill = Lykill(_reference with { LoanPeriodInMonths = 5 });
+
+        lykill.IsAccepted.Should().BeFalse();
+        lykill.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code)
+            .Should().BeEquivalentTo([LoanRuleCode.MinimumLoanPeriod]);
+        lykill.OriginationFee.Should().Be(new OriginationFee(36_000m, 36_000m, 0.90m, false));
+        lykill.FinancedAmount.Should().Be(4_036_000m);
+        lykill.MonthlyPayment.Should().Be(829_430.91m);
+        lykill.PricingGaps.Should().BeEmpty();
     }
 
     [Theory]

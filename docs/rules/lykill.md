@@ -83,25 +83,26 @@ Applies to **used cars only**. New cars are exempt.
 ## 5. Interest rate
 
 Keyed on financing ratio (LTV). Not affected by the down payment amount, the
-term, or anything else.
+term, or anything else. Rates are from Lykill's published schedule no. 95, effective
+20 August 2026.
 
 ### 5.1 General — `R-GEN` (V1 petrol/diesel, V2 plug-in hybrid)
 
 | ID | Financing ratio | Rate |
 |---|---|---|
-| R-GEN-1 | ≤ 50% | 10.35% |
-| R-GEN-2 | > 50% to 70% | 11.20% |
-| R-GEN-3 | > 70% to 80% | 11.45% |
-| R-GEN-4 | > 80% to 90% | 12.20% |
+| R-GEN-1 | ≤ 50% | 10.60% |
+| R-GEN-2 | > 50% to 70% | 11.45% |
+| R-GEN-3 | > 70% to 80% | 11.65% |
+| R-GEN-4 | > 80% to 90% | 12.45% |
 
 ### 5.2 Green — `R-GRN` (V3 electric/hydrogen)
 
 | ID | Financing ratio | Rate |
 |---|---|---|
-| R-GRN-1 | ≤ 50% | 9.65% |
-| R-GRN-2 | > 50% to 70% | 10.50% |
-| R-GRN-3 | > 70% to 80% | 10.75% |
-| R-GRN-4 | > 80% to 90% | 11.50% |
+| R-GRN-1 | ≤ 50% | 9.90% |
+| R-GRN-2 | > 50% to 70% | 10.75% |
+| R-GRN-3 | > 70% to 80% | 10.95% |
+| R-GRN-4 | > 80% to 90% | 11.75% |
 
 `R-GRN` sits exactly 0.70 percentage points below `R-GEN` in every band. It can
 be modelled as a second table or as a modifier on the first — the published
@@ -114,12 +115,14 @@ in band 2, 70.01% in band 3.
 
 ## 6. Origination fee
 
-Charged on the loan amount, keyed on contract length in months.
+Charged on the loan amount, keyed on contract length in months. The schedule starts at
+1 month, as published; T4 still declines any term under 6 months, so a 1–5 month loan is
+priced but not accepted.
 
 
 | ID | Contract length | Fee rate |
 |---|---|---|
-| FR1 | 6–23 months | 1.80% |
+| FR1 | 1–23 months | 1.80% |
 | FR2 | 24–35 months | 2.00% |
 | FR3 | 36–47 months | 2.25% |
 | FR4 | 48–59 months | 2.50% |
@@ -164,7 +167,7 @@ F1 halves it to 16,000 kr.; F4 raises that to 18,000 kr. The amount saved is
 | P5 | Total interest: the monthly payment (rounded, as in §7) × the term in months, minus the financed amount. |
 
 `payment = financed amount × r × (1 + r)^n ÷ ((1 + r)^n − 1)`, where `r` is the
-monthly rate as a fraction (10.75% → `0.1075 ÷ 12`) and `n` is the term in months.
+monthly rate as a fraction (10.95% → `0.1095 ÷ 12`) and `n` is the term in months.
 The payment is rounded to 2 decimals.
 
 Example: a used electric car, purchase price 5,000,000 kr., down payment 1,000,000 kr.,
@@ -173,10 +176,10 @@ Example: a used electric car, purchase price 5,000,000 kr., down payment 1,000,0
 | Step | Value |
 |---|---|
 | Loan amount | 4,000,000 kr., 80% LTV |
-| Rate | 10.75% (R-GRN-3) |
+| Rate | 10.95% (R-GRN-3) |
 | Fee | 4,000,000 × 3.20% = 128,000 kr., halved by F1 to 64,000 kr. — above the F4 minimum |
 | Financed amount | 4,064,000 kr. |
-| Monthly payment | `r = 0.1075 ÷ 12`, `n = 84` → 69,052.53 kr. |
+| Monthly payment | `r = 0.1095 ÷ 12`, `n = 84` → 69,478.79 kr. |
 
 ---
 

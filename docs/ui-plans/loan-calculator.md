@@ -288,15 +288,15 @@ re-driven on the screen.
 |---|---|
 | US-1 AC1 | Purchase price, down payment and term, each a typed field with a slider, with the term in months. |
 | US-1 AC2 | The payment is the one large number at the top of the results, with only total interest and the status line beside it. |
-| US-1 AC3 | Reference example (used V3, 5 years, 5.000.000, 1.000.000, 84 months) shows 69.053 kr. |
-| US-1 AC4 | The screen opens on V3, new, 5.000.000 kr., 1.000.000 kr., 60 months, already calculated (87.769 kr.). The page is rendered with it, so there is no empty first frame. |
+| US-1 AC3 | Reference example (used V3, 5 years, 5.000.000, 1.000.000, 84 months) shows 69.479 kr. (figure updated from the engine for schedule no. 95, not re-checked on screen) |
+| US-1 AC4 | The screen opens on V3, new, 5.000.000 kr., 1.000.000 kr., 60 months, already calculated (88.173 kr.; figure updated from the engine for schedule no. 95, not re-checked on screen). The page is rendered with it, so there is no empty first frame. |
 | US-1 AC5 | Starting state shows no rule message. Its loan passes every rule. |
 | US-2 AC1 | Loan amount, financing ratio, interest rate, fee rate, fee amount and financed amount are always listed. Total interest sits under the payment. A figure the engine has no number for shows "—". |
 | US-2 AC2 | "Sparnaður á lántökugjaldi" is shown for plug-in hybrid and electric/hydrogen. |
 | US-2 AC3 | Not shown for petrol/diesel. |
-| US-2 AC4 | Reference example shows 4.000.000 kr., 80,0%, 20,0% (beside the down payment), 10,75%, 1,60%, 64.000 kr., 64.000 kr., 4.064.000 kr., 69.053 kr. and 1.736.413 kr. |
+| US-2 AC4 | Reference example shows 4.000.000 kr., 80,0%, 20,0% (beside the down payment), 10,95%, 1,60%, 64.000 kr., 64.000 kr., 4.064.000 kr., 69.479 kr. and 1.772.218 kr. |
 | US-3 AC1–2 | One radio group with exactly the three types, and one always selected, shown as pill buttons above the cards (2026-11-15). |
-| US-3 AC3–5 | Engine: the rate table and fee discount per type (`LykillPricingTests`, `LykillPricingBoundaryTests`). The screen shows 10,75% / 1,60% for V3 and 11,45% / 2,20% for V2 on the reference loan. |
+| US-3 AC3–5 | Engine: the rate table and fee discount per type (`LykillPricingTests`, `LykillPricingBoundaryTests`). The screen shows 10,95% / 1,60% for V3 and 11,65% / 2,20% for V2 on the reference loan. |
 | US-3 AC6 | Changing the type re-evaluates at once. |
 | US-4 AC1–2 | New/used choice, as pill buttons above the cards. Used shows "Aldur bílsins" in whole years, first in the input card (2026-11-15). |
 | US-4 AC3 | New hides the field and sends age 0, which C1/C2 ignore for a new car (engine). |

@@ -40,7 +40,7 @@ These apply to every story.
    shows as 80,0%).
 5. The down payment percentage is 100% minus the financing ratio as displayed.
 6. The interest rate and the origination fee rate are shown exactly as they apply
-   (`10,75%`, `1,60%`).
+   (`10,95%`, `1,60%`).
 
 ## Reference example
 
@@ -59,13 +59,13 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
 | Loan amount | 4.000.000 kr. |
 | Financing ratio | 80,0% |
 | Down payment percentage | 20,0% |
-| Interest rate | 10,75% |
+| Interest rate | 10,95% |
 | Origination fee rate | 1,60% |
 | Origination fee | 64.000 kr. |
 | Amount saved | 64.000 kr. |
 | Financed amount | 4.064.000 kr. |
-| Monthly payment | 69.053 kr. |
-| Total interest | 1.736.413 kr. |
+| Monthly payment | 69.479 kr. |
+| Total interest | 1.772.218 kr. |
 
 ---
 
@@ -81,7 +81,7 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
 2. WHEN the inputs give an allowed loan, THE SCREEN SHALL show the monthly payment as
    the most prominent result (P1–P4).
 3. WHEN the user enters the reference example, THE SCREEN SHALL show a monthly
-   payment of 69.053 kr.
+   payment of 69.479 kr.
 
 *Starting state*
 
@@ -192,8 +192,11 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
    | Situation | Why it can't be calculated | Example text |
    |---|---|---|
    | Financing ratio above 90% | No interest rate exists above 90% (§5) | "The monthly payment can't be calculated: there is no interest rate for financing above 90%." |
-   | Term under 6 or over 84 months | No origination fee exists outside 6–84 months (§6) | "The monthly payment can't be calculated: loans are only offered for 6 to 84 months." |
+   | Term over 84 months | No origination fee exists past 84 months (§6) | "The monthly payment can't be calculated: loans are offered for at most 84 months." |
    | Loan amount is 0 | There is no loan | "The monthly payment can't be calculated: the down payment covers the whole price, so there is no loan." |
+
+   A term of 1–5 months has a price (§6 FR1) but breaks T4, so it falls under AC7, not
+   AC8: the payment shows muted, with the minimum-term message.
 9. WHEN all rules pass, the results SHALL return to their normal state.
 
 ## US-6 — Adjust the numbers and see the effect instantly

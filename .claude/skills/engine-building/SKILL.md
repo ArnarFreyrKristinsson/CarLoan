@@ -75,7 +75,7 @@ the limit of the rule.
   works. Put the thing that varies behind an abstraction, so a new case is a new
   implementation or new configuration.
   *Example:* a new validation rule is a new `ILoanRule` class; a new lender is a new
-  `LenderSettings` entry.
+  settings JSON file under `CarLoan.Application/Lenders/`.
 - **LSP, Liskov Substitution.** Every implementation must work wherever its abstraction is
   expected, without the caller knowing which one it got. Never demand more of the inputs
   (a stronger precondition), promise less about the result (a weaker postcondition), or
