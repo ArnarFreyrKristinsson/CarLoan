@@ -35,6 +35,18 @@
                       "tests":  [
                                     "Read_ReturnsSettingFromFile_WhenSetterFillsIt"
                                 ]
+                  },
+                  {
+                      "key":  "249eb7e76d",
+                      "date":  "2026-11-22",
+                      "project":  "CarLoan.Application",
+                      "mutant":  "CarLoan.Application/Lenders/LenderSettingsReader.cs:27  Statement mutation:  return;  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Application.Tests/Lenders/LenderSettingsReaderTests.cs"
+                                ],
+                      "tests":  [
+                                    "Read_ReturnsEveryFeeTier_WhenBandsAreHeldInList"
+                                ]
                   }
               ]
 }

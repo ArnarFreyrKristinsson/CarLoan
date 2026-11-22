@@ -84,6 +84,10 @@ public class LenderSettingsReaderTests
         public decimal MinimumFee { get; init; }
     }
 
+    // A settings type that holds its fee bands in a List, read by one test only for the same reason:
+    // no other settings type has a List<FeeTier>, so this test is the one that has it checked.
+    private sealed record WithFeeTierList(List<FeeTier> Tiers);
+
     [Fact]
     public void Read_ReturnsEverySetting_WhenEveryKeyPresent()
     {
@@ -159,6 +163,27 @@ public class LenderSettingsReaderTests
         // (the contract's LenderName) or a fee tier's "maximumContractMonths" (the top edge of
         // FR1-FR6, lykill.md §6). Loaded without its key it would be 0 or null without a word.
         Assert.ThrowsAny<JsonException>(() => Read<WithOneSetting>("{ }"));
+    }
+
+    [Fact]
+    public void Read_ReturnsEveryFeeTier_WhenBandsAreHeldInList()
+    {
+        // docs/architecture.md: LenderSettingsReader reads a lender's settings file and refuses only
+        // a missing or unknown key. A list of bands is not a settings type: it has no keys, so the
+        // one-public-constructor rule for settings types is not one it has to meet. (Text and amounts,
+        // such as Lykill's name and A1's 750,000 kr., are not settings types either, but the reader
+        // checks them once per run, so only a type no other test reads shows the check.)
+        // Bands from lykill.md §6: FR1 runs to 23 months at 1.80%, FR6 to 84 months at 3.20%.
+        const string json = """
+            {
+              "tiers": [
+                { "maximumContractMonths": 23, "feeRate": 1.80 },
+                { "maximumContractMonths": 84, "feeRate": 3.20 }
+              ]
+            }
+            """;
+
+        Read<WithFeeTierList>(json).Tiers.Should().BeEquivalentTo(new[] { new FeeTier(23, 1.80m), new FeeTier(84, 3.20m) });
     }
 
     [Fact]
