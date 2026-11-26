@@ -23,7 +23,7 @@ Before implementing US-2's registration fee and principal (RF1): the API contrac
 registration fee, and the principal in place of the financed amount, with total interest
 measured against the principal. Before US-2 AC7: the API contract reports the payment fee (P6),
 included in the monthly payment and left out of total interest. Before US-6 AC6: the API contract
-reports the down payment slider's top end and its step (owner decision, 2026-11-26). The 97% is
+reports the down payment slider's two ends and its step (owner decision, 2026-11-26). The 97% is
 the screen's limit, not a lender rule, so it lives in the engine's application layer rather than
 in `lykill.md`.
 

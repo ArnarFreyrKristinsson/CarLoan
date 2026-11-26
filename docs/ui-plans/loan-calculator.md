@@ -849,6 +849,22 @@ The engine part of closing contract gap 2: `CalculateLoanFigures(purchasePrice, 
 Result after three rounds: 1 finding remained (severity 2), fixed after the last round without
 another review. Two of the five review runs stalled with no report and were run again.
 
+### Down payment slider ends, engine review — 2026-11-26
+
+The engine part of US-6 AC6 as changed on 2026-11-26: `CalculateDownPaymentSliderEnds`.
+
+| Round | Finding | Sev | Action |
+|---|---|---|---|
+| 1 | The new contract section split "Engine entry point", so the outcome table read as part of it | 2 | Fixed: the section moved below the guard paragraph |
+| 1 | The slider's 150.000 kr. bottom end (A2) stayed a UI constant while its top end came from the engine | 2 | Declined at first as outside the request; fixed after a human decision: the engine reports both ends, the bottom end is the lowest minimum down payment among the lenders (`IDownPaymentMinimum`), and a top end not above it is null, so the UI makes no comparison |
+| 1 | One optional error added through an array and LINQ | 1 | Fixed |
+| 1 | A test name stated a state the test does not set up | 1 | Fixed |
+| 3 | Two CRLF files were saved as LF, so every line showed as changed | 1 | Fixed after the last round: both are CRLF again and the diff shows only the added lines. Not re-reviewed |
+
+Result after three rounds: 1 finding remained (severity 1), fixed after the last round without
+another review. The reviewer suggested two guardrails, not acted on: a public-API approval test on
+`CarLoan.Application`, and a `.gitattributes` that fixes line endings.
+
 ## For human decision
 
 - **The term limit a used car above 80% is told (UX review of the term message, 2026-11-22,

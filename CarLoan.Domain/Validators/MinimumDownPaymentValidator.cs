@@ -4,9 +4,11 @@ using Params = System.Collections.Generic.Dictionary<CarLoan.Domain.Models.LoanR
 
 namespace CarLoan.Domain.Validators;
 
-public class MinimumDownPaymentValidator(decimal allowedMinimumDownPayment) : ILoanRule
+public class MinimumDownPaymentValidator(decimal allowedMinimumDownPayment) : ILoanRule, IDownPaymentMinimum
 {
     private readonly decimal _minimumDownPayment = Guard.Positive(allowedMinimumDownPayment, nameof(allowedMinimumDownPayment));
+
+    public decimal MinimumDownPayment => _minimumDownPayment;
 
     public LoanRuleResult Evaluate(Loan loan)
     {

@@ -8,7 +8,8 @@ stories: `LoanFigures`, nullable prices, `PricingGaps`, `MaximumLoanPeriodInMont
 2026-11-15 by owner decision: `CalculateLoanFigures`, so the down payment percentage stays
 whenever the price and down payment are well formed; amended 2026-11-22 by owner decision:
 `RegistrationFee`, and `Principal` in place of `FinancedAmount`; amended again 2026-11-22 by
-owner decision: `PaymentFee`, included in `MonthlyPayment`).
+owner decision: `PaymentFee`, included in `MonthlyPayment`; amended 2026-11-26 by owner
+decision: `CalculateDownPaymentSliderEnds`, the down payment slider's ends and step).
 
 ## Transport
 
@@ -26,6 +27,7 @@ first.
 ```csharp
 LoanEvaluationOutcome EvaluateLoanRequest(LoanRequest request);
 LoanFigures? CalculateLoanFigures(decimal purchasePrice, decimal downPayment);
+DownPaymentSliderEnds CalculateDownPaymentSliderEnds(decimal? purchasePrice);
 ```
 
 `CalculateLoanFigures` is for a screen that cannot send a whole request yet, such as one with
@@ -51,6 +53,26 @@ Engine configuration built with an invalid value (a lender profile, a rate table
 schedule) is a programming error too, and the guards in `CarLoan.Domain/Guards` throw for
 it. The exception a guard throws names the parameter the guard was given: its `ParamName`
 is part of the behaviour, its message wording is not.
+
+### Down payment slider — `CalculateDownPaymentSliderEnds`
+
+```csharp
+DownPaymentSliderEnds CalculateDownPaymentSliderEnds(decimal? purchasePrice);
+```
+
+On `IMultiLenderLoanApplicationService`, for the screen's down payment slider (US-6 AC6). The
+price is nullable because the slider has a bottom end before there is a price.
+
+| Member of `DownPaymentSliderEnds` | Type | Notes |
+|---|---|---|
+| `Minimum` | decimal | kr, the lowest minimum down payment among the lenders (Lykill's A2, 150,000); `0` when no lender sets one |
+| `Maximum` | decimal? | kr, 97% of the price rounded down to a whole `Step`; null when the price is null or would be a `PurchasePrice` input error (see **Input errors**), and null when it would not be above `Minimum`, so the slider has no range |
+| `Step` | `const long` | 10,000 kr, the slider's step |
+
+The 97% is the screen's limit, an owner decision, not a lender rule, so it is not in
+`docs/rules/lykill.md`. Both ends bound the slider only: a down payment outside them is still a
+valid request. The UI reads `Step` rather than repeating it, and disables the slider when
+`Maximum` is null.
 
 ### Request — `LoanRequest`
 

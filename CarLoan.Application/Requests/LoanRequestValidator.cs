@@ -44,10 +44,8 @@ public static class LoanRequestValidator
     {
         List<InputError> errors = [];
 
-        if (purchasePrice <= 0)
-            errors.Add(new(nameof(LoanRequest.PurchasePrice), InputErrorKind.MustBePositive));
-        else if (purchasePrice > MaximumPurchasePrice)
-            errors.Add(new(nameof(LoanRequest.PurchasePrice), InputErrorKind.TooLarge));
+        if (ValidatePurchasePrice(purchasePrice) is { } priceError)
+            errors.Add(priceError);
 
         if (downPayment < 0)
             errors.Add(new(nameof(LoanRequest.DownPayment), InputErrorKind.MustNotBeNegative));
@@ -56,4 +54,10 @@ public static class LoanRequestValidator
 
         return errors;
     }
+
+    /// <summary>The <see cref="LoanRequest.PurchasePrice"/> error of a request, or null when the price is well formed.</summary>
+    internal static InputError? ValidatePurchasePrice(decimal purchasePrice) =>
+        purchasePrice <= 0 ? new(nameof(LoanRequest.PurchasePrice), InputErrorKind.MustBePositive)
+        : purchasePrice > MaximumPurchasePrice ? new(nameof(LoanRequest.PurchasePrice), InputErrorKind.TooLarge)
+        : null;
 }

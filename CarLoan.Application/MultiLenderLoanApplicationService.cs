@@ -37,6 +37,26 @@ public class MultiLenderLoanApplicationService(
             : null;
 
     /// <summary>
+    /// The slider starts at the lowest down payment any lender accepts, and ends at 97% of the price
+    /// rounded down to a whole step (US-6 AC6). It has no top end when there is no well-formed price,
+    /// or when that end would not be above the start.
+    /// </summary>
+    public DownPaymentSliderEnds CalculateDownPaymentSliderEnds(decimal? purchasePrice)
+    {
+        decimal minimum = _lenderProfiles.Values
+            .SelectMany(profile => profile.Rules.OfType<IDownPaymentMinimum>())
+            .Select(rule => rule.MinimumDownPayment)
+            .DefaultIfEmpty(0m)
+            .Min();
+
+        decimal? maximum = purchasePrice is decimal price && LoanRequestValidator.ValidatePurchasePrice(price) is null
+            ? Math.Floor(price * DownPaymentSliderEnds.ShareOfPrice / DownPaymentSliderEnds.Step) * DownPaymentSliderEnds.Step
+            : null;
+
+        return new(minimum, maximum > minimum ? maximum : null);
+    }
+
+    /// <summary>
     /// A request needs something left to finance, so a down payment of the whole price is an input
     /// error there. Its figures still exist: nothing financed, the whole price paid down.
     /// </summary>

@@ -26,6 +26,14 @@ public class MinimumDownPaymentTests
     }
 
     [Fact]
+    public void MinimumDownPayment_IsTheConfiguredMinimum_WhenRuleIsCreated()
+    {
+        IDownPaymentMinimum rule = new MinimumDownPaymentValidator(150_000m);
+
+        rule.MinimumDownPayment.Should().Be(150_000m);
+    }
+
+    [Fact]
     public void Evaluate_IsNotValid_WhenDownPaymentLessThan150k()
     {
         var loanTerms = _defaultLoanTerms with { DownPayment = 100000m };
