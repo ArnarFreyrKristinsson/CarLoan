@@ -415,6 +415,15 @@ the bar's payment-fee line in the 2026-11-22 changes. The cards now stack at 600
 | N10 | Without the instruction, nothing says the results update live; they do so on the first change, and the payment sits beside the inputs from 600 px. |
 | N9, S4 | Not changed. |
 
+### Change: one card for inputs and results (2026-11-26)
+
+Requested by the owner: the input card and the results card become one card. The inputs keep
+their narrow column (at most 22rem, at most half the card) and the results the rest, split by a
+quiet vertical line that runs the card's full height; stacked (600 px and below), the line runs
+across. Since both columns now fill the card, the results are no longer sticky. No reviewer, by
+the owner's request. Checked in screenshots at 1366, 601 and 600 px: one border, one shadow, the
+line between the columns from top to bottom, and nothing else moved.
+
 ## Acceptance criteria
 
 Checked against the running screen (2026-11-02) by driving it through each state and reading

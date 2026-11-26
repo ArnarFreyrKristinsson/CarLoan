@@ -281,27 +281,30 @@ button:focus-visible {
 
 /* ---------- Layout: inputs on one side, results on the other ---------- */
 
-/* The input card is narrow, at most 22rem and at most half the row, so the results card stays
-   beside it down to 600 px. 22rem is the narrowest card where a field's label, hint and input box
-   still share one row. */
+/* One card holds the inputs and the results. The inputs column is narrow, at most 22rem and at
+   most half the card, so the results stay beside it down to 600 px. 22rem is the narrowest column
+   where a field's label, hint and input box still share one row. A quiet line splits the two, and
+   both columns take the card's height so the line runs from top to bottom. */
 .calculator {
     display: grid;
-    grid-template-columns: min(22rem, calc(50% - 0.875rem)) minmax(0, 1fr);
-    gap: 1.75rem;
-    align-items: start;
-}
-
-.inputs,
-.results {
+    grid-template-columns: min(22rem, 50%) minmax(0, 1fr);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
+}
+
+.inputs,
+.results {
     padding: 1.5rem;
 }
 
-/* One card for every input; the two groups inside it are split by a quiet line. Its width, not
-   the window's, decides where a field's status line sits. */
+.results {
+    border-left: 1px solid var(--border);
+}
+
+/* The inputs; the two groups are split by a quiet line. The column's width, not the window's,
+   decides where a field's status line sits. */
 .inputs {
     padding: 1rem 1.5rem 0.75rem;
     container-type: inline-size;
@@ -311,11 +314,6 @@ button:focus-visible {
     margin-top: 0.5rem;
     padding-top: 0.6rem;
     border-top: 1px solid var(--border);
-}
-
-.results {
-    position: sticky;
-    top: 1.5rem;
 }
 
 /* ---------- Fields ---------- */
@@ -916,8 +914,10 @@ button:focus-visible {
         grid-template-columns: minmax(0, 1fr);
     }
 
+    /* Stacked, the line between inputs and results runs across the card. */
     .results {
-        position: static;
+        border-left: 0;
+        border-top: 1px solid var(--border);
     }
 
     .field-rules {
