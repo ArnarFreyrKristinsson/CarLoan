@@ -7,7 +7,6 @@
 
 <div class="page-intro">
     <h1 tabindex="-1">Hvað kostar bílalánið á mánuði?</h1>
-    <p>Breyttu forsendunum og niðurstaðan uppfærist strax.</p>
 </div>
 
 <div class="vehicle-choices">
@@ -37,8 +36,8 @@
 
         <div class="group">
             <SliderField Id="down-payment" Label="@Labels.DownPayment" Unit="kr." FormatValue="IcelandicFormat.Krona" IsAmount="true"
-                         MaxDigits="AmountDigits" Min="DownPaymentSliderMin" Max="@(_price ?? DownPaymentSliderMin)"
-                         Step="DownPaymentSliderStep" SliderDisabled="@(_price is null or < DownPaymentSliderMin)"
+                         MaxDigits="AmountDigits" Min="_downPaymentSlider.Minimum" Max="@(_downPaymentSlider.Maximum ?? _downPaymentSlider.Minimum)"
+                         Step="DownPaymentSliderEnds.Step" SliderDisabled="@(_downPaymentSlider.Maximum is null)"
                          Value="_downPayment" OnCommit="OnDownPaymentCommitted"
                          Hint="@DownPaymentShare" ReservesHintSpace="true" Notice="@_downPaymentNotice" Highlighted="_downPaymentHighlighted"
                          RuleNotes="@_view.MessagesFor(InputField.DownPayment)" />
@@ -54,17 +53,12 @@
     <ResultsPanel View="_view" />
 </div>
 
-<div class="mobile-summary" aria-hidden="true">
-    <PaymentSummary View="_view" Compact="true" />
-</div>
-
 @code {
-    // Slider ends from US-6 AC5–7, and the step sizes settled in docs/ui-plans/loan-calculator.md.
+    // Slider ends from US-6 AC5 and AC7, and the step sizes settled in docs/ui-plans/loan-calculator.md.
+    // The down payment slider's ends and step are the engine's (US-6 AC6).
     private const decimal PriceSliderMin = 900_000m;
-    private const decimal PriceSliderMax = 20_000_000m;
+    private const decimal PriceSliderMax = 30_000_000m;
     private const decimal PriceSliderStep = 50_000m;
-    private const decimal DownPaymentSliderMin = 150_000m;
-    private const decimal DownPaymentSliderStep = 10_000m;
     private const int TermSliderMin = 6;
     private const int TermSliderMax = 84;
 
@@ -109,6 +103,9 @@
     // The figures the price and down payment decide alone, so the down payment's share stays
     // while another field is empty or has an error (docs/api-contract.md, CalculateLoanFigures).
     private LoanFigures? _amountFigures;
+
+    // The down payment slider's ends for the current price; no top end disables it (US-6 AC6).
+    private DownPaymentSliderEnds _downPaymentSlider = default!;
 
     private bool _downPaymentHighlighted;
     private string? _downPaymentNotice;
@@ -208,6 +205,8 @@
         _amountFigures = _price is decimal price
             ? Engine.CalculateLoanFigures(price, _downPayment ?? 0m)
             : null;
+
+        _downPaymentSlider = Engine.CalculateDownPaymentSliderEnds(_price);
     }
 
     // The UI's own check stops at "filled in" (docs/api-contract.md); ranges are the engine's.

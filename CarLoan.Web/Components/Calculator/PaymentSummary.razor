@@ -1,23 +1,19 @@
-@* The monthly payment and its state. The results panel shows it in full; on a narrow screen a
-   compact copy stays in view at the bottom while the inputs scroll (N1). *@
+@* The monthly payment and its state, at the top of the results panel. *@
 
-<div class="payment payment--@StateClass @(Compact ? "payment--compact" : null)">
+<div class="payment payment--@StateClass">
     <p class="payment-label">@Labels.MonthlyPayment</p>
 
     @if (View.MonthlyPayment is not null)
     {
         <p class="payment-amount">@View.MonthlyPayment</p>
 
-        @if (!Compact)
-        {
-            @* US-2 AC7: the payment fee the payment includes, from the engine. *@
-            <p class="payment-note">@View.PaymentFeeNote</p>
+        @* US-2 AC7: the payment fee the payment includes, from the engine. *@
+        <p class="payment-note">@View.PaymentFeeNote</p>
 
-            <p class="payment-interest">
-                <span>@Labels.TotalInterest</span>
-                <span class="payment-interest-amount">@View.TotalInterest</span>
-            </p>
-        }
+        <p class="payment-interest">
+            <span>@Labels.TotalInterest</span>
+            <span class="payment-interest-amount">@View.TotalInterest</span>
+        </p>
 
         @if (View.State == PaymentState.Available)
         {
@@ -30,12 +26,6 @@
         {
             <p class="payment-status payment-status--declined">@Labels.NotOnTheseTerms</p>
         }
-
-        @if (Compact)
-        {
-            @* US-2 AC7 holds in the bar too: the payment it shows includes the fee. *@
-            <p class="payment-note">@View.PaymentFeeNoteShort</p>
-        }
     }
     else if (View.State == PaymentState.AwaitingInput)
     {
@@ -45,7 +35,7 @@
     {
         <p class="payment-none">@Labels.CannotCalculate</p>
 
-        @if (!Compact && View.Reasons.Count > 0)
+        @if (View.Reasons.Count > 0)
         {
             <ul class="payment-reasons">
                 @foreach (var reason in View.Reasons)
@@ -56,7 +46,7 @@
         }
     }
 
-    @if (!Compact && View.MonthlyPayment is null)
+    @if (View.MonthlyPayment is null)
     {
         @* Total interest keeps its row; with no payment there is no number for it (US-2 AC1, US-5 AC8). *@
         <p class="payment-interest">
@@ -68,7 +58,6 @@
 
 @code {
     [Parameter, EditorRequired] public ResultView View { get; set; } = default!;
-    [Parameter] public bool Compact { get; set; }
 
     private string StateClass => View.State switch
     {

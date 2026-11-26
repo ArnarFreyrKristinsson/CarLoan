@@ -1,10 +1,9 @@
 # Loan calculator
 
 **Story:** US-1 to US-6 in `docs/spec/user-stories.md`
-**Status:** built and reviewed. The owner settled three of the four findings left by the vehicle
-choices change on 2026-11-15 (contract gap 2, the card's headings, and AC13), and declined a
-fourth; the change that followed had no review findings. Contract gap 1 is still open for human
-decision.
+**Status:** built and reviewed. The owner's change of 2026-11-26 (narrower inputs beside the
+results, no payment bar, new slider ends, two texts) ended its review with no findings. Contract
+gap 1 is still open for human decision.
 
 ## Story review settlement
 
@@ -29,7 +28,7 @@ first car age (8).
 | 11 | Engine-side criteria, unmeasured timings | 2 | The rate and fee table choices are checked through engine tests and the figures they put on screen. Typing pause: 600 ms. Highlight: 2 seconds. |
 | 12 | How car age is counted is not stated | 2 | For human decision (below). The field takes whole years, the only unit the contract has. |
 | 13 | Combined years can round onto the limit | 2 | Car-age messages state the limit and what to change, not the computed total. |
-| 14 | Slider definitions incomplete | 2 | Down payment slider steps of 10.000 kr., term slider steps of 1 month. A typed value off the step keeps its exact value, and the slider sits at the nearest step. With a price under 150.000 kr. the down payment slider is disabled at its minimum. |
+| 14 | Slider definitions incomplete | 2 | Down payment slider steps of 10.000 kr., term slider steps of 1 month. A typed value off the step keeps its exact value, and the slider sits at the nearest step. With a price under 150.000 kr. the down payment slider is disabled at its minimum (since 2026-11-26: whenever the engine gives it no top end, US-6 AC6). |
 | 15 | Criteria not in Given/When/Then | 2 | For human decision (below). Not rewritten here, because the story file defines correct. |
 
 Needs user test, from the review: whether a muted payment reads as "not an offer". Whether a
@@ -45,7 +44,7 @@ through that aim.
 
 | ID | How this screen satisfies it, or why it doesn't apply |
 |---|---|
-| N1 / S3 | Every change recalculates at once: sliders and choices immediately, typing after a 600 ms pause or on leaving the field. The payment area always says which of three states it is in: available ("Stenst lánareglur Lykils"), not on these terms (muted, labelled), or cannot be calculated (with the reason). Feedback is modest for frequent actions (numbers change in place). It is substantial for the rare system-made change: the down payment field is highlighted for 2 seconds and a note says why. On a narrow screen a compact payment bar stays at the bottom while the inputs scroll. |
+| N1 / S3 | Every change recalculates at once: sliders and choices immediately, typing after a 600 ms pause or on leaving the field. The payment area always says which of three states it is in: available ("Stenst lánareglur Lykils"), not on these terms (muted, labelled), or cannot be calculated (with the reason). Feedback is modest for frequent actions (numbers change in place). It is substantial for the rare system-made change: the down payment field is highlighted for 2 seconds and a note says why. On a narrow screen a compact payment bar stays at the bottom while the inputs scroll (removed 2026-11-26: see that change). |
 | N2 | Icelandic throughout, in the lender's vocabulary (kaupverð, útborgun, lánsfjárhæð, fjármögnunarhlutfall, lántökugjald, vextir), kr. and %, terms in months. Icelandic number format, whole krónur. Inputs are ordered the way a buyer thinks: the car (type, new or used, age, price), then the financing (down payment, term). No rule IDs, field names or codes anywhere. |
 | N3 / S6 / S7 | Nothing is committed and nothing is destructive. Every input is changed back the way it was changed. Switching new → used → new restores the car age. A down payment cut by a lower price comes back when the price rises (human decision). A typed value outside a slider's range is kept, and the term marker never caps the slider. The only change the screen makes on its own is that down payment cut, and the screen says so. Undo/redo: not applicable, because there is no committed action to undo. |
 | N4 / S1 | One name per figure, used in the figures list and in every message ("fjármögnunarhlutfall", US-5 AC5). The three slider fields are one component, so they look and behave the same. The two choices are one component. Same number format everywhere. Native radio groups and range inputs, so keyboard behaviour follows the platform. |
@@ -369,6 +368,53 @@ gjalddaga." from the change above. Total interest is unchanged: it counts the an
 | N8 | One short line in the results, as before, and one in the bar, which gains a line; the payment stays the one emphasised number. |
 | N1 / S3, N3 / S6 / S7, N5 / S5, N9, N10, S4 | Not changed. |
 
+### Change: narrower inputs beside the results, no payment bar, new slider ends, two texts (2026-11-26)
+
+Requested by the owner (`tofix.txt`), and settled with them on 2026-11-26:
+- the purchase price slider runs to 30.000.000 kr. (US-6 AC5);
+- the down payment slider ends at 97% of the price (US-6 AC6). Owner decision: both of its ends
+  come from the engine (`CalculateDownPaymentSliderEnds`), and so does whether it has a range;
+- the sliders get narrower ("50%, steeper") so the results card stays beside the inputs. Owner
+  decision: side by side down to about 600 px, stacked on phones;
+- the compact payment bar at the bottom of narrow screens is removed;
+- the instruction "Breyttu forsendunum og niðurstaðan uppfærist strax." is removed, and the
+  figures heading "Það sem greiðslan byggir á" becomes "Sundurliðun mánaðargreiðslu". Nothing
+  else in the texts changes.
+
+What the screen does after the change:
+- **Columns.** The input card is at most 22rem wide (it was 1.1 of 2.1 shares of 72rem, about
+  35.5rem), and at most half the row on narrower windows; the results card takes the rest. 22rem
+  rather than an exact half: it is the narrowest card in which a field's label, its hint ("x% af
+  kaupverði") and its input box still share one row, so the fields do not grow taller. The input
+  box is 10rem, enough for "29.100.000 kr.". The cards stack only below 600 px (was 860 px), and the
+  repeated rule notes beside an input (S8) show only when they stack, as before.
+- **Choices.** The vehicle types and Nýr / Notaður form one row at every width, Nýr / Notaður flush
+  right, wrapping as it did below 860 px, because the narrower first column can no longer hold the
+  three types.
+- **Down payment slider.** Its ends and step come from the engine. With no top end (no price, a
+  price input error, or a top end not above the bottom), it is disabled at its bottom end, which
+  replaces the screen's own "price under 150.000 kr." check. A down payment above the top end is
+  kept, and the slider sits at its top end, with no highlight (AC6, AC12).
+- **No payment bar.** On a phone, the payment is at the top of the results card, below the inputs.
+
+Older lines this change overrides are recorded here, not rewritten: the payment bar in the rule
+plan's N1 / S3 line and in the 2026-11-10 change's N7 / S2 line (the room kept under the page), the
+choice layout above and below 860 px in the 2026-11-14–15 change and its 2026-11-15 follow-up, and
+the bar's payment-fee line in the 2026-11-22 changes. The cards now stack at 600 px, not 860 px.
+
+| ID | How the change satisfies it |
+|---|---|
+| N1 / S3 | From 600 px up, the payment stays beside the inputs (sticky), so every change shows its effect without scrolling, now also from 600 to 860 px, where it used to be below the inputs. Below 600 px there is no bar: the payment is out of view while the inputs are worked, and the repeated rule notes beside each input are the feedback there. That is the owner's choice (2026-11-26), made knowing this. |
+| N2 | "Sundurliðun mánaðargreiðslu" is the owner's wording for the list of figures. The lender's words are unchanged everywhere else. |
+| N3 / S6 / S7 | A down payment the user set is never changed by the new top end: it is kept, and only the slider parks at the end (AC6). Out-of-range typed values are kept as before. |
+| N4 / S1 | All three sliders still use the one component and get the same narrower track. Both down payment ends come from one engine call, so the screen cannot disagree with itself about them. |
+| N5 / S5 | Slider ends from the engine, and a slider with no range is disabled rather than inverted. The fields keep their digit limits. |
+| N6 / S8 | Inputs and results are side by side from 600 px, so the figures no longer need to be remembered from a scrolled-away card on tablets. Slider end labels stay. |
+| N7 / S2 | Touch targets stay 44 px. A shorter track makes each pixel worth more (the price slider is 582 steps on a track of about 270 px), so the typed fields and the arrow and Page keys stay the way to an exact number. Layout checked from 320 px up. The figures card narrows to about half the row from 600 to 860 px; its rows wrap rather than overflow. |
+| N8 | The instruction line is gone, and so is the duplicate payment in the bar. Nothing is added. |
+| N10 | Without the instruction, nothing says the results update live; they do so on the first change, and the payment sits beside the inputs from 600 px. |
+| N9, S4 | Not changed. |
+
 ## Acceptance criteria
 
 Checked against the running screen (2026-11-02) by driving it through each state and reading
@@ -390,7 +436,7 @@ by the self-checks of the term message change and of the principal and registrat
 | US-2 AC4 | Reference example shows 4.000.000 kr., 80,0%, 20,0% (beside the down payment), 10,95%, 1,60%, 64.000 kr., 64.000 kr., 1.500 kr., 4.065.500 kr., 69.624 kr. with the 120 kr. payment-fee note, and 1.772.872 kr. (2026-11-22; payment from the engine, not re-driven on screen) |
 | US-2 AC5 | Down payment = price: "Þinglýsingargjald" and "Höfuðstóll …" show "—" with every loan figure (2026-11-22). |
 | US-2 AC6 | Term 85: "Höfuðstóll …" shows "—", "Þinglýsingargjald" shows 1.500 kr. (2026-11-22). |
-| US-2 AC7 | "Með greiðslugjaldi, 120 kr. á hverjum gjalddaga (beingreiðsla)." under the payment amount whenever there is one, quiet with a muted payment, none without a payment; the compact bar says "Með 120 kr. greiðslugjaldi" (2026-11-22). |
+| US-2 AC7 | "Með greiðslugjaldi, 120 kr. á hverjum gjalddaga (beingreiðsla)." under the payment amount whenever there is one, quiet with a muted payment, none without a payment (2026-11-22). The compact bar's short copy went with the bar (2026-11-26). |
 | US-3 AC1–2 | One radio group with exactly the three types, and one always selected, shown as pill buttons above the cards (2026-11-15). |
 | US-3 AC3–5 | Engine: the rate table and fee discount per type (`LykillPricingTests`, `LykillPricingBoundaryTests`). The screen shows 10,95% / 1,60% for V3 and 11,65% / 2,20% for V2 on the reference loan. |
 | US-3 AC6 | Changing the type re-evaluates at once. |
@@ -409,11 +455,11 @@ by the self-checks of the term message change and of the principal and registrat
 | US-6 AC2 | Sliders and choices re-evaluate on every movement, with no button. |
 | US-6 AC3 | Typing re-evaluates after a 600 ms pause or on leaving the field. |
 | US-6 AC4 | The down payment shows in kr. and as "x% af kaupverði" (engine's figure). Since 2026-11-15 the share stays while another field is empty or has an error, and reads 100,0% at a down payment equal to the price (checked on the running screen). With the field empty it reads 0,0%, as a typed 0 does (owner decision, 2026-11-15). |
-| US-6 AC5–7 | Price 900.000–20.000.000 in 50.000 steps. Down payment 150.000 up to the price. Term 6–84. |
+| US-6 AC5–7 | Price 900.000–30.000.000 in 50.000 steps (2026-11-26). Down payment from the engine's ends: 150.000 to 97% of the price rounded down to a 10.000 step, 4.850.000 at the starting price; disabled at 150.000 when the engine gives no top end; a down payment above the top end is kept and the thumb parks at the end (2026-11-26). Term 6–84. |
 | US-6 AC8–9 | Marker "Hámark 48 mán." at the longest allowed term when it is below 84. The slider moves past it freely; the fill turns amber past the marker and the rule message appears. |
 | US-6 AC10 | Nothing but the user changes the term. |
 | US-6 AC11 | Only digits can be typed; in the krónur fields the thousands dots are added as the user types (2026-11-15). A paste keeps the digits before a decimal comma, and the fields take no more digits than the engine's bounds need. |
-| US-6 AC12 | Typed 3 months: kept, slider at 6, T4 message. Typed 100.000 kr. down: kept, A2 message. Typed 35.000.000 kr.: kept, slider at its 20.000.000 end. |
+| US-6 AC12 | Typed 3 months: kept, slider at 6, T4 message. Typed 100.000 kr. down: kept, A2 message. Typed 35.000.000 kr.: kept, slider at its 30.000.000 end. At 5.050.000 kr., a typed 4.895.000 kr. down: kept, slider at its 4.890.000 end (2026-11-26). |
 | US-6 AC13 | The number in a field is never changed while it has focus. Only the thousands dots are added as the user types, with the caret kept after the same digit (2026-11-15). A typed price of "4" left the down payment at 1.000.000 during the pause. The owner settled on 2026-11-15 that the dots do not change the value, so they meet AC13. |
 | US-6 AC14 | Price slider to 900.000: the down payment drops to 900.000 and is highlighted, with a note. Price back to 5.000.000: it returns to 1.000.000, also with a note (human decision). |
 | US-6 AC15 | A typed 6.000.000 kr. down payment on 5.000.000 shows "no loan" while in the field, and comes down to 5.000.000, highlighted, on leaving it. |
@@ -642,7 +688,44 @@ bar. Measured bar height against the room kept for it: 320 px 6.56rem / 6.75rem,
 6.75, 390 px 5.36 / 5.5; with no payment (term 85) 4.02rem and no line. A first try with the line
 in the bar's left column wrapped it to two lines at 320 px (7.63rem), so it runs across the bar.
 
+### Self-check: narrower inputs, no payment bar, new slider ends, two texts (2026-11-26)
+
+Checked against the running screen, in screenshots of the page as the server first renders it,
+at 1366, 760, 601 and 600 px, and about 500 px (headless Edge would not lay out narrower). Below
+500 px the stylesheet is the one checked before, minus the bar. The interactive states were checked
+in the code paths, since a screenshot shows only the first render.
+
+| ID / criterion | Result on the built screen |
+|---|---|
+| US-6 AC5 | The price slider reads 900.000 kr. to 30.000.000 kr. at every width. |
+| US-6 AC6 | At the starting state the down payment slider reads 150.000 kr. to 4.850.000 kr. (the engine's figures for 5.000.000 kr.), step 10.000 kr. With an empty price or one under 164.949 kr. the engine gives no top end and the slider is disabled with both ends at 150.000 kr. A price change that leaves the down payment between the top end and the price does not touch it (`FitDownPaymentToPrice` acts only above the price), so no highlight, and `SliderField` parks the thumb at its top end. |
+| US-6 AC12 | A typed down payment above the top end is kept; only the thumb is clamped. |
+| US-6 AC14, AC15 | Unchanged: above the price the down payment comes down to it, highlighted. |
+| US-2 AC7 | The payment fee note is beside the payment in the results card; the bar's short copy is gone with the bar. |
+| Texts | The instruction line is gone; the figures heading reads "Sundurliðun mánaðargreiðslu". Nothing else in the texts changed. |
+| N1 / S3, N6 / S8 | At 1366, 760 and 601 px the results card is beside the inputs, sticky. At 600 px and below the cards stack and there is no bar, by owner decision; the rule notes show beside the inputs there. |
+| N4 / S1 | All three sliders use the one component, with the same track. At 1366 px each field's label, hint and box share a row (input card 22rem). From 601 to about 700 px the card is half the row and the box wraps under the label, as it did on phones before. |
+| N7 / S2 | Thumbs and fields are still 44 px. At 601 px the results card is about 270 px: long labels ("Höfuðstóll (lánsfjárhæð…)", "Vextir alls á lánstímanum") wrap, and the values stay on one line. Nothing overflows. |
+| Vehicle choices | One row at 1366 and 760 px, Nýr / Notaður flush with the results card's right edge. At 600 px Nýr / Notaður wraps to its own line, flush right. |
+
+Nothing needed a fix.
+
 ## Review rounds
+
+### Narrower inputs, no payment bar, new slider ends, round 2 — 2026-11-26
+No findings.
+
+### Narrower inputs, no payment bar, new slider ends, round 1 — 2026-11-26
+| Finding | Rule | Severity | Action |
+|---|---|---|---|
+| The acceptance-criteria rows for US-6 AC5–7, AC12 and US-2 AC7, and the rule plan's N1 / S3 line, still described the 20.000.000 end, the down payment to the price, and the bar | AC (US-6 AC5, AC6, AC12; US-2 AC7), plan vs screen | 2 | Fixed: the rows describe the built screen, the N1 / S3 line notes the removal, and the change section names the older lines it overrides |
+
+Also fixed, not a rule finding: the stylesheet's comment and `.page-intro p` rule for the removed
+instruction line. Needs user test, from the review: whether people can set a price by dragging a
+shorter track (one pixel is more than 100.000 kr.), whether the slider looks broken when it greys
+out while a price is retyped, whether a thumb parked at the top end with a down payment between
+97% and 100% reads as a mismatch, whether the wide results card at 1366 px is easy to read across,
+and whether people on phones find the payment below the inputs.
 
 ### Payment fee in the monthly payment, round 1 — 2026-11-22
 One finding (severity 2, US-2 AC7): the compact bar showed the payment without the fee

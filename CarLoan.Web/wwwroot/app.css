@@ -227,7 +227,7 @@ button:focus-visible {
     font-size: 0.875rem;
 }
 
-/* The instruction always sits under the question. */
+/* The question above the vehicle choices. */
 .page-intro {
     display: flex;
     flex-direction: column;
@@ -242,15 +242,13 @@ button:focus-visible {
     letter-spacing: -0.01em;
 }
 
-.page-intro p {
-    color: var(--text-muted);
-}
-
-/* The two vehicle choices sit above the cards, side by side where there is room. */
+/* The two vehicle choices sit above the cards on one line at every width, since the narrow input
+   column cannot hold the three types: Nýr / Notaður follows the category pills, wrapping only when
+   it must. */
 .vehicle-choices {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 0.75rem 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     margin-bottom: 1rem;
 }
 
@@ -258,34 +256,19 @@ button:focus-visible {
     margin: 0;
 }
 
-/* Nýr / Notaður ends flush with the right edge of the results card below. */
-.vehicle-choices .choice:last-child .choice-options {
-    justify-content: flex-end;
+/* The category pills join the shared line themselves, so when the last of them wraps, Nýr / Notaður
+   can still sit beside it instead of a whole row below. The fieldset keeps its hidden legend and
+   stays the group's name. Nýr / Notaður stays one box, so the pair never splits across lines. */
+.vehicle-choices .choice:first-child,
+.vehicle-choices .choice:first-child .choice-options {
+    display: contents;
 }
 
-@media (max-width: 860px) {
-    /* Nýr / Notaður follows the category pills on the same line, wrapping only when it must. */
-    .vehicle-choices {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-
-    /* The category pills join the shared line themselves, so when the last of them wraps,
-       Nýr / Notaður can still sit beside it instead of a whole row below. The fieldset keeps its
-       hidden legend and stays the group's name. Nýr / Notaður stays one box, so the pair never
-       splits across lines. */
-    .vehicle-choices .choice:first-child,
-    .vehicle-choices .choice:first-child .choice-options {
-        display: contents;
-    }
-
-    /* Nýr / Notaður ends flush with the right edge of the full-width card below. On a shared line
-       it keeps at least twice the gap between pills of one set, so the two sets read apart. */
-    .vehicle-choices .choice:last-child {
-        margin-left: auto;
-        padding-left: 0.5rem;
-    }
+/* Nýr / Notaður ends flush with the right edge of the results card below. On a shared line it keeps
+   at least twice the gap between pills of one set, so the two sets read apart. */
+.vehicle-choices .choice:last-child {
+    margin-left: auto;
+    padding-left: 0.5rem;
 }
 
 /* On phones, slimmer pills leave room for Nýr / Notaður beside the last vehicle type. They stay
@@ -298,9 +281,12 @@ button:focus-visible {
 
 /* ---------- Layout: inputs on one side, results on the other ---------- */
 
+/* The input card is narrow, at most 22rem and at most half the row, so the results card stays
+   beside it down to 600 px. 22rem is the narrowest card where a field's label, hint and input box
+   still share one row. */
 .calculator {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-columns: min(22rem, calc(50% - 0.875rem)) minmax(0, 1fr);
     gap: 1.75rem;
     align-items: start;
 }
@@ -379,7 +365,7 @@ button:focus-visible {
 .field-box {
     display: flex;
     align-items: center;
-    width: 12.5rem;
+    width: 10rem;
     max-width: 100%;
     min-height: 2.75rem;
     padding: 0 0.75rem;
@@ -502,7 +488,7 @@ button:focus-visible {
     display: none;
 }
 
-/* Beside the input on narrow screens only; wide screens have the results beside the inputs. */
+/* Beside the input only when the cards stack; otherwise the results sit beside the inputs. */
 .field-rules {
     display: none;
 }
@@ -923,29 +909,15 @@ button:focus-visible {
     padding: 0.05rem 0.5rem;
 }
 
-/* ---------- Narrow screens: inputs first, payment kept in view ---------- */
+/* ---------- Phones: the cards stack, inputs first ---------- */
 
-.mobile-summary {
-    display: none;
-}
-
-@media (max-width: 860px) {
+@media (max-width: 600px) {
     .calculator {
         grid-template-columns: minmax(0, 1fr);
     }
 
     .results {
         position: static;
-    }
-
-    /* Room for the payment bar under everything, the footnote included, and scrolling keeps a
-       focused control clear of it (S2). */
-    html {
-        scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
-    }
-
-    body {
-        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
     }
 
     .field-rules {
@@ -961,72 +933,6 @@ button:focus-visible {
 
     .field-rules li + li {
         margin-top: 0.35rem;
-    }
-
-    .mobile-summary {
-        display: block;
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 5;
-        padding: 0.7rem 1.25rem calc(0.7rem + env(safe-area-inset-bottom));
-        background: var(--surface);
-        border-top: 1px solid var(--border);
-        box-shadow: 0 -4px 16px rgba(var(--shade), 0.12);
-    }
-
-    .payment--compact {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 0 1rem;
-        padding: 0;
-    }
-
-    .payment--compact .payment-label {
-        font-size: 0.85rem;
-    }
-
-    .payment--compact .payment-amount {
-        grid-row: span 2;
-        grid-column: 2;
-        margin: 0;
-        font-size: 1.6rem;
-    }
-
-    .payment--compact .payment-status {
-        margin: 0.15rem 0 0;
-        padding: 0;
-        background: none;
-        box-shadow: none;
-        font-size: 0.8rem;
-    }
-
-    /* Across the whole bar, so it keeps to one line even at 320 px. */
-    .payment--compact .payment-note {
-        grid-column: 1 / -1;
-        margin: 0.15rem 0 0;
-        font-size: 0.75rem;
-    }
-
-    .payment--compact .payment-prompt,
-    .payment--compact .payment-none {
-        grid-column: 1 / -1;
-        margin: 0;
-        font-size: 0.95rem;
-    }
-}
-
-/* Below 360 px the payment bar's status wraps, and with the payment-fee line the bar is taller
-   than the room kept for it above; keep room for all of it (S2). */
-@media (max-width: 360px) {
-    html {
-        scroll-padding-bottom: calc(6.75rem + env(safe-area-inset-bottom));
-    }
-
-    body {
-        padding-bottom: calc(6.75rem + env(safe-area-inset-bottom));
     }
 }
 

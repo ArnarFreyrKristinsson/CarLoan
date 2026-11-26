@@ -91,10 +91,6 @@ public sealed record ResultView(
     public string? PaymentFeeNote =>
         MonthlyPayment is not null && Lender is not null ? LoanText.PaymentFeeNote(Lender.PaymentFee) : null;
 
-    /// <summary>The same statement for the compact payment bar.</summary>
-    public string? PaymentFeeNoteShort =>
-        MonthlyPayment is not null && Lender is not null ? LoanText.PaymentFeeNoteShort(Lender.PaymentFee) : null;
-
     /// <summary>The rule messages and payment reasons that concern one input.</summary>
     public IReadOnlyList<string> MessagesFor(InputField field) =>
         [.. RuleMessages.Concat(Reasons).Where(message => message.Field == field).Select(message => message.Text)];
