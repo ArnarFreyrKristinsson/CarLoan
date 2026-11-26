@@ -22,7 +22,10 @@ Add to `lykill.md` §7 before implementing US-2:
 Before implementing US-2's registration fee and principal (RF1): the API contract reports the
 registration fee, and the principal in place of the financed amount, with total interest
 measured against the principal. Before US-2 AC7: the API contract reports the payment fee (P6),
-included in the monthly payment and left out of total interest.
+included in the monthly payment and left out of total interest. Before US-6 AC6: the API contract
+reports the down payment slider's top end and its step (owner decision, 2026-11-26). The 97% is
+the screen's limit, not a lender rule, so it lives in the engine's application layer rather than
+in `lykill.md`.
 
 ## Out of scope
 
@@ -236,11 +239,22 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
 4. The down payment SHALL be shown both in kr. and as a percentage of the purchase
    price.
 
-*Fixed limits (the same for every loan): slider ends*
+*Slider ends: they bound only the slider, never the value*
 
-5. The purchase price slider SHALL run from 900.000 kr. to 20.000.000 kr., in steps
+5. The purchase price slider SHALL run from 900.000 kr. to 30.000.000 kr., in steps
    of 50.000 kr. (900.000 kr. is the lowest price any loan is possible for: A1 + A2.)
-6. The down payment slider SHALL run from 150.000 kr. (A2) to the purchase price.
+6. The down payment slider SHALL run from 150.000 kr. (A2), in steps of 10.000 kr., to
+   97% of the purchase price, rounded down to a whole step (owner decision, 2026-11-26).
+   The top end moves with the price and is the engine's figure. Example: at a price of
+   5.000.000 kr. the slider ends at 4.850.000 kr.; at 5.050.000 kr. it ends at 4.890.000 kr.
+   WHEN the top end is not above 150.000 kr. (a price under 164.949 kr.), or there is none
+   (no price, or a price that is an input error), THE SCREEN SHALL disable the down payment
+   slider at 150.000 kr. and keep any down payment the user typed.
+   WHEN a price change leaves the down payment above the slider's top end but not above the
+   price, THE SCREEN SHALL keep the down payment, place the slider at its top end, and not
+   highlight the field (as AC10 keeps the term). Example: price 5.000.000 kr., down payment
+   4.850.000 kr.; the user moves the price to 4.900.000 kr.; the down payment stays
+   4.850.000 kr. and its slider sits at 4.750.000 kr. Above the price, AC14 applies.
 7. The term slider SHALL run from 6 to 84 months.
 
 *Moving limits (depend on other inputs): marker and message, never a cap*
@@ -263,7 +277,8 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
     typed value, place the slider at its nearest end, and show any rule message that
     applies. Examples: a term of 3 months shows the T4 message; a down payment of
     100.000 kr. shows the A2 message; a purchase price of 35.000.000 kr. is accepted
-    as is.
+    as is; at a price of 5.050.000 kr. a down payment of 4.895.000 kr. (above the slider's
+    top end of 4.890.000 kr., up to the price) is accepted as is.
 13. THE SCREEN SHALL NOT change a value while the user is still typing it.
 
 *Down payment above the price*
