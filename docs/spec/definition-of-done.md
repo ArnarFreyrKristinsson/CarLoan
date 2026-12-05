@@ -1,6 +1,6 @@
 # Definition of Done
 
-The finish line both builders and both reviewers work to. It carries the standing
+The finish line both builders and every reviewer work to. It carries the standing
 requirements so individual stories can stay short.
 
 ## Every story
@@ -31,12 +31,16 @@ Done when:
 Done when:
 
 1. Its acceptance criteria (Given/When/Then) are satisfied — checked against the built
-   screen in the builder's self-check and by `ux-reviewer`, **not by an automated test
-   suite.**
-2. `docs/ui-plans/<screen>.md` exists, with a line for every rule ID in `docs/ux-rules.md`.
-3. The builder's self-check against those rules is recorded in the plan file and its
+   screen in the builder's self-check and by `ux-reviewer`. **Rendering has no automated
+   test suite.**
+2. Its display logic was built test-first, with every path having its own test, driven
+   from the story, the API contract and the UX rules.
+3. `docs/ui-plans/<screen>.md` exists, with a line for every rule ID in `docs/ux-rules.md`.
+4. The builder's self-check against those rules is recorded in the plan file and its
    violations fixed.
-4. `ux-reviewer` reports no findings (see **Stop rule for review loops**).
+5. `display-logic-reviewer` reports no findings on the display logic (see **Stop rule for
+   review loops**).
+6. `ux-reviewer` reports no findings (see **Stop rule for review loops**).
 
 ## Stop rule for review loops
 
@@ -45,6 +49,6 @@ whichever comes first. Then report the result: `No findings`, or every finding t
 remains, most severe first. The builder may decline a fix that would violate another rule,
 with the reason written in the plan file; a declined finding still counts as remaining.
 
-Severity orders the findings, both reviewers: **1** cosmetic · **2** minor, user works
+Severity orders the findings, every reviewer: **1** cosmetic · **2** minor, user works
 around it · **3** serious, user struggles or is misled · **4** blocks the task or gives a
 wrong answer.

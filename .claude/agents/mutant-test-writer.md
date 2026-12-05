@@ -48,7 +48,7 @@ many tests it contains.
   fits. Existing test lines stay exactly as they are.
 - **Test files only.** Do not touch production code, `stryker-config.json`, anything under
   `tools/`, `.claude/` or `docs/`, and do not write any `// Stryker` comment.
-- Follow the test conventions in `.claude/skills/engine-building/SKILL.md`: xUnit, Osherove
+- Follow the test conventions in `docs/coding-rules.md`: xUnit, Osherove
   naming, FluentAssertions, file-scoped namespaces that match the folder.
 
 Run `dotnet test` and make sure the suite passes on the real code before you finish. Do not

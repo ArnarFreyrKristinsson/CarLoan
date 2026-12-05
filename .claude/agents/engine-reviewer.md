@@ -28,9 +28,9 @@ report what a failing build would have reported. Your value is the judgment call
    injected as abstractions. Anything here that can be stated as a rule is better off as a
    NetArchTest test than as a finding from you — say so when you spot one.
 4. **API contract.** Does the Application layer still match `docs/api-contract.md`? A
-   silent change to the shape the UI depends on is a severity 4 finding.
+   silent change to a shape the contract defines is a severity 4 finding.
 5. **SOLID and the project conventions** in `CLAUDE.md` and
-   `.claude/skills/engine-building/SKILL.md`, where a violation will actually cost
+   `docs/coding-rules.md`, where a violation will actually cost
    something — not as a style audit.
 
 ## Report format
