@@ -15,7 +15,8 @@ An item fails when:
 - a test's expected value does not trace back to its spec — the lender's terms in
   `docs/rules/` for the engine; the story, the API contract and the UX rules for display
   logic — and was read off the code's output instead, or
-- a test asserts on wording or a string.
+- a test asserts on wording: a message, a label or an exception message. A formatted
+  figure is not wording, and a test may assert on it.
 
 ## When a sample fails
 

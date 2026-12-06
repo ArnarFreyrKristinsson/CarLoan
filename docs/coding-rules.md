@@ -56,10 +56,14 @@ yet gets them first, written from the spec as above, before it is moved or resha
   `WhenPurchasePriceAndDownPaymentProvided`.
 - `[Fact]` for a single case, `[Theory]` with `[InlineData]` for parameterized ones.
 - FluentAssertions, `Should().BeEquivalentTo(...)` style, for collection comparisons.
-- **No assertions on wording or strings** — not a message's text, a label, an exception
-  message or formatted output. Assert on what the code decided: the value, the state, which
-  rule failed, which message is shown and beside which input. Wording changes without the
-  behaviour changing, and a test that pins it breaks for no reason.
+- **No assertions on wording or strings** — not a message's text, a label or an exception
+  message. Assert on what the code decided: the value, the state, which rule failed, which
+  message is shown and beside which input. Wording changes without the behaviour changing,
+  and a test that pins it breaks for no reason.
+- **Formatting is the exception, and it is tested.** How a figure is written out — an
+  amount in kr with thousand separators, a rate in %, a term in months — is behaviour the
+  UX rules require. A formatting test asserts on the exact formatted figure, with the
+  expected text worked out from those rules, not copied from the code's output.
 
 ## SOLID
 

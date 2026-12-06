@@ -43,9 +43,11 @@ only whether the two versions of the code can behave differently.
   amount limit is killable by an input exactly at that edge. So is one that changes which
   state the results are in, or which message a screen shows, at a point the story or a UX
   rule names.
-- **A mutant whose only visible effect is a different string is never Killable**, because
-  no test may assert on wording or strings. It is not Equivalent either, since a caller can
-  see the difference. It is Unsure, and it is parked.
+- **A mutant whose only visible effect is different wording** — a message, a label, an
+  exception message — **is never Killable**, because no test may assert on wording. It is
+  not Equivalent either, since a caller can see the difference. It is Unsure, and it is
+  parked. A mutant that changes how a figure is written out (kr, thousand separators, %,
+  months) is not wording: judge it like any other.
 - "No test covers it" is not equivalence. "The existing tests still pass" is not
   equivalence. Only "no caller could ever observe a difference" is.
 

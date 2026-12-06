@@ -14,8 +14,10 @@ spec, and "the spec" below means whichever one applies:
 | Display logic | the story's Given/When/Then, `docs/api-contract.md`, `docs/ux-rules.md` and `docs/ux-findings.md` |
 
 Rendering — components, markup, CSS and JS — has no tests, so it is never mutated. No test
-asserts on wording or strings (`docs/coding-rules.md`), so a mutant that only changes a
-string is parked, never killed.
+asserts on wording (`docs/coding-rules.md`), so a mutant that only changes a message, a
+label or an exception message is parked, never killed. Formatted figures are the
+exception: how an amount, a rate or a term is written out is tested, and a mutant that
+changes it is handled like any other.
 
 ## The goal
 
@@ -75,7 +77,7 @@ finished and committed.
 | Stryker confirms every kill; tests run three times on the real code | Taking the agent's word for it, and flaky tests. |
 | Attempts are counted by a script | Grinding away at a mutant that cannot be killed. |
 | Expected values must come from the spec | Tests that freeze today's output, bugs included. |
-| No test asserts on wording or strings | Tests that break when a message is reworded, and a pass that chases text changes. |
+| No test asserts on wording; formatted figures are the one kind of text that is tested | Tests that break when a message is reworded, and a pass that chases text changes. |
 | A script places each excuse and re-runs Stryker to check it covers that one mutant only | A misplaced comment hiding mutants nobody judged. A comment that covers anything else is taken out again. |
 | An excuse is removed when the line under it changes | An old excuse quietly covering new code. |
 | The bug flag | Pinning a wrong number with a test, where it would then look verified. |
