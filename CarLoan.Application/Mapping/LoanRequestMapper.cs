@@ -28,7 +28,7 @@ internal static class LoanRequestMapper
             _ => throw new ArgumentOutOfRangeException(nameof(condition), condition, null)
         };
 
-    private static VehicleCategory ToVehicleCategory(RequestedVehicleCategory category) =>
+    public static VehicleCategory ToVehicleCategory(RequestedVehicleCategory category) =>
         category switch
         {
             RequestedVehicleCategory.PetrolOrDiesel => VehicleCategory.PetrolOrDiesel,

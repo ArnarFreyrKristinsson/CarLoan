@@ -27,11 +27,13 @@ internal static class Engines
         decimal generalRate = 10.00m,
         decimal feeRate = 3.20m,
         decimal registrationFee = 0m,
-        decimal paymentFee = 0m) =>
+        decimal paymentFee = 0m,
+        decimal greenFeeDiscountPercentage = 50m,
+        decimal plugInHybridRateDiscount = 1.00m) =>
         new(name,
             rules ?? [],
             new LoanInterestRateProvider(new RateTable([new RateTier(90m, generalRate)]), new RateTable([new RateTier(90m, generalRate - 0.70m)])),
-            new OriginationFeeCalculator(new OriginationFeeSettings([new FeeTier(84, feeRate)], 18_000m, 50m, 1.00m, 6)),
+            new OriginationFeeCalculator(new OriginationFeeSettings([new FeeTier(84, feeRate)], 18_000m, greenFeeDiscountPercentage, plugInHybridRateDiscount, 6)),
             registrationFee,
             paymentFee);
 }

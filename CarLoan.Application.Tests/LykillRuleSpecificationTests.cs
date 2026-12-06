@@ -130,7 +130,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        result.OriginationFee.Should().Be(new Domain.Fees.OriginationFee(18_000m, 14_000m, true, 1.60m, true));
+        result.OriginationFee.Should().Be(new Domain.Fees.OriginationFee(18_000m, 14_000m, 1.60m, true));
         result.RegistrationFee.Should().Be(1_500m);
         result.Principal.Should().Be(1_019_500m);
     }

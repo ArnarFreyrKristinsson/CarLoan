@@ -11,4 +11,6 @@ public interface IMultiLenderLoanApplicationService
     LenderLimits GetLenderLimits();
 
     bool IsValidPurchasePrice(decimal purchasePrice);
+
+    bool OffersFeeDiscount(RequestedVehicleCategory vehicleCategory);
 }

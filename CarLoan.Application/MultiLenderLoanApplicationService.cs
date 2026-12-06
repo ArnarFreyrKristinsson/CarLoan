@@ -52,6 +52,18 @@ public sealed class MultiLenderLoanApplicationService(
 
     public bool IsValidPurchasePrice(decimal purchasePrice) => LoanRequestValidator.IsValidPurchasePrice(purchasePrice);
 
+    // An unsupported category is an input error in a request, not a programming error, so it is
+    // answered rather than thrown for: no schedule discounts it.
+    public bool OffersFeeDiscount(RequestedVehicleCategory vehicleCategory)
+    {
+        if (!Enum.IsDefined(vehicleCategory))
+            return false;
+
+        var category = LoanRequestMapper.ToVehicleCategory(vehicleCategory);
+
+        return _lenderProfiles.Values.Any(profile => profile.FeeCalculator.OffersDiscountFor(category));
+    }
+
     private static Dictionary<string, LenderProfile> SnapshotProfiles(IReadOnlyDictionary<string, LenderProfile> lenderProfiles)
     {
         ArgumentNullException.ThrowIfNull(lenderProfiles);

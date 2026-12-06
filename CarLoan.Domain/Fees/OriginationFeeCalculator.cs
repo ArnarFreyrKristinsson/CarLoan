@@ -18,7 +18,7 @@ public sealed class OriginationFeeCalculator(OriginationFeeSettings settings) : 
             return null;
 
         decimal loanAmount = loan.Terms.LoanAmount;
-        decimal effectiveRate = DiscountedRate(loan.Car, feeRate);
+        decimal effectiveRate = DiscountedRate(loan.Car.Category, feeRate);
 
         decimal discountedFee = Money(loanAmount * effectiveRate / 100m);
         decimal undiscountedFee = Money(loanAmount * feeRate / 100m);
@@ -28,7 +28,6 @@ public sealed class OriginationFeeCalculator(OriginationFeeSettings settings) : 
         return new OriginationFee(
             amount,
             Math.Max(0m, undiscountedFee - amount),
-            effectiveRate < feeRate,
             effectiveRate,
             discountedFee < _settings.MinimumFee);
     }
@@ -42,6 +41,9 @@ public sealed class OriginationFeeCalculator(OriginationFeeSettings settings) : 
             : null;
     }
 
+    public bool OffersDiscountFor(VehicleCategory category) =>
+        _settings.Tiers.Any(tier => DiscountedRate(category, tier.FeeRate) < tier.FeeRate);
+
     private decimal? FeeRateFor(int contractMonths) =>
         contractMonths < _settings.MinimumContractMonths
             ? null
@@ -50,9 +52,9 @@ public sealed class OriginationFeeCalculator(OriginationFeeSettings settings) : 
     // A plug-in hybrid has percentage points taken off the rate; a green vehicle has the fee amount
     // discounted, which is the same as scaling the rate by the same percentage. The two discounts are
     // never combined: a plug-in hybrid is not green.
-    private decimal DiscountedRate(Car car, decimal feeRate) =>
-        car.IsGreen ? feeRate * (100m - _settings.GreenFeeDiscountPercentage) / 100m
-        : car.Category == VehicleCategory.PlugInHybrid ? Math.Max(0m, feeRate - _settings.PlugInHybridRateDiscount)
+    private decimal DiscountedRate(VehicleCategory category, decimal feeRate) =>
+        category.IsGreen() ? feeRate * (100m - _settings.GreenFeeDiscountPercentage) / 100m
+        : category == VehicleCategory.PlugInHybrid ? Math.Max(0m, feeRate - _settings.PlugInHybridRateDiscount)
         : feeRate;
 
     private static decimal UpperBound(FeeTier tier) => tier.MaximumContractMonths;

@@ -140,36 +140,35 @@ public class OriginationFeeCalculatorTests
     [Theory]
     [InlineData(VehicleCategory.PlugInHybrid)]
     [InlineData(VehicleCategory.ElectricOrHydrogen)]
-    public void Calculate_ReportsDiscountApplies_WhenVehicleCategoryHasFeeDiscount(VehicleCategory category)
+    public void OffersDiscountFor_ReturnsTrue_WhenScheduleDiscountsVehicleCategory(VehicleCategory category)
     {
         // F2 for a plug-in hybrid, F1 for a green car.
-        Assert.True(_calculator.Calculate(CreateLoan(84, category))!.DiscountApplies);
+        Assert.True(_calculator.OffersDiscountFor(category));
     }
 
     [Fact]
-    public void Calculate_ReportsNoDiscount_WhenVehicleIsPetrolOrDiesel()
+    public void OffersDiscountFor_ReturnsFalse_WhenVehicleIsPetrolOrDiesel()
     {
-        Assert.False(_calculator.Calculate(CreateLoan(84, VehicleCategory.PetrolOrDiesel))!.DiscountApplies);
-    }
-
-    [Fact]
-    public void Calculate_ReportsDiscountApplies_WhenMinimumFeeLeavesNothingSaved()
-    {
-        // F1 and F4: 750,000 × 1.80% = 13,500, halved to 6,750, raised to 18,000; F6 saves 0, yet the discount exists.
-        var fee = _calculator.Calculate(CreateLoan(12, VehicleCategory.ElectricOrHydrogen, downPayment: 1_250_000m))!;
-
-        Assert.Equal(0m, fee.AmountSaved);
-        Assert.True(fee.DiscountApplies);
+        Assert.False(_calculator.OffersDiscountFor(VehicleCategory.PetrolOrDiesel));
     }
 
     [Theory]
-    [InlineData(VehicleCategory.PlugInHybrid)]
-    [InlineData(VehicleCategory.ElectricOrHydrogen)]
-    public void Calculate_ReportsNoDiscount_WhenLenderSetsNoDiscountForVehicleCategory(VehicleCategory category)
+    [InlineData(VehicleCategory.PlugInHybrid, 50, 0)]
+    [InlineData(VehicleCategory.ElectricOrHydrogen, 0, 1.00)]
+    public void OffersDiscountFor_ReturnsFalse_WhenLenderSetsNoDiscountForVehicleCategory(
+        VehicleCategory category, decimal greenFeeDiscountPercentage, decimal plugInHybridRateDiscount)
     {
-        var calculator = new OriginationFeeCalculator(new OriginationFeeSettings(_defaultSettings.Tiers, 18_000m, 0m, 0m, 6));
+        // Only this category's discount is zero, so the other category's cannot stand in for it.
+        var calculator = new OriginationFeeCalculator(
+            new OriginationFeeSettings(_defaultSettings.Tiers, 18_000m, greenFeeDiscountPercentage, plugInHybridRateDiscount, 6));
 
-        Assert.False(calculator.Calculate(CreateLoan(84, category))!.DiscountApplies);
+        Assert.False(calculator.OffersDiscountFor(category));
+    }
+
+    [Fact]
+    public void OffersDiscountFor_ReturnsFalse_WhenVehicleCategoryIsUndefined()
+    {
+        Assert.False(_calculator.OffersDiscountFor((VehicleCategory)99));
     }
 
     [Theory]

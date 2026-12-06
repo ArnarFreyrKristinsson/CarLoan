@@ -14,7 +14,8 @@ decision: `CalculateDownPaymentSliderEnds`, the down payment slider's ends and s
 `CalculateDownPaymentSliderEnds`, exact ratios in `LoanFigures`, `DiscountApplies` on
 `OriginationFee`, `CarAgeInYears` nullable and required for a used car, and no
 `ErrorMessage` on `LoanRuleResult`; and, by owner decision the same day, a new car's age is
-never checked, and a limit no lender sets falls back to the widest well-formed value).
+never checked, and a limit no lender sets falls back to the widest well-formed value; and,
+by owner decision the same day, `OffersFeeDiscount` in place of `DiscountApplies`).
 
 ## Transport
 
@@ -34,6 +35,7 @@ LoanEvaluationOutcome EvaluateLoanRequest(LoanRequest request);
 LoanFigures? CalculateLoanFigures(decimal purchasePrice, decimal downPayment);
 LenderLimits GetLenderLimits();
 bool IsValidPurchasePrice(decimal purchasePrice);
+bool OffersFeeDiscount(RequestedVehicleCategory vehicleCategory);
 ```
 
 `CalculateLoanFigures` is for a screen that cannot send a whole request yet, such as one with
@@ -96,6 +98,17 @@ bool IsValidPurchasePrice(decimal purchasePrice);
 asks this instead of repeating the range, for example to disable the down payment slider when
 there is no valid price.
 
+### Fee discount — `OffersFeeDiscount`
+
+```csharp
+bool OffersFeeDiscount(RequestedVehicleCategory vehicleCategory);
+```
+
+`true` when any lender's origination fee schedule has a discount for this vehicle category
+(Lykill: F1 for V3, F2 for V2), so a screen shows an amount saved for it (US-2 AC2–AC3) even
+before there is a request, or when there is no fee. It takes no request because the answer
+depends on the vehicle category alone.
+
 ### Request — `LoanRequest`
 
 | Field | Type | Notes |
@@ -148,10 +161,8 @@ A declined loan is still priced wherever the lender's schedule has a price for i
 price means the schedule has none: there is no number to show, and the UI shows none.
 
 `OriginationFee` carries `Amount` (kr, after every discount and the minimum), `AmountSaved`
-(kr, F6), `DiscountApplies` (the lender has a fee discount for this vehicle category, F1/F2,
-so an amount saved is reported for it even when the minimum fee makes it 0), `EffectiveRate`
-(percent, the rate as it applies: a green discount is shown as the halved rate) and
-`MinimumFeeApplied` (the minimum fee raised the fee).
+(kr, F6), `EffectiveRate` (percent, the rate as it applies: a green discount is shown as the
+halved rate) and `MinimumFeeApplied` (the minimum fee raised the fee).
 
 ### Pricing gaps — `PricingGap(Code, Minimum, Maximum)`
 

@@ -43,7 +43,7 @@ public class LykillPricingTests
 
         lykill.IsAccepted.Should().BeTrue();
         lykill.InterestRate.Should().Be(10.95m);
-        lykill.OriginationFee.Should().Be(new OriginationFee(64_000m, 64_000m, true, 1.60m, false));
+        lykill.OriginationFee.Should().Be(new OriginationFee(64_000m, 64_000m, 1.60m, false));
         lykill.RegistrationFee.Should().Be(1_500m);
         lykill.Principal.Should().Be(4_065_500m);
         lykill.PaymentFee.Should().Be(120m);
@@ -145,7 +145,7 @@ public class LykillPricingTests
 
         lykill.IsAccepted.Should().BeFalse();
         lykill.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MinimumLoanPeriod]);
-        lykill.OriginationFee.Should().Be(new OriginationFee(36_000m, 36_000m, true, 0.90m, false));
+        lykill.OriginationFee.Should().Be(new OriginationFee(36_000m, 36_000m, 0.90m, false));
         lykill.Principal.Should().Be(4_037_500m);
         lykill.MonthlyPayment.Should().Be(829_859.17m);
         lykill.PricingGaps.Should().BeEmpty();
