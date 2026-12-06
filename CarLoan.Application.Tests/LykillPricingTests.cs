@@ -16,7 +16,7 @@ public class LykillPricingTests
     private const RequestedCarCondition Used = RequestedCarCondition.Used;
     private const RequestedVehicleCategory Green = RequestedVehicleCategory.ElectricOrHydrogen;
 
-    private readonly MultiLenderLoanApplicationService _service = Engines.Lykill();
+    private readonly IMultiLenderLoanApplicationService _service = Engines.Lykill();
 
     // The stories' reference example: a used electric car, 5,000,000 with 1,000,000 down, 84 months.
     private static readonly LoanRequest _reference = new(5_000_000m, 1_000_000m, 84, Used, Green, 5);

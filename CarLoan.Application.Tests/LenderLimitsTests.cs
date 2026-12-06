@@ -10,7 +10,7 @@ namespace CarLoan.Application.Tests;
 /// </summary>
 public class LenderLimitsTests
 {
-    private static readonly MultiLenderLoanApplicationService _lykill = Engines.Lykill();
+    private static readonly IMultiLenderLoanApplicationService _lykill = Engines.Lykill();
 
     [Fact]
     public void GetLenderLimits_ReportsLykillsLimits_WhenLykillIsTheLender()

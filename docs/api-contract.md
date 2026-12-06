@@ -38,6 +38,9 @@ bool IsValidPurchasePrice(decimal purchasePrice);
 bool OffersFeeDiscount(RequestedVehicleCategory vehicleCategory);
 ```
 
+The UI gets its instance from `CarLoan.Application.LoanEngine.Create()`, the one place the
+engine is composed from the embedded lender settings.
+
 `CalculateLoanFigures` is for a screen that cannot send a whole request yet, such as one with
 the car age or the term still empty, or one whose request has an input error in another field.
 It returns the same `LoanFigures` that `Evaluated.Loan` carries for the same price and down

@@ -9,7 +9,7 @@ namespace CarLoan.Application.Tests;
 /// </summary>
 public class WellFormedRequestGuaranteeTests
 {
-    private readonly MultiLenderLoanApplicationService _service = Engines.Lykill();
+    private readonly IMultiLenderLoanApplicationService _service = Engines.Lykill();
 
     public static TheoryData<LoanRequest> ExtremeWellFormedRequests
     {

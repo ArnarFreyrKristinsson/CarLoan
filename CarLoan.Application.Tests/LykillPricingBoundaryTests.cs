@@ -16,7 +16,7 @@ public class LykillPricingBoundaryTests
     private const RequestedVehicleCategory PlugInHybrid = RequestedVehicleCategory.PlugInHybrid;
     private const RequestedVehicleCategory Green = RequestedVehicleCategory.ElectricOrHydrogen;
 
-    private readonly MultiLenderLoanApplicationService _service = Engines.Lykill();
+    private readonly IMultiLenderLoanApplicationService _service = Engines.Lykill();
 
     // A new car on a 2,000,000 price, so the down payment alone sets the financing ratio.
     private static LoanRequest Request(RequestedVehicleCategory category, decimal downPayment, int months = 60) =>

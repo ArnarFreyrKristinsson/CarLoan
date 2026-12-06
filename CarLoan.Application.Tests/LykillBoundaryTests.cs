@@ -14,7 +14,7 @@ public class LykillBoundaryTests
     private const RequestedCarCondition New = RequestedCarCondition.New;
     private const RequestedCarCondition Used = RequestedCarCondition.Used;
 
-    private readonly MultiLenderLoanApplicationService _service = Engines.Lykill();
+    private readonly IMultiLenderLoanApplicationService _service = Engines.Lykill();
 
     private static LoanRequest Request(
         decimal purchasePrice, decimal downPayment, int months, RequestedCarCondition condition = New, int carAge = 0) =>

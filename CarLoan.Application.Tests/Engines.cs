@@ -11,7 +11,7 @@ internal static class Engines
 {
     public static readonly LoanPricer Pricer = new(new LoanCalculator());
 
-    public static MultiLenderLoanApplicationService Lykill() => With(LenderProfiles.Build());
+    public static IMultiLenderLoanApplicationService Lykill() => LoanEngine.Create();
 
     public static MultiLenderLoanApplicationService With(params LenderProfile[] lenders) =>
         With(lenders.ToDictionary(lender => lender.Name));

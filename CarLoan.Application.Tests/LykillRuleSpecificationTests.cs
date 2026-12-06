@@ -10,7 +10,7 @@ namespace CarLoan.Application.Tests;
 /// </summary>
 public class LykillRuleSpecificationTests
 {
-    private readonly MultiLenderLoanApplicationService _service = Engines.Lykill();
+    private readonly IMultiLenderLoanApplicationService _service = Engines.Lykill();
 
     private LenderLoanEvaluationResult Evaluate(LoanRequest request) => _service.EvaluateLoanRequest(request).Lykill();
 

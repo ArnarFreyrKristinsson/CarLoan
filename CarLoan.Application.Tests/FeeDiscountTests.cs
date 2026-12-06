@@ -8,7 +8,7 @@ namespace CarLoan.Application.Tests;
 /// </summary>
 public class FeeDiscountTests
 {
-    private static readonly MultiLenderLoanApplicationService _lykill = Engines.Lykill();
+    private static readonly IMultiLenderLoanApplicationService _lykill = Engines.Lykill();
 
     [Theory]
     [InlineData(RequestedVehicleCategory.PetrolOrDiesel, false)]

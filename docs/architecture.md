@@ -30,6 +30,12 @@ each rule in isolation, so when one breaks you know exactly which rule and why.
 Rate lookup, fee calculation, and payment calculation are each behind an interface so a lender can swap
 in its own pricing behavior without touching the engine that drives it.
 
+## Composition
+
+`LoanEngine.Create()` (`CarLoan.Application/LoanEngine.cs`) is the composition root: it wires
+`LoanPricer` and `LoanCalculator` to the profiles from `LenderProfiles.Build()`. Hosts and tests
+take the engine from there instead of building it by hand.
+
 ## Per-lender policy objects
 
 A `LenderProfile` (`CarLoan.Domain/Lenders/LenderProfile.cs`) bundles one lender's name, rule set,

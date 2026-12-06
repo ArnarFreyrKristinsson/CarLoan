@@ -14,7 +14,7 @@ public class LykillLongestTermTests
 {
     private const int MinimumTerm = 6;
 
-    private readonly MultiLenderLoanApplicationService _service = Engines.Lykill();
+    private readonly IMultiLenderLoanApplicationService _service = Engines.Lykill();
 
     public static TheoryData<RequestedCarCondition, decimal, int> Cars
     {
