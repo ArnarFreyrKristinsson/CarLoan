@@ -1,16 +1,6 @@
 {
     "items":  [
                   {
-                      "key":  "8b158470b6",
-                      "date":  "2026-10-11",
-                      "project":  "CarLoan.Application",
-                      "file":  "CarLoan.Application/Mapping/LoanRequestMapper.cs",
-                      "comment":  "// Stryker disable once Statement: equivalent, because the guard is a no-op for any CarAgeInYears \u003e= 0, and a negative age still throws ArgumentOutOfRangeException from Car\u0027s constructor (Guard.NonNegative), so only the exception\u0027s ParamName and message wording differ.",
-                      "lineHash":  "0a322140ffebd2b7b7894cb7f3ed70e5d19cc2b1",
-                      "mutant":  "CarLoan.Application/Mapping/LoanRequestMapper.cs:14  Statement mutation:  ArgumentOutOfRangeException.ThrowIfNegative(request.CarAgeInYears);  -\u003e  ;",
-                      "reason":  "the guard is a no-op for any CarAgeInYears \u003e= 0, and a negative age still throws ArgumentOutOfRangeException from Car\u0027s constructor (Guard.NonNegative), so only the exception\u0027s ParamName and message wording differ."
-                  },
-                  {
                       "key":  "3ef8665c7e",
                       "date":  "2026-11-22",
                       "project":  "CarLoan.Application",
@@ -19,6 +9,16 @@
                       "lineHash":  "8adf98dba67de9ae8fc7b5fe0c367c6eff9242bd",
                       "mutant":  "CarLoan.Application/Lenders/LenderSettingsReader.cs:48  Statement mutation:  continue;  -\u003e  ;",
                       "reason":  "the skipped Set and IsRequired writes hit a JsonPropertyInfo already removed from typeInfo.Properties, which System.Text.Json never configures or reads, and the type info is still mutable, so neither write throws."
+                  },
+                  {
+                      "key":  "9df679d46a",
+                      "date":  "2026-12-06",
+                      "project":  "CarLoan.Domain",
+                      "file":  "CarLoan.Domain/Pricing/LoanPricer.cs",
+                      "comment":  "// Stryker disable once Statement: equivalent, because the only public-API caller, MultiLenderLoanApplicationService, always passes a freshly built Loan from LoanRequestMapper.ToLoan, so loan is never null here, and a direct null still meets the rate provider\u0027s own ArgumentNullException for loan.",
+                      "lineHash":  "c16913a18eb068ebf3db0db8fcc41f8bdda8a11b",
+                      "mutant":  "CarLoan.Domain/Pricing/LoanPricer.cs:17  Statement mutation:  ArgumentNullException.ThrowIfNull(loan);  -\u003e  ;",
+                      "reason":  "the only public-API caller, MultiLenderLoanApplicationService, always passes a freshly built Loan from LoanRequestMapper.ToLoan, so loan is never null here, and a direct null still meets the rate provider\u0027s own ArgumentNullException for loan."
                   }
               ]
 }

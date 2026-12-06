@@ -95,4 +95,14 @@ public class MinimumLoanAmountTests
         _validator.Narrow(LenderBounds.None with { MinimumLoanAmount = existing })
             .Should().Be(LenderBounds.None with { MinimumLoanAmount = expected });
     }
+
+    [Fact]
+    public void Narrow_ThrowsArgumentNullException_WhenBoundsIsNull()
+    {
+        // api-contract.md: a null input is a programming error and throws; like Evaluate,
+        // Narrow rejects it up front as ArgumentNullException naming the parameter.
+        var act = () => _validator.Narrow(null!);
+
+        act.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("bounds");
+    }
 }

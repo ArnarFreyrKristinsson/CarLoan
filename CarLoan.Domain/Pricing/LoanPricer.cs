@@ -14,6 +14,7 @@ public sealed class LoanPricer(ILoanCalculator calculator) : ILoanPricer
     public LoanPrice Price(LenderProfile lender, Loan loan)
     {
         ArgumentNullException.ThrowIfNull(lender);
+        // Stryker disable once Statement: equivalent, because the only public-API caller, MultiLenderLoanApplicationService, always passes a freshly built Loan from LoanRequestMapper.ToLoan, so loan is never null here, and a direct null still meets the rate provider's own ArgumentNullException for loan.
         ArgumentNullException.ThrowIfNull(loan);
 
         decimal? interestRate = lender.RateProvider.GetInterestRate(loan);

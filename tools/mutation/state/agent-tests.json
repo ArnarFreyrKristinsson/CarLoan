@@ -47,6 +47,54 @@
                       "tests":  [
                                     "Read_ReturnsEveryFeeTier_WhenBandsAreHeldInList"
                                 ]
+                  },
+                  {
+                      "key":  "855b06f01a",
+                      "date":  "2026-12-06",
+                      "project":  "CarLoan.Domain",
+                      "mutant":  "CarLoan.Domain/Validators/MaximumLoanPeriodValidator.cs:41  Statement mutation:  ArgumentNullException.ThrowIfNull(bounds);  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Domain.Tests/LoanValidatorTests/MaximumLoanPeriodTests.cs"
+                                ],
+                      "tests":  [
+                                    "Narrow_ThrowsArgumentNullException_WhenBoundsIsNull"
+                                ]
+                  },
+                  {
+                      "key":  "85399d0b7f",
+                      "date":  "2026-12-06",
+                      "project":  "CarLoan.Domain",
+                      "mutant":  "CarLoan.Domain/Validators/MinimumDownPaymentValidator.cs:23  Statement mutation:  ArgumentNullException.ThrowIfNull(bounds);  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Domain.Tests/LoanValidatorTests/MinimumDownPaymentTests.cs"
+                                ],
+                      "tests":  [
+                                    "Narrow_ThrowsArgumentNullException_WhenBoundsIsNull"
+                                ]
+                  },
+                  {
+                      "key":  "36f0e1e2df",
+                      "date":  "2026-12-06",
+                      "project":  "CarLoan.Domain",
+                      "mutant":  "CarLoan.Domain/Validators/MinimumLoanAmountValidator.cs:23  Statement mutation:  ArgumentNullException.ThrowIfNull(bounds);  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Domain.Tests/LoanValidatorTests/MinimumLoanAmountTests.cs"
+                                ],
+                      "tests":  [
+                                    "Narrow_ThrowsArgumentNullException_WhenBoundsIsNull"
+                                ]
+                  },
+                  {
+                      "key":  "af819d4180",
+                      "date":  "2026-12-06",
+                      "project":  "CarLoan.Domain",
+                      "mutant":  "CarLoan.Domain/Validators/MinimumLoanPeriodValidator.cs:23  Statement mutation:  ArgumentNullException.ThrowIfNull(bounds);  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Domain.Tests/LoanValidatorTests/MinimumLoanPeriodTests.cs"
+                                ],
+                      "tests":  [
+                                    "Narrow_ThrowsArgumentNullException_WhenBoundsIsNull"
+                                ]
                   }
               ]
 }
