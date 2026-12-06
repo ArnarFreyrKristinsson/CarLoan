@@ -4,7 +4,6 @@ using CarLoan.Domain.Validators;
 
 namespace CarLoan.Application.Lenders;
 
-/// <summary>One lender's settings, as its JSON file in this folder states them.</summary>
 internal sealed record LenderSettings(
     string Name,
     decimal MinAmount,

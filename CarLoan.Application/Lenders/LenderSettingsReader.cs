@@ -4,19 +4,20 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace CarLoan.Application.Lenders;
 
-/// <summary>Reads one lender's settings from its JSON file.</summary>
 internal static class LenderSettingsReader
 {
-    private static readonly JsonSerializerOptions _jsonOptions = new()
+    public static TSettings Read<TSettings>(Stream json, string sourceName) =>
+        JsonSerializer.Deserialize<TSettings>(json, CreateOptions())
+            ?? throw new InvalidOperationException($"Lender settings '{sourceName}' are empty.");
+
+    // Not cached: cached options check each type once per process, so what a test saw hung on
+    // which tests ran before it.
+    private static JsonSerializerOptions CreateOptions() => new()
     {
         PropertyNameCaseInsensitive = true,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { RequireEverySetting } }
     };
-
-    public static TSettings Read<TSettings>(Stream json, string sourceName) =>
-        JsonSerializer.Deserialize<TSettings>(json, _jsonOptions)
-            ?? throw new InvalidOperationException($"Lender settings '{sourceName}' are empty.");
 
     // A setting is a property the constructor or a setter fills; a missing key for one would
     // otherwise leave it at 0 or null without a word, so each is required. A computed property

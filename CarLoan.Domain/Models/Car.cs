@@ -8,9 +8,3 @@ public sealed record Car(CarCondition Condition, VehicleCategory Category, int A
 
     public bool IsGreen => Category == VehicleCategory.ElectricOrHydrogen;
 }
-
-public enum CarCondition
-{
-    New,
-    Used
-}

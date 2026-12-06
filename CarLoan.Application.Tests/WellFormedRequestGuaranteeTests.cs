@@ -1,5 +1,4 @@
 using CarLoan.Application.Requests;
-using CarLoan.Domain.Calculators;
 using FluentAssertions;
 
 namespace CarLoan.Application.Tests;
@@ -10,8 +9,7 @@ namespace CarLoan.Application.Tests;
 /// </summary>
 public class WellFormedRequestGuaranteeTests
 {
-    private readonly MultiLenderLoanApplicationService _service =
-        new(new LoanCalculator(), LenderProfiles.Build());
+    private readonly MultiLenderLoanApplicationService _service = Engines.Lykill();
 
     public static TheoryData<LoanRequest> ExtremeWellFormedRequests
     {
@@ -28,6 +26,8 @@ public class WellFormedRequestGuaranteeTests
                     requests.Add(new(0.01m, 0m, 1, condition, category, 0));
                     requests.Add(new(0.01m, 0m, 1_200, condition, category, int.MaxValue));
                 }
+
+                requests.Add(new(1_000_000_000_000m, 0m, 1_200, RequestedCarCondition.New, category, int.MinValue));
             }
 
             return requests;
@@ -64,7 +64,7 @@ public class WellFormedRequestGuaranteeTests
     {
         LoanRequestValidator.Validate(request).Should().BeEmpty();
 
-        var evaluated = _service.EvaluateLoanRequest(request).Should().BeOfType<LoanEvaluationOutcome.Evaluated>().Subject;
+        var evaluated = _service.EvaluateLoanRequest(request).Evaluated();
 
         Amounts(evaluated).Where(amount => amount is not null)
             .Should().AllSatisfy(amount => amount.Should().BeGreaterThanOrEqualTo(0m));
@@ -74,7 +74,7 @@ public class WellFormedRequestGuaranteeTests
     [MemberData(nameof(PricedExtremeWellFormedRequests))]
     public void EvaluateLoanRequest_ReportsEveryAmount_WhenSchedulesPriceTheExtreme(LoanRequest request)
     {
-        var evaluated = _service.EvaluateLoanRequest(request).Should().BeOfType<LoanEvaluationOutcome.Evaluated>().Subject;
+        var evaluated = _service.EvaluateLoanRequest(request).Evaluated();
 
         evaluated.Lenders.Should().AllSatisfy(lender => lender.PricingGaps.Should().BeEmpty());
         Amounts(evaluated).Should().NotContainNulls();
@@ -84,8 +84,8 @@ public class WellFormedRequestGuaranteeTests
     private static IEnumerable<decimal?> Amounts(LoanEvaluationOutcome.Evaluated evaluated) =>
     [
         evaluated.Loan.LoanAmount,
-        evaluated.Loan.FinancingRatioRoundedUp,
-        evaluated.Loan.DownPaymentPercentage,
+        evaluated.Loan.FinancingRatio,
+        evaluated.Loan.DownPaymentShare,
         .. evaluated.Lenders.SelectMany(lender => new[]
         {
             lender.MonthlyPayment,

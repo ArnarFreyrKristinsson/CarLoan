@@ -5,7 +5,6 @@ using CarLoan.Domain.Fees;
 using CarLoan.Domain.Providers;
 using CarLoan.Domain.Validators;
 using FluentAssertions;
-using Xunit;
 
 namespace CarLoan.Application.Tests.Lenders;
 
@@ -58,7 +57,6 @@ public class LenderSettingsReaderTests
     private static TSettings Read<TSettings>(string json) =>
         LenderSettingsReader.Read<TSettings>(new MemoryStream(Encoding.UTF8.GetBytes(json)), "test.json");
 
-    // A settings type with a value worked out from its settings, as a Domain record may grow one.
     private sealed record WithComputedProperty(int Months)
     {
         public int Years => Months / 12;
@@ -74,19 +72,13 @@ public class LenderSettingsReaderTests
         public WithTwoConstructors() : this(12) { }
     }
 
-    // A settings type whose one setting is also its first, read by one test only: the reader
-    // checks a type once per run, so a type an earlier test read would already be checked.
     private sealed record WithOneSetting(int MaximumContractMonths);
 
-    // A settings type with one setting its setter fills rather than its constructor, read by one
-    // test only for the same reason.
     private sealed record WithSettableSetting(int MinimumContractMonths)
     {
         public decimal MinimumFee { get; init; }
     }
 
-    // A settings type that holds its fee bands in a List, read by one test only for the same reason:
-    // no other settings type has a List<FeeTier>, so this test is the one that has it checked.
     private sealed record WithFeeTierList(List<FeeTier> Tiers);
 
     [Fact]
@@ -172,9 +164,7 @@ public class LenderSettingsReaderTests
     {
         // docs/architecture.md: LenderSettingsReader reads a lender's settings file and refuses only
         // a missing or unknown key. A list of bands is not a settings type: it has no keys, so the
-        // one-public-constructor rule for settings types is not one it has to meet. (Text and amounts,
-        // such as Lykill's name and A1's 750,000 kr., are not settings types either, but the reader
-        // checks them once per run, so only a type no other test reads shows the check.)
+        // one-public-constructor rule for settings types is not one it has to meet.
         // Bands from lykill.md §6: FR1 runs to 23 months at 1.80%, FR6 to 84 months at 3.20%.
         const string json = """
             {

@@ -1,4 +1,5 @@
-﻿using CarLoan.Domain.Models;
+using CarLoan.Domain.Lenders;
+using CarLoan.Domain.Models;
 using CarLoan.Domain.Validators;
 using FluentAssertions;
 
@@ -6,18 +7,39 @@ namespace CarLoan.Application.Tests;
 
 public class LenderProfilesTests
 {
-    private static Loan CreateLoan(decimal downPayment, VehicleCategory category) =>
-        new(new LoanTerms(2_000_000m, downPayment, 84, 0m), new Car(CarCondition.New, category, 0));
+    private static readonly LenderProfile _lykill = LenderProfiles.Build()["Lykill"];
+
+    private static Loan CreateLoan(decimal downPayment, VehicleCategory category, int loanPeriodInMonths = 84) =>
+        new(new LoanTerms(2_000_000m, downPayment, loanPeriodInMonths), new Car(CarCondition.New, category, 0));
 
     [Fact]
-    public void Build_ReturnsConfiguredLykillProfile_WhenCalled()
+    public void Build_KeysEachProfileByItsName_WhenLenderSettingsAreEmbedded()
     {
-        var profiles = LenderProfiles.Build();
+        LenderProfiles.Build().Should().AllSatisfy(entry => entry.Value.Name.Should().Be(entry.Key));
+    }
 
-        var lykill = profiles["Lykill"];
+    [Fact]
+    public void SettingsResourceNames_KeepsOnlyLenderSettings_WhenOtherResourcesAreEmbedded()
+    {
+        // Embedded settings are named Lenders.<file>.json (the csproj's LogicalName).
+        string[] resourceNames = ["Other.a.json", "Lenders.b.txt", "Lenders.c.json", "CarLoan.Application.Lenders.d.json"];
 
-        Assert.Equal("Lykill", lykill.Name);
-        lykill.Rules.Select(rule => rule.GetType()).Should().Equal(
+        LenderProfiles.SettingsResourceNames(resourceNames).Should().Equal("Lenders.c.json");
+    }
+
+    [Fact]
+    public void SettingsResourceNames_ReadsEveryLenderInOrdinalOrder_WhenSeveralAreEmbedded()
+    {
+        // Ordinal order puts upper case first, so the order is the same whatever the culture.
+        string[] resourceNames = ["Lenders.b.json", "Lenders.a.json", "Lenders.B.json"];
+
+        LenderProfiles.SettingsResourceNames(resourceNames).Should().Equal("Lenders.B.json", "Lenders.a.json", "Lenders.b.json");
+    }
+
+    [Fact]
+    public void Build_GivesLykillTheStandardRules_WhenLykillSettingsLoaded()
+    {
+        _lykill.Rules.Select(rule => rule.GetType()).Should().Equal(
             typeof(MinimumLoanAmountValidator),
             typeof(MaximumLoanAmountValidator),
             typeof(MinimumLoanPeriodValidator),
@@ -28,17 +50,17 @@ public class LenderProfilesTests
     }
 
     [Fact]
-    public void Build_ConfiguresRegistrationFee_WhenCalled()
+    public void Build_ConfiguresLykillsRegistrationFee_WhenLykillSettingsLoaded()
     {
         // lykill.md RF1: an electronic registration fee of 1,500 kr.
-        LenderProfiles.Build()["Lykill"].RegistrationFee.Should().Be(1_500m);
+        _lykill.RegistrationFee.Should().Be(1_500m);
     }
 
     [Fact]
-    public void Build_ConfiguresPaymentFee_WhenCalled()
+    public void Build_ConfiguresLykillsPaymentFee_WhenLykillSettingsLoaded()
     {
         // lykill.md P6: a payment fee of 120 kr. per instalment by direct debit.
-        LenderProfiles.Build()["Lykill"].PaymentFee.Should().Be(120m);
+        _lykill.PaymentFee.Should().Be(120m);
     }
 
     [Theory]
@@ -48,9 +70,7 @@ public class LenderProfilesTests
     [InlineData(200_000, 12.45)]
     public void Build_ConfiguresGeneralRateTable_WhenVehicleIsPetrolOrDiesel(decimal downPayment, decimal expectedRate)
     {
-        var lykill = LenderProfiles.Build()["Lykill"];
-
-        Assert.Equal(expectedRate, lykill.RateProvider.GetInterestRate(CreateLoan(downPayment, VehicleCategory.PetrolOrDiesel)));
+        Assert.Equal(expectedRate, _lykill.RateProvider.GetInterestRate(CreateLoan(downPayment, VehicleCategory.PetrolOrDiesel)));
     }
 
     [Theory]
@@ -60,9 +80,7 @@ public class LenderProfilesTests
     [InlineData(200_000, 11.75)]
     public void Build_ConfiguresGreenRateTable_WhenVehicleIsElectricOrHydrogen(decimal downPayment, decimal expectedRate)
     {
-        var lykill = LenderProfiles.Build()["Lykill"];
-
-        Assert.Equal(expectedRate, lykill.RateProvider.GetInterestRate(CreateLoan(downPayment, VehicleCategory.ElectricOrHydrogen)));
+        Assert.Equal(expectedRate, _lykill.RateProvider.GetInterestRate(CreateLoan(downPayment, VehicleCategory.ElectricOrHydrogen)));
     }
 
     [Theory]
@@ -71,9 +89,7 @@ public class LenderProfilesTests
     [InlineData(VehicleCategory.ElectricOrHydrogen, 1.60)]
     public void Build_ConfiguresOriginationFeeSchedule_WhenLongestContractLengthUsed(VehicleCategory category, decimal expectedRate)
     {
-        var lykill = LenderProfiles.Build()["Lykill"];
-
-        Assert.Equal(expectedRate, lykill.FeeCalculator.Calculate(CreateLoan(1_000_000m, category))!.EffectiveRate);
+        Assert.Equal(expectedRate, _lykill.FeeCalculator.Calculate(CreateLoan(1_000_000m, category))!.EffectiveRate);
     }
 
     [Theory]
@@ -82,9 +98,7 @@ public class LenderProfilesTests
     public void Build_ConfiguresFeeScheduleFromOneToEightyFourMonths_WhenTermOutsideIt(int months)
     {
         // lykill.md §6: FR1 starts at 1 month, FR6 ends at 84.
-        var lykill = LenderProfiles.Build()["Lykill"];
-        var loan = new Loan(new LoanTerms(2_000_000m, 1_000_000m, months, 0m), new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
-
-        lykill.FeeCalculator.FindPricingGap(loan).Should().Be(new PricingGap(PricingGapCode.OriginationFee, 1m, 84m));
+        _lykill.FeeCalculator.FindPricingGap(CreateLoan(1_000_000m, VehicleCategory.PetrolOrDiesel, months))
+            .Should().Be(new PricingGap(PricingGapCode.OriginationFee, 1m, 84m));
     }
 }

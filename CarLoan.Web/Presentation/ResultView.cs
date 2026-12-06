@@ -1,4 +1,4 @@
- using CarLoan.Application;
+using CarLoan.Application;
 using CarLoan.Application.Requests;
 using static CarLoan.Web.Presentation.IcelandicFormat;
 
@@ -105,7 +105,7 @@ public sealed record ResultView(
         List<FigureRow> rows =
         [
             new("Lánsfjárhæð", Text(loan?.LoanAmount, Krona)),
-            new(Labels.FinancingRatio, Text(loan?.FinancingRatioRoundedUp, Ratio)),
+            new(Labels.FinancingRatio, Text(loan is null ? null : ShownShare.FinancingRatio(loan), Ratio)),
             new("Vextir", Text(lender?.InterestRate, Rate)),
             new("Hlutfall lántökugjalds", Text(fee?.EffectiveRate, Rate)),
             new("Lántökugjald", Text(fee?.Amount, Krona), fee?.MinimumFeeApplied == true ? "Lágmarksgjald" : null)

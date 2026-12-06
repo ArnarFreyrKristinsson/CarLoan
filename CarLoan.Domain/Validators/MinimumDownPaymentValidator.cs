@@ -4,21 +4,24 @@ using Params = System.Collections.Generic.Dictionary<CarLoan.Domain.Models.LoanR
 
 namespace CarLoan.Domain.Validators;
 
-public class MinimumDownPaymentValidator(decimal allowedMinimumDownPayment) : ILoanRule, IDownPaymentMinimum
+public sealed class MinimumDownPaymentValidator(decimal minimumDownPayment) : ILoanRule, IBoundingRule
 {
-    private readonly decimal _minimumDownPayment = Guard.Positive(allowedMinimumDownPayment, nameof(allowedMinimumDownPayment));
-
-    public decimal MinimumDownPayment => _minimumDownPayment;
+    private readonly decimal _minimumDownPayment = Guard.Positive(minimumDownPayment, nameof(minimumDownPayment));
 
     public LoanRuleResult Evaluate(Loan loan)
     {
         ArgumentNullException.ThrowIfNull(loan);
 
-        bool isValid = loan.Terms.DownPayment >= _minimumDownPayment;
         return LoanRuleResult.Create(
             LoanRuleCode.MinimumDownPayment,
-            isValid,
-            $"Down payment must be at least {_minimumDownPayment:N0}.",
+            loan.Terms.DownPayment >= _minimumDownPayment,
             new Params { [LoanRuleParameter.Minimum] = _minimumDownPayment });
+    }
+
+    public LenderBounds Narrow(LenderBounds bounds)
+    {
+        ArgumentNullException.ThrowIfNull(bounds);
+
+        return bounds with { MinimumDownPayment = Math.Max(bounds.MinimumDownPayment, _minimumDownPayment) };
     }
 }

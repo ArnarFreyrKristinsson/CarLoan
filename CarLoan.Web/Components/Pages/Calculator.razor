@@ -206,7 +206,7 @@
             ? Engine.CalculateLoanFigures(price, _downPayment ?? 0m)
             : null;
 
-        _downPaymentSlider = Engine.CalculateDownPaymentSliderEnds(_price);
+        _downPaymentSlider = DownPaymentSliderEnds.From(Engine, _price);
     }
 
     // The UI's own check stops at "filled in" (docs/api-contract.md); ranges are the engine's.
@@ -226,7 +226,7 @@
             : null;
 
     private string? DownPaymentShare =>
-        _amountFigures is LoanFigures loan ? $"{IcelandicFormat.Ratio(loan.DownPaymentPercentage)} af kaupverði" : null;
+        _amountFigures is LoanFigures loan ? $"{IcelandicFormat.Ratio(ShownShare.DownPaymentShare(loan))} af kaupverði" : null;
 
     // US-6 AC8: mark the longest allowed term when it falls inside the slider, short of its end.
     private decimal? TermMarker =>

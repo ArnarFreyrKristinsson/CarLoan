@@ -1,5 +1,4 @@
 using CarLoan.Application.Requests;
-using CarLoan.Domain.Calculators;
 using CarLoan.Domain.Models;
 using FluentAssertions;
 
@@ -7,39 +6,20 @@ namespace CarLoan.Application.Tests;
 
 /// <summary>
 /// Walks the published Lykill rules end to end, one scenario per branch of the schedule.
-/// The expected payments come from an independent recomputation of the standard formula.
+/// The expected payments are worked by hand from §7.
 /// </summary>
 public class LykillRuleSpecificationTests
 {
-    private readonly MultiLenderLoanApplicationService _service =
-        new(new LoanCalculator(), LenderProfiles.Build());
+    private readonly MultiLenderLoanApplicationService _service = Engines.Lykill();
 
-    private LenderLoanEvaluationResult Evaluate(LoanRequest request) =>
-        _service.EvaluateLoanRequest(request)
-            .Should().BeOfType<LoanEvaluationOutcome.Evaluated>().Subject
-            .Lenders.Single(result => result.LenderName == "Lykill");
-
-    [Fact]
-    public void EvaluateLoanRequest_PricesGreenLoanOnGreenSchedule_WhenUsedElectricCarWithinEveryRule()
-    {
-        // 4,000,000 loan at 80% LTV over 84 months, a 5-year-old car ages to 12, within the 20-year cap.
-        var request = new LoanRequest(
-            5_000_000m, 1_000_000m, 84, RequestedCarCondition.Used, RequestedVehicleCategory.ElectricOrHydrogen, 5);
-
-        var result = Evaluate(request);
-
-        result.ValidationResults.Should().OnlyContain(rule => rule.IsValid);
-        result.InterestRate.Should().Be(10.95m);
-        result.OriginationFee!.EffectiveRate.Should().Be(1.60m);
-        result.OriginationFee!.Amount.Should().Be(64_000m);
-        result.OriginationFee!.AmountSaved.Should().Be(64_000m);
-        result.MonthlyPayment.Should().Be(69_624.43m);
-    }
+    private LenderLoanEvaluationResult Evaluate(LoanRequest request) => _service.EvaluateLoanRequest(request).Lykill();
 
     [Fact]
     public void EvaluateLoanRequest_PricesPlugInHybridOnGeneralSchedule_WhenNewPlugInHybridWithinEveryRule()
     {
-        // 3,200,000 loan at 80% LTV over 60 months; principal 3,200,000 + 64,000 + 1,500 (RF1).
+        // 3,200,000 loan at 80% LTV over 60 months: FR5 3.00% less F2's 1.00 point is 2.00%, 64,000, saving
+        // 32,000. Principal 3,200,000 + 64,000 + 1,500 (RF1) = 3,265,500 at R-GEN-3 11.65%: an annuity
+        // of 72,063.01, plus P6's 120.
         var request = new LoanRequest(
             4_000_000m, 800_000m, 60, RequestedCarCondition.New, RequestedVehicleCategory.PlugInHybrid, 0);
 
@@ -62,8 +42,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().BeEquivalentTo([LoanRuleCode.MaximumLoanPeriod, LoanRuleCode.CarAge]);
+        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MaximumLoanPeriod, LoanRuleCode.CarAge]);
     }
 
     [Fact]
@@ -75,8 +54,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().BeEquivalentTo([LoanRuleCode.MaximumLoanRatio]);
+        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MaximumLoanRatio]);
     }
 
     [Fact]
@@ -88,8 +66,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().BeEquivalentTo([LoanRuleCode.MaximumLoanRatio, LoanRuleCode.MaximumLoanPeriod]);
+        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MaximumLoanRatio, LoanRuleCode.MaximumLoanPeriod]);
     }
 
     [Fact]
@@ -100,8 +77,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().Contain(LoanRuleCode.MaximumLoanAmount);
+        result.FailedCodes().Should().Contain(LoanRuleCode.MaximumLoanAmount);
     }
 
     [Fact]
@@ -112,31 +88,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().BeEquivalentTo([LoanRuleCode.MinimumLoanAmount, LoanRuleCode.MinimumDownPayment]);
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_FailsMinimumLoanPeriodRule_WhenTermIsShorterThanSixMonths()
-    {
-        var request = new LoanRequest(
-            1_000_000m, 250_000m, 5, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
-
-        var result = Evaluate(request);
-
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().BeEquivalentTo([LoanRuleCode.MinimumLoanPeriod]);
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_PassesEveryRule_WhenTermIsExactlySixMonths()
-    {
-        var request = new LoanRequest(
-            1_000_000m, 250_000m, 6, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
-
-        var result = Evaluate(request);
-
-        result.ValidationResults.Should().OnlyContain(rule => rule.IsValid);
+        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MinimumLoanAmount, LoanRuleCode.MinimumDownPayment]);
     }
 
     [Fact]
@@ -178,7 +130,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        result.OriginationFee.Should().Be(new Domain.Fees.OriginationFee(18_000m, 14_000m, 1.60m, true));
+        result.OriginationFee.Should().Be(new Domain.Fees.OriginationFee(18_000m, 14_000m, true, 1.60m, true));
         result.RegistrationFee.Should().Be(1_500m);
         result.Principal.Should().Be(1_019_500m);
     }
@@ -207,8 +159,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code)
-            .Should().BeEquivalentTo([LoanRuleCode.MinimumLoanAmount]);
+        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MinimumLoanAmount]);
         result.Principal.Should().Be(772_970m);
     }
 }

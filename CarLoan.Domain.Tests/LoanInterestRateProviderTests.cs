@@ -1,6 +1,5 @@
 using CarLoan.Domain.Models;
 using CarLoan.Domain.Providers;
-using Xunit;
 
 namespace CarLoan.Domain.Tests;
 
@@ -15,7 +14,7 @@ public class LoanInterestRateProviderTests
     private readonly LoanInterestRateProvider _provider = new(_general, _green);
 
     private static Loan CreateLoan(VehicleCategory category, decimal downPayment) =>
-        new(new LoanTerms(2_000_000m, downPayment, 84, 0m), new Car(CarCondition.New, category, 0));
+        Loans.Create(downPayment: downPayment, category: category);
 
     [Theory]
     [InlineData(VehicleCategory.PetrolOrDiesel, 1_000_000, 10.35)]
@@ -99,7 +98,7 @@ public class LoanInterestRateProviderTests
     [InlineData(VehicleCategory.ElectricOrHydrogen, 100_000)]
     public void GetInterestRate_ReturnsNoRate_WhenFinancingRatioAboveVehiclesTable(VehicleCategory category, decimal downPayment)
     {
-        // 1,900,000 of 2,000,000 is 95%, above both tables' 90% top band (lykill.md §5).
+        // 1,900,000 of 2,000,000 is 95%, above both tables' 90% top band.
         Assert.Null(_provider.GetInterestRate(CreateLoan(category, downPayment)));
     }
 }

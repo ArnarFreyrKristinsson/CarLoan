@@ -8,22 +8,28 @@ namespace CarLoan.Application;
 
 public static class LenderProfiles
 {
+    private const string ResourcePrefix = "Lenders.";
+    private const string ResourceSuffix = ".json";
+
+    // docs/architecture.md: a new lender is a new settings file, so every embedded one is read.
     public static IReadOnlyDictionary<string, LenderProfile> Build()
     {
-        var lykill = CreateStandardProfile(LoadSettings("Lenders.lykill.json"));
+        var assembly = typeof(LenderProfiles).Assembly;
 
-        return new Dictionary<string, LenderProfile>
-        {
-            [lykill.Name] = lykill
-        };
+        return SettingsResourceNames(assembly.GetManifestResourceNames())
+            .Select(name => CreateStandardProfile(LoadSettings(assembly.GetManifestResourceStream(name)!, name)))
+            .ToDictionary(profile => profile.Name);
     }
 
-    private static LenderSettings LoadSettings(string resourceName)
-    {
-        using var stream = typeof(LenderProfiles).Assembly.GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException($"Lender settings resource '{resourceName}' is missing.");
+    internal static IEnumerable<string> SettingsResourceNames(IEnumerable<string> resourceNames) =>
+        resourceNames
+            .Where(name => name.StartsWith(ResourcePrefix, StringComparison.Ordinal) && name.EndsWith(ResourceSuffix, StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal);
 
-        return LenderSettingsReader.Read<LenderSettings>(stream, resourceName);
+    private static LenderSettings LoadSettings(Stream resource, string resourceName)
+    {
+        using (resource)
+            return LenderSettingsReader.Read<LenderSettings>(resource, resourceName);
     }
 
     private static IEnumerable<ILoanRule> StandardRules(LenderSettings lenderSettings) =>

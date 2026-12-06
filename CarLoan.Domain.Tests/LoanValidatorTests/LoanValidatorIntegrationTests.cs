@@ -1,7 +1,6 @@
 ﻿using CarLoan.Domain.Models;
 using CarLoan.Domain.Validators;
 using FluentAssertions;
-using Xunit;
 
 namespace CarLoan.Domain.Tests.LoanValidatorTests;
 
@@ -9,10 +8,10 @@ public class LoanValidatorIntegrationTests
 {
     private static readonly ILoanRule[] _allRules =
     [
-        new MinimumLoanAmountValidator(750000m),
+        new MinimumLoanAmountValidator(750_000m),
         new MaximumLoanAmountValidator(30_000_000m),
         new MinimumLoanPeriodValidator(6),
-        new MinimumDownPaymentValidator(150000m),
+        new MinimumDownPaymentValidator(150_000m),
         new MaximumLoanRatioValidator(90m),
         new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72)),
         new CarAgeValidator(new CarAgeLimits(80m, 12, 20))
@@ -20,15 +19,8 @@ public class LoanValidatorIntegrationTests
 
     private readonly LoanValidator _validator = new(_allRules);
 
-    private static Loan CreateLoan(
-        decimal purchasePrice = 2_000_000m,
-        decimal downPayment = 200_000m,
-        int loanPeriodInMonths = 36,
-        CarCondition condition = CarCondition.New)
-    {
-        var terms = new LoanTerms(purchasePrice, downPayment, loanPeriodInMonths, 12.20m);
-        return new Loan(terms, new Car(condition, VehicleCategory.PetrolOrDiesel, 0));
-    }
+    private static IEnumerable<LoanRuleCode> FailedCodes(IEnumerable<LoanRuleResult> results) =>
+        results.Where(result => !result.IsValid).Select(result => result.Code);
 
     [Fact]
     public void Constructor_ThrowsArgumentNullException_WhenRulesIsNull()
@@ -43,9 +35,8 @@ public class LoanValidatorIntegrationTests
     }
 
     [Fact]
-    public void Validate_AllResultsAreValid_WhenAllRulesPass()
+    public void Validate_ReturnsPassingResultForEveryRule_WhenLoanWithinEveryLimit()
     {
-        var loan = CreateLoan();
         var expectedResults = new[]
         {
             LoanRuleResult.Create(LoanRuleCode.MinimumLoanAmount, true),
@@ -57,74 +48,54 @@ public class LoanValidatorIntegrationTests
             LoanRuleResult.Create(LoanRuleCode.CarAge, true),
         };
 
-        var results = _validator.Validate(loan);
-
-        results.Should().BeEquivalentTo(expectedResults);
+        _validator.Validate(Loans.Create(downPayment: 200_000m, loanPeriodInMonths: 36)).Should().BeEquivalentTo(expectedResults);
     }
 
     [Fact]
     public void Validate_ContainsOnlyMinimumLoanAmountFailure_WhenLoanAmountTooLow()
     {
-        var loan = CreateLoan(purchasePrice: 800_000m);
+        var results = _validator.Validate(Loans.Create(purchasePrice: 800_000m, downPayment: 200_000m, loanPeriodInMonths: 36));
 
-        var results = _validator.Validate(loan);
-
-        var failure = Assert.Single(results, r => !r.IsValid);
-        Assert.Equal(LoanRuleCode.MinimumLoanAmount, failure.Code);
+        FailedCodes(results).Should().Equal(LoanRuleCode.MinimumLoanAmount);
     }
 
     [Fact]
     public void Validate_ContainsOnlyMinimumDownPaymentFailure_WhenDownPaymentTooLow()
     {
-        var loan = CreateLoan(purchasePrice: 900_000m, downPayment: 100_000m);
+        var results = _validator.Validate(Loans.Create(purchasePrice: 900_000m, downPayment: 100_000m, loanPeriodInMonths: 36));
 
-        var results = _validator.Validate(loan);
-
-        var failure = Assert.Single(results, r => !r.IsValid);
-        Assert.Equal(LoanRuleCode.MinimumDownPayment, failure.Code);
+        FailedCodes(results).Should().Equal(LoanRuleCode.MinimumDownPayment);
     }
 
     [Fact]
     public void Validate_ContainsOnlyMinimumLoanPeriodFailure_WhenLoanPeriodTooShort()
     {
-        var loan = CreateLoan(loanPeriodInMonths: 3);
+        var results = _validator.Validate(Loans.Create(downPayment: 200_000m, loanPeriodInMonths: 3));
 
-        var results = _validator.Validate(loan);
-
-        var failure = Assert.Single(results, r => !r.IsValid);
-        Assert.Equal(LoanRuleCode.MinimumLoanPeriod, failure.Code);
+        FailedCodes(results).Should().Equal(LoanRuleCode.MinimumLoanPeriod);
     }
 
     [Fact]
     public void Validate_ContainsOnlyMaximumLoanPeriodFailure_WhenLoanPeriodTooLong()
     {
-        var loan = CreateLoan(loanPeriodInMonths: 85);
+        var results = _validator.Validate(Loans.Create(downPayment: 200_000m, loanPeriodInMonths: 85));
 
-        var results = _validator.Validate(loan);
-
-        var failure = Assert.Single(results, r => !r.IsValid);
-        Assert.Equal(LoanRuleCode.MaximumLoanPeriod, failure.Code);
+        FailedCodes(results).Should().Equal(LoanRuleCode.MaximumLoanPeriod);
     }
 
     [Fact]
     public void Validate_ContainsOnlyMaximumLoanRatioFailure_WhenNewCarLoanRatioTooHighWithinTerm()
     {
-        var loan = CreateLoan(downPayment: 150_000m, loanPeriodInMonths: 60);
+        var results = _validator.Validate(Loans.Create(downPayment: 150_000m, loanPeriodInMonths: 60));
 
-        var results = _validator.Validate(loan);
-
-        var failure = Assert.Single(results, r => !r.IsValid);
-        Assert.Equal(LoanRuleCode.MaximumLoanRatio, failure.Code);
+        FailedCodes(results).Should().Equal(LoanRuleCode.MaximumLoanRatio);
     }
 
     [Fact]
     public void Validate_ContainsMultipleFailures_WhenMultipleRulesViolated()
     {
-        var loan = CreateLoan(purchasePrice: 800_000m, downPayment: 100_000m, loanPeriodInMonths: 3);
+        var results = _validator.Validate(Loans.Create(purchasePrice: 800_000m, downPayment: 100_000m, loanPeriodInMonths: 3));
 
-        var results = _validator.Validate(loan);
-
-        var failedRules = results.Where(r => !r.IsValid).Select(r => r.Code);
-        failedRules.Should().BeEquivalentTo([LoanRuleCode.MinimumLoanAmount, LoanRuleCode.MinimumDownPayment, LoanRuleCode.MinimumLoanPeriod]);
+        FailedCodes(results).Should().BeEquivalentTo([LoanRuleCode.MinimumLoanAmount, LoanRuleCode.MinimumDownPayment, LoanRuleCode.MinimumLoanPeriod]);
     }
 }

@@ -13,7 +13,8 @@ decision: `CalculateDownPaymentSliderEnds`, the down payment slider's ends and s
 2026-12-06 by owner decision: `GetLenderLimits` and `IsValidPurchasePrice` in place of
 `CalculateDownPaymentSliderEnds`, exact ratios in `LoanFigures`, `DiscountApplies` on
 `OriginationFee`, `CarAgeInYears` nullable and required for a used car, and no
-`ErrorMessage` on `LoanRuleResult`).
+`ErrorMessage` on `LoanRuleResult`; and, by owner decision the same day, a new car's age is
+never checked, and a limit no lender sets falls back to the widest well-formed value).
 
 ## Transport
 
@@ -69,10 +70,15 @@ taken across every lender, so a slider never cuts off a loan some lender would m
 
 | Member of `LenderLimits` | Type | Notes |
 |---|---|---|
-| `LowestPurchasePrice` | decimal | kr, the lowest price any lender can lend on: its minimum loan amount plus its minimum down payment (Lykill: A1 + A2, 900,000); the lowest across lenders |
-| `MinimumDownPayment` | decimal | kr, the lowest minimum down payment among the lenders (Lykill's A2, 150,000); `0` when no lender sets one |
+| `LowestPurchasePrice` | decimal | kr, the lowest price any lender can lend on: its minimum loan amount plus its minimum down payment (Lykill: A1 + A2, 900,000); the lowest across lenders. A lender with no minimum loan amount counts 1 kr for it, so there is always something to finance |
+| `MinimumDownPayment` | decimal | kr, the lowest minimum down payment among the lenders (Lykill's A2, 150,000) |
 | `MinimumLoanPeriodInMonths` | int | the shortest term any lender allows (Lykill's T4, 6) |
 | `MaximumLoanPeriodInMonths` | int | the longest term any lender allows for any car (Lykill's T1/T2, 84) |
+
+A limit no lender sets falls back to the widest well-formed value, so a slider never cuts off a
+loan and never offers an input error: `LowestPurchasePrice` 1, `MinimumDownPayment` 0,
+`MinimumLoanPeriodInMonths` 1, `MaximumLoanPeriodInMonths`
+`LoanRequestValidator.MaximumLoanPeriodInMonths`.
 
 The limits are the same for every request, so the method takes none. The screen's own limits
 — the price slider's top end, the down payment slider's 97% top end, and every slider's step —
@@ -99,7 +105,7 @@ there is no valid price.
 | `LoanPeriodInMonths` | int | months, even though the eligibility rules in `docs/rules/lykill.md` are stated in years |
 | `CarCondition` | `RequestedCarCondition` | enum |
 | `VehicleCategory` | `RequestedVehicleCategory` | enum, V1–V3 in the spec |
-| `CarAgeInYears` | int? | required for a used car; ignored for a new car, which may send `null` |
+| `CarAgeInYears` | int? | required for a used car; never checked for a new car, which may send `null` |
 
 All amounts are `decimal` kr, with one exception: the limit
 `LoanRequestValidator.MaximumPurchasePrice` is a `long` in whole kr (see **Input errors**).
@@ -168,7 +174,7 @@ Both can be reported at once.
 | `Kind` | When |
 |---|---|
 | `MustBePositive` | `PurchasePrice` or `LoanPeriodInMonths` is zero or negative |
-| `MustNotBeNegative` | `DownPayment` or `CarAgeInYears` is negative |
+| `MustNotBeNegative` | `DownPayment`, or a used car's `CarAgeInYears`, is negative |
 | `Required` | `CarAgeInYears` is `null` for a used car |
 | `MustBeLessThanPurchasePrice` | `DownPayment` ≥ `PurchasePrice` — nothing left to finance (only checked when `PurchasePrice` is positive, so one mistake gives one error) |
 | `TooLarge` | `PurchasePrice` above `LoanRequestValidator.MaximumPurchasePrice` (10¹² kr) or `LoanPeriodInMonths` above `LoanRequestValidator.MaximumLoanPeriodInMonths` (1,200) |

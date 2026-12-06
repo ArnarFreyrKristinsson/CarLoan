@@ -6,4 +6,4 @@ public sealed record LoanRequest(
     int LoanPeriodInMonths,
     RequestedCarCondition CarCondition,
     RequestedVehicleCategory VehicleCategory,
-    int CarAgeInYears);
+    int? CarAgeInYears);

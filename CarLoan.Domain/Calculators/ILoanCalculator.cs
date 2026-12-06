@@ -1,10 +1,8 @@
-using CarLoan.Domain.Models;
-
 namespace CarLoan.Domain.Calculators;
 
 public interface ILoanCalculator
 {
-    decimal CalculateAnnuityPayment(LoanTerms loanTerms);
+    decimal CalculateAnnuityPayment(AnnuityTerms terms);
 
-    decimal CalculateTotalInterest(LoanTerms loanTerms);
+    decimal CalculateTotalInterest(AnnuityTerms terms);
 }

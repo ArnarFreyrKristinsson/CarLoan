@@ -1,5 +1,4 @@
 using CarLoan.Application.Requests;
-using CarLoan.Domain.Calculators;
 using CarLoan.Domain.Models;
 using FluentAssertions;
 
@@ -17,17 +16,13 @@ public class LykillPricingBoundaryTests
     private const RequestedVehicleCategory PlugInHybrid = RequestedVehicleCategory.PlugInHybrid;
     private const RequestedVehicleCategory Green = RequestedVehicleCategory.ElectricOrHydrogen;
 
-    private readonly MultiLenderLoanApplicationService _service =
-        new(new LoanCalculator(), LenderProfiles.Build());
+    private readonly MultiLenderLoanApplicationService _service = Engines.Lykill();
 
     // A new car on a 2,000,000 price, so the down payment alone sets the financing ratio.
     private static LoanRequest Request(RequestedVehicleCategory category, decimal downPayment, int months = 60) =>
         new(2_000_000m, downPayment, months, RequestedCarCondition.New, category, 0);
 
-    private LenderLoanEvaluationResult Lykill(LoanRequest request) =>
-        _service.EvaluateLoanRequest(request)
-            .Should().BeOfType<LoanEvaluationOutcome.Evaluated>().Subject
-            .Lenders.Single(result => result.LenderName == "Lykill");
+    private LenderLoanEvaluationResult Lykill(LoanRequest request) => _service.EvaluateLoanRequest(request).Lykill();
 
     public static TheoryData<string, LoanRequest, decimal?> RateBands => new()
     {

@@ -2,23 +2,9 @@ using CarLoan.Domain.Models;
 
 namespace CarLoan.Application;
 
-/// <summary>
-/// The figures of a loan that are the same for every lender, as a screen shows them.
-/// </summary>
-/// <param name="LoanAmount">Purchase price minus down payment, in kr, before any fee.</param>
-/// <param name="FinancingRatioRoundedUp">
-/// The financing ratio in percent, rounded up to one decimal so it never shows on the wrong side
-/// of a limit: 80.03 is 80.1. The rules and rates use the exact ratio, never this one.
-/// </param>
-/// <param name="DownPaymentPercentage">100 minus <paramref name="FinancingRatioRoundedUp"/>.</param>
-public sealed record LoanFigures(decimal LoanAmount, decimal FinancingRatioRoundedUp, decimal DownPaymentPercentage)
+public sealed record LoanFigures(decimal LoanAmount, decimal FinancingRatio, decimal DownPaymentShare)
 {
-    private const int TenthsPerPercent = 10;
-
-    internal static LoanFigures From(LoanTerms terms)
-    {
-        decimal financingRatio = Math.Ceiling(terms.LoanRatio * TenthsPerPercent) / TenthsPerPercent;
-
-        return new(terms.LoanAmount, financingRatio, 100m - financingRatio);
-    }
+    // From the Domain's terms, so the ratio reported is the one the rules evaluate.
+    internal static LoanFigures From(LoanTerms terms) =>
+        new(terms.LoanAmount, terms.LoanRatio, 100m - terms.LoanRatio);
 }

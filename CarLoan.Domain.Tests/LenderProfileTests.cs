@@ -1,9 +1,9 @@
 using CarLoan.Domain.Fees;
 using CarLoan.Domain.Lenders;
+using CarLoan.Domain.Models;
 using CarLoan.Domain.Providers;
 using CarLoan.Domain.Validators;
 using FluentAssertions;
-using Xunit;
 
 namespace CarLoan.Domain.Tests;
 
@@ -112,5 +112,80 @@ public class LenderProfileTests
         var profile = new LenderProfile("Lender", [new MinimumLoanPeriodValidator(6)], _defaultRateProvider, _defaultFeeCalculator, 1_500m, 0m);
 
         Assert.Equal(0m, profile.PaymentFee);
+    }
+
+    [Fact]
+    public void Bounds_CombinesTheLimitsOfEveryBoundingRule_WhenRulesBoundTheLoan()
+    {
+        // lykill.md A1 750,000, A2 150,000, T4 6 months, T1/T2 84 months; the ratio and car-age rules set none of these.
+        var profile = new LenderProfile(
+            "Lender",
+            [
+                new MinimumLoanAmountValidator(750_000m),
+                new MaximumLoanRatioValidator(90m),
+                new MinimumDownPaymentValidator(150_000m),
+                new MinimumLoanPeriodValidator(6),
+                new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72)),
+                new CarAgeValidator(new CarAgeLimits(80m, 12, 20))
+            ],
+            _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
+
+        profile.Bounds.Should().Be(new LenderBounds(750_000m, 150_000m, 6, 84));
+    }
+
+    [Fact]
+    public void Bounds_IsNone_WhenNoRuleBoundsTheLoan()
+    {
+        var profile = new LenderProfile("Lender", [new MaximumLoanRatioValidator(90m)], _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
+
+        profile.Bounds.Should().Be(LenderBounds.None);
+    }
+
+    [Fact]
+    public void Validator_ReturnsOneResultPerRule_WhenLoanValidated()
+    {
+        var profile = new LenderProfile(
+            "Lender",
+            [new MinimumLoanPeriodValidator(6), new MinimumDownPaymentValidator(150_000m)],
+            _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
+
+        // A 4-month loan with 100,000 down breaks T4 and A2.
+        profile.Validator.Validate(Loans.Create(downPayment: 100_000m, loanPeriodInMonths: 4))
+            .Select(result => (result.Code, result.IsValid))
+            .Should().Equal((LoanRuleCode.MinimumLoanPeriod, false), (LoanRuleCode.MinimumDownPayment, false));
+    }
+
+    [Fact]
+    public void MaximumLoanPeriodInMonths_ReturnsTightestCap_WhenSeveralRulesCapTheTerm()
+    {
+        // A used 8-year-old car at 85%: T3 caps the term at 72 months, C1 at (12 − 8) × 12 = 48.
+        var profile = new LenderProfile(
+            "Lender",
+            [new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72)), new CarAgeValidator(new CarAgeLimits(80m, 12, 20))],
+            _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
+
+        profile.MaximumLoanPeriodInMonths(Loans.AtRatio(85m, 60, 8)).Should().Be(48);
+    }
+
+    [Fact]
+    public void Constructor_KeepsTheRulesItWasGiven_WhenThePassedListChangesAfterwards()
+    {
+        List<ILoanRule> rules = [new MinimumLoanPeriodValidator(6)];
+        var profile = new LenderProfile("Lender", rules, _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
+
+        // lykill.md T1/T2 cap the term at 84 months; added late, it must reach no part of the profile.
+        rules.Add(new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72)));
+
+        profile.Validator.Validate(Loans.Create()).Should().ContainSingle();
+        profile.Bounds.Should().Be(LenderBounds.None with { MinimumLoanPeriodInMonths = 6 });
+        profile.MaximumLoanPeriodInMonths(Loans.Create()).Should().BeNull();
+    }
+
+    [Fact]
+    public void MaximumLoanPeriodInMonths_ReturnsNull_WhenNoRuleCapsTheTerm()
+    {
+        var profile = new LenderProfile("Lender", [new MinimumLoanPeriodValidator(6)], _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
+
+        profile.MaximumLoanPeriodInMonths(Loans.Create()).Should().BeNull();
     }
 }

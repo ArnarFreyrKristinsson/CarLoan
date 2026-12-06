@@ -4,7 +4,7 @@ using Params = System.Collections.Generic.Dictionary<CarLoan.Domain.Models.LoanR
 
 namespace CarLoan.Domain.Validators;
 
-public class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanRule, ILoanPeriodCap
+public sealed class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanRule, ILoanPeriodCap, IBoundingRule
 {
     private readonly LoanPeriodLimits _limits = Guard.NotNull(limits, nameof(limits));
 
@@ -20,17 +20,13 @@ public class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanRule, IL
         ArgumentNullException.ThrowIfNull(loan);
 
         int period = loan.Terms.LoanPeriodInMonths;
-        decimal ratio = loan.Terms.LoanRatio;
-        var condition = loan.Car.Condition;
 
-        if (_limits.ExceedsGeneralLimit(period))
+        if (period > _limits.MaximumLoanPeriodMonths)
             return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, false,
-                $"Loan period must not exceed {_limits.MaximumLoanPeriodMonths} months.",
                 new Params { [LoanRuleParameter.MaximumLoanPeriodMonths] = _limits.MaximumLoanPeriodMonths });
 
-        if (_limits.ExceedsUsedCarLimits(ratio, condition, period))
+        if (period > _limits.MaximumLoanPeriodFor(loan.Terms.LoanRatio, loan.Car.Condition))
             return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, false,
-                $"Used cars with a loan ratio above {_limits.UsedCarLoanRatioThreshold}% must not exceed {_limits.UsedCarMaximumLoanPeriodMonths} months.",
                 new Params
                 {
                     [LoanRuleParameter.LoanRatioThreshold] = _limits.UsedCarLoanRatioThreshold,
@@ -38,5 +34,12 @@ public class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanRule, IL
                 });
 
         return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, true);
+    }
+
+    public LenderBounds Narrow(LenderBounds bounds)
+    {
+        ArgumentNullException.ThrowIfNull(bounds);
+
+        return bounds with { MaximumLoanPeriodInMonths = Math.Min(bounds.MaximumLoanPeriodInMonths ?? int.MaxValue, _limits.MaximumLoanPeriodMonths) };
     }
 }

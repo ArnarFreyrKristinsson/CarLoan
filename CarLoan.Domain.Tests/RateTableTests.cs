@@ -1,6 +1,5 @@
 using CarLoan.Domain.Models;
 using CarLoan.Domain.Providers;
-using Xunit;
 
 namespace CarLoan.Domain.Tests;
 
@@ -25,7 +24,7 @@ public class RateTableTests
     [InlineData(80, 11.45)]
     [InlineData(80.01, 12.20)]
     [InlineData(90, 12.20)]
-    public void GetRate_CorrectValue_WhenFinancingRatioProvided(decimal financingRatio, decimal expectedRate)
+    public void GetRate_ReturnsRateOfBandCoveringRatio_WhenRatioOnOrJustPastBandEdge(decimal financingRatio, decimal expectedRate)
     {
         Assert.Equal(expectedRate, _table.GetRate(financingRatio));
     }
@@ -35,7 +34,7 @@ public class RateTableTests
     [InlineData(95)]
     public void GetRate_ReturnsNoRate_WhenFinancingRatioAboveHighestTier(decimal financingRatio)
     {
-        // lykill.md §5: the bands end at 90%, so there is no rate above it.
+        // This table's bands end at 90%, so there is no rate above it.
         Assert.Null(_table.GetRate(financingRatio));
     }
 
@@ -90,7 +89,7 @@ public class RateTableTests
     [Fact]
     public void FindGap_ReportsRatesUpToHighestTier_WhenFinancingRatioAboveHighestTier()
     {
-        // lykill.md §5: the bands end at 90%, so there is no rate above it.
+        // This table's bands end at 90%, so there is no rate above it.
         Assert.Equal(new PricingGap(PricingGapCode.InterestRate, 0m, 90m), _table.FindGap(90.01m));
     }
 }

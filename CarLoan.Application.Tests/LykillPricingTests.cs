@@ -1,5 +1,4 @@
 using CarLoan.Application.Requests;
-using CarLoan.Domain.Calculators;
 using CarLoan.Domain.Fees;
 using CarLoan.Domain.Models;
 using FluentAssertions;
@@ -17,17 +16,14 @@ public class LykillPricingTests
     private const RequestedCarCondition Used = RequestedCarCondition.Used;
     private const RequestedVehicleCategory Green = RequestedVehicleCategory.ElectricOrHydrogen;
 
-    private readonly MultiLenderLoanApplicationService _service =
-        new(new LoanCalculator(), LenderProfiles.Build());
+    private readonly MultiLenderLoanApplicationService _service = Engines.Lykill();
 
     // The stories' reference example: a used electric car, 5,000,000 with 1,000,000 down, 84 months.
     private static readonly LoanRequest _reference = new(5_000_000m, 1_000_000m, 84, Used, Green, 5);
 
-    private LoanEvaluationOutcome.Evaluated Evaluate(LoanRequest request) =>
-        _service.EvaluateLoanRequest(request).Should().BeOfType<LoanEvaluationOutcome.Evaluated>().Subject;
+    private LoanEvaluationOutcome.Evaluated Evaluate(LoanRequest request) => _service.EvaluateLoanRequest(request).Evaluated();
 
-    private LenderLoanEvaluationResult Lykill(LoanRequest request) =>
-        Evaluate(request).Lenders.Single(result => result.LenderName == "Lykill");
+    private LenderLoanEvaluationResult Lykill(LoanRequest request) => _service.EvaluateLoanRequest(request).Lykill();
 
     [Fact]
     public void EvaluateLoanRequest_ReportsLoanFigures_WhenReferenceExampleRequested()
@@ -47,7 +43,7 @@ public class LykillPricingTests
 
         lykill.IsAccepted.Should().BeTrue();
         lykill.InterestRate.Should().Be(10.95m);
-        lykill.OriginationFee.Should().Be(new OriginationFee(64_000m, 64_000m, 1.60m, false));
+        lykill.OriginationFee.Should().Be(new OriginationFee(64_000m, 64_000m, true, 1.60m, false));
         lykill.RegistrationFee.Should().Be(1_500m);
         lykill.Principal.Should().Be(4_065_500m);
         lykill.PaymentFee.Should().Be(120m);
@@ -58,29 +54,17 @@ public class LykillPricingTests
     }
 
     [Theory]
-    [InlineData(998_500, 80.1, 19.9)]
-    [InlineData(999_990, 80.1, 19.9)]
-    [InlineData(1_002_000, 80.0, 20.0)]
-    public void EvaluateLoanRequest_RoundsFinancingRatioUpToOneDecimal_WhenRatioHasMoreDecimals(
-        decimal downPayment, decimal expectedRatio, decimal expectedDownPaymentPercentage)
+    [InlineData(998_500, 80.03, 19.97)]
+    [InlineData(999_990, 80.0002, 19.9998)]
+    [InlineData(1_002_000, 79.96, 20.04)]
+    public void EvaluateLoanRequest_ReportsExactFinancingRatioAndDownPaymentShare_WhenRatioHasMoreDecimals(
+        decimal downPayment, decimal expectedRatio, decimal expectedDownPaymentShare)
     {
-        // Stories, Language 4–5: 80.03% shows as 80.1%, 80.0002% as 80.1%, 79.96% as 80.0%;
-        // the down payment percentage is 100 minus the ratio as shown.
+        // 4,001,500, 4,000,010 and 3,998,000 of 5,000,000; the down payment share is 100 minus the ratio.
         var figures = Evaluate(_reference with { DownPayment = downPayment }).Loan;
 
-        figures.FinancingRatioRoundedUp.Should().Be(expectedRatio);
-        figures.DownPaymentPercentage.Should().Be(expectedDownPaymentPercentage);
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_KeepsFinancingRatio_WhenRatioIsExactTenth()
-    {
-        // Stories, Language 4–5: rounding up leaves a ratio that is already a whole tenth alone.
-        // 4,000,000 of 5,000,000 is exactly 80.0%, shown as 80.0%, so 20.0% is the down payment.
-        var figures = Evaluate(_reference with { DownPayment = 1_000_000m }).Loan;
-
-        figures.FinancingRatioRoundedUp.Should().Be(80.0m);
-        figures.DownPaymentPercentage.Should().Be(20.0m);
+        figures.FinancingRatio.Should().Be(expectedRatio);
+        figures.DownPaymentShare.Should().Be(expectedDownPaymentShare);
     }
 
     [Fact]
@@ -95,27 +79,6 @@ public class LykillPricingTests
         lykill.TotalInterest.Should().BeNull();
         lykill.OriginationFee!.Amount.Should().Be(69_000m);
         lykill.Principal.Should().Be(4_670_500m);
-        lykill.PricingGaps.Should().BeEquivalentTo([new PricingGap(PricingGapCode.InterestRate, 0m, 90m)]);
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_PricesTopRateBand_WhenFinancingRatioExactlyNinety()
-    {
-        // R-GRN-4: above 80% up to and including 90%, 11.75%.
-        var lykill = Lykill(new LoanRequest(5_000_000m, 500_000m, 60, New, Green, 0));
-
-        lykill.InterestRate.Should().Be(11.75m);
-        lykill.MonthlyPayment.Should().NotBeNull();
-        lykill.PricingGaps.Should().BeEmpty();
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_ReportsNoRate_WhenFinancingRatioJustAboveNinety()
-    {
-        // 4,500,001 of 5,000,000 is 90.00002%, past the last band.
-        var lykill = Lykill(new LoanRequest(5_000_000m, 499_999m, 60, New, Green, 0));
-
-        lykill.InterestRate.Should().BeNull();
         lykill.PricingGaps.Should().BeEquivalentTo([new PricingGap(PricingGapCode.InterestRate, 0m, 90m)]);
     }
 
@@ -176,13 +139,13 @@ public class LykillPricingTests
     public void EvaluateLoanRequest_PricesDeclinedLoan_WhenTermBelowMinimumButInsideFeeSchedule()
     {
         // §6: FR1 covers 1–23 months, but T4 declines anything under 6. At 5 months: FR1 1.80%
-        // halved by F1 to 0.90% of 4,000,000 = 36,000; principal with RF1 4,037,500, at R-GRN-3 10.95%.
+        // halved by F1 to 0.90% of 4,000,000 = 36,000; principal with RF1 4,037,500, at R-GRN-3 10.95%
+        // over 5 months an annuity of 829,739.17, plus P6's 120.
         var lykill = Lykill(_reference with { LoanPeriodInMonths = 5 });
 
         lykill.IsAccepted.Should().BeFalse();
-        lykill.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code)
-            .Should().BeEquivalentTo([LoanRuleCode.MinimumLoanPeriod]);
-        lykill.OriginationFee.Should().Be(new OriginationFee(36_000m, 36_000m, 0.90m, false));
+        lykill.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MinimumLoanPeriod]);
+        lykill.OriginationFee.Should().Be(new OriginationFee(36_000m, 36_000m, true, 0.90m, false));
         lykill.Principal.Should().Be(4_037_500m);
         lykill.MonthlyPayment.Should().Be(829_859.17m);
         lykill.PricingGaps.Should().BeEmpty();

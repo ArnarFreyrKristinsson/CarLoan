@@ -1,6 +1,4 @@
-using CarLoan.Domain.Models;
 using CarLoan.Domain.Fees;
-using Xunit;
 
 namespace CarLoan.Domain.Tests;
 
@@ -41,14 +39,6 @@ public class OriginationFeeSettingsTests
     }
 
     [Fact]
-    public void FeeRateFor_ReturnsMatchingTierRate_WhenTiersProvidedUnordered()
-    {
-        var settings = new OriginationFeeSettings([new FeeTier(84, 3.20m), new FeeTier(23, 1.80m), new FeeTier(47, 2.25m)], 18_000m, 50m, 1.00m, 6);
-
-        Assert.Equal(2.25m, settings.FeeRateFor(30));
-    }
-
-    [Fact]
     public void Constructor_ThrowsArgumentOutOfRangeException_WhenMinimumFeeIsNegative()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new OriginationFeeSettings(_defaultTiers, -1m, 50m, 1.00m, 6));
@@ -81,7 +71,7 @@ public class OriginationFeeSettingsTests
     }
 
     [Fact]
-    public void Constructor_AcceptsZero_ForMinimumFeeAndPlugInHybridRateDiscount()
+    public void Constructor_AcceptsZero_WhenMinimumFeeAndPlugInHybridRateDiscountAreZero()
     {
         var settings = new OriginationFeeSettings(_defaultTiers, 0m, 50m, 0m, 6);
 
@@ -92,38 +82,11 @@ public class OriginationFeeSettingsTests
     [Theory]
     [InlineData(0)]
     [InlineData(100)]
-    public void Constructor_AcceptsGreenFeeDiscountPercentage_AtZeroAndHundred(decimal greenFeeDiscountPercentage)
+    public void Constructor_AcceptsGreenFeeDiscountPercentage_WhenAtZeroOrHundred(decimal greenFeeDiscountPercentage)
     {
         var settings = new OriginationFeeSettings(_defaultTiers, 18_000m, greenFeeDiscountPercentage, 1.00m, 6);
 
         Assert.Equal(greenFeeDiscountPercentage, settings.GreenFeeDiscountPercentage);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-23)]
-    public void FeeTierConstructor_ThrowsArgumentOutOfRangeException_WhenMaximumContractMonthsIsZeroOrNegative(int maximumContractMonths)
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new FeeTier(maximumContractMonths, 1.80m));
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-1.80)]
-    public void FeeTierConstructor_ThrowsArgumentOutOfRangeException_WhenFeeRateIsZeroOrNegative(decimal feeRate)
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new FeeTier(23, feeRate));
-    }
-
-    [Theory]
-    [InlineData(5)]
-    [InlineData(85)]
-    public void FeeRateFor_ReturnsNoRate_WhenContractLengthOutsideSchedule(int contractMonths)
-    {
-        // This schedule starts at 6 months and ends at 84; there is no fee outside it.
-        var settings = new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, 6);
-
-        Assert.Null(settings.FeeRateFor(contractMonths));
     }
 
     [Theory]
@@ -156,26 +119,5 @@ public class OriginationFeeSettingsTests
         var settings = new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, 23);
 
         Assert.Equal(23, settings.MinimumContractMonths);
-    }
-
-    [Theory]
-    [InlineData(5)]
-    [InlineData(85)]
-    public void FindGap_ReportsScheduledContractLengths_WhenContractLengthOutsideSchedule(int contractMonths)
-    {
-        // This fee schedule runs from 6 to 84 months.
-        var settings = new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, 6);
-
-        Assert.Equal(new PricingGap(PricingGapCode.OriginationFee, 6m, 84m), settings.FindGap(contractMonths));
-    }
-
-    [Theory]
-    [InlineData(6)]
-    [InlineData(84)]
-    public void FindGap_ReturnsNull_WhenContractLengthWithinSchedule(int contractMonths)
-    {
-        var settings = new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, 6);
-
-        Assert.Null(settings.FindGap(contractMonths));
     }
 }

@@ -1,15 +1,16 @@
 using CarLoan.Domain.Models;
 using CarLoan.Domain.Validators;
 using FluentAssertions;
-using Xunit;
 
 namespace CarLoan.Domain.Tests.LoanValidatorTests;
 
 public class MaximumLoanPeriodTests
 {
-    private readonly LoanTerms _defaultLoanTerms = new(2000000m, 1000000m, 84, 10.35m);
     private static readonly LoanPeriodLimits _defaultLimits = new(80m, 84, 72);
     private readonly MaximumLoanPeriodValidator _validator = new(_defaultLimits);
+
+    private static Loan CreateLoan(CarCondition condition, int loanPeriodInMonths, decimal downPayment) =>
+        Loans.Create(downPayment: downPayment, loanPeriodInMonths: loanPeriodInMonths, condition: condition);
 
     [Fact]
     public void Evaluate_ThrowsArgumentNullException_WhenLoanIsNull()
@@ -35,32 +36,23 @@ public class MaximumLoanPeriodTests
     [InlineData(CarCondition.New, 84, 300000)]
     [InlineData(CarCondition.New, 84, 1000000)]
     [InlineData(CarCondition.Used, 84, 1000000)]
-    public void Evaluate_IsValid_WhenLoanPeriodIsWithinMaximum(CarCondition carCondition,
-                                                                int loanPeriodInMonths, decimal downPayment)
+    public void Evaluate_IsValid_WhenLoanPeriodIsWithinMaximum(CarCondition carCondition, int loanPeriodInMonths, decimal downPayment)
     {
-        var loanTerms = _defaultLoanTerms with { LoanPeriodInMonths = loanPeriodInMonths, DownPayment = downPayment };
-        var loan = new Loan(loanTerms, new Car(carCondition, VehicleCategory.PetrolOrDiesel, 0));
-
-        var result = _validator.Evaluate(loan);
+        var result = _validator.Evaluate(CreateLoan(carCondition, loanPeriodInMonths, downPayment));
 
         Assert.True(result.IsValid);
         Assert.Equal(LoanRuleCode.MaximumLoanPeriod, result.Code);
-        Assert.Null(result.ErrorMessage);
     }
 
     [Theory]
     [InlineData(CarCondition.New, 84)]
     [InlineData(CarCondition.New, 60)]
     [InlineData(CarCondition.Used, 72)]
-    public void Evaluate_IsValid_WhenLoanRatioIsJustAboveNinetyPercentWithinTerm(CarCondition carCondition,
-                                                                                 int loanPeriodInMonths)
+    public void Evaluate_IsValid_WhenLoanRatioIsJustAboveNinetyPercentWithinTerm(CarCondition carCondition, int loanPeriodInMonths)
     {
         // 1,800,000.01 of 2,000,000 breaks the 90% cap of T1/T3, but that cap is MaximumLoanRatio's
         // to report. This rule judges the term alone.
-        var loanTerms = _defaultLoanTerms with { LoanPeriodInMonths = loanPeriodInMonths, DownPayment = 199_999.99m };
-        var loan = new Loan(loanTerms, new Car(carCondition, VehicleCategory.PetrolOrDiesel, 0));
-
-        var result = _validator.Evaluate(loan);
+        var result = _validator.Evaluate(CreateLoan(carCondition, loanPeriodInMonths, 199_999.99m));
 
         Assert.True(result.IsValid);
     }
@@ -74,29 +66,19 @@ public class MaximumLoanPeriodTests
     [InlineData(CarCondition.New, 85, 400000)]
     [InlineData(CarCondition.Used, 85, 400000)]
     [InlineData(CarCondition.Used, 73, 300000)]
-    public void Evaluate_IsNotValid_WhenLoanPeriodExceedsMaximum(CarCondition carCondition,
-                                                                 int loanPeriodInMonths,
-                                                                 decimal downPayment)
+    public void Evaluate_IsNotValid_WhenLoanPeriodExceedsMaximum(CarCondition carCondition, int loanPeriodInMonths, decimal downPayment)
     {
-        var loanTerms = _defaultLoanTerms with { LoanPeriodInMonths = loanPeriodInMonths, DownPayment = downPayment };
-        var loan = new Loan(loanTerms, new Car(carCondition, VehicleCategory.PetrolOrDiesel, 0));
-
-        var result = _validator.Evaluate(loan);
+        var result = _validator.Evaluate(CreateLoan(carCondition, loanPeriodInMonths, downPayment));
 
         Assert.False(result.IsValid);
         Assert.Equal(LoanRuleCode.MaximumLoanPeriod, result.Code);
-        Assert.NotNull(result.ErrorMessage);
     }
 
     [Fact]
     public void Evaluate_ReturnsGeneralLimitParameters_WhenGeneralLimitsExceeded()
     {
-        var loanTerms = _defaultLoanTerms with { LoanPeriodInMonths = 85, DownPayment = 200000m };
-        var loan = new Loan(loanTerms, new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
+        var result = _validator.Evaluate(CreateLoan(CarCondition.New, 85, 200_000m));
 
-        var result = _validator.Evaluate(loan);
-
-        Assert.NotNull(result.Parameters);
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
         {
             [LoanRuleParameter.MaximumLoanPeriodMonths] = 84m
@@ -106,12 +88,8 @@ public class MaximumLoanPeriodTests
     [Fact]
     public void Evaluate_ReturnsUsedCarLimitParameters_WhenUsedCarLimitsExceeded()
     {
-        var loanTerms = _defaultLoanTerms with { LoanPeriodInMonths = 73, DownPayment = 300000m };
-        var loan = new Loan(loanTerms, new Car(CarCondition.Used, VehicleCategory.PetrolOrDiesel, 0));
+        var result = _validator.Evaluate(CreateLoan(CarCondition.Used, 73, 300_000m));
 
-        var result = _validator.Evaluate(loan);
-
-        Assert.NotNull(result.Parameters);
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
         {
             [LoanRuleParameter.LoanRatioThreshold] = 80m,
@@ -120,33 +98,9 @@ public class MaximumLoanPeriodTests
     }
 
     [Fact]
-    public void Evaluate_ReturnsGeneralLimitMessage_WhenGeneralLimitsExceeded()
-    {
-        var loanTerms = _defaultLoanTerms with { LoanPeriodInMonths = 85, DownPayment = 200000m };
-        var loan = new Loan(loanTerms, new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
-
-        var result = _validator.Evaluate(loan);
-
-        Assert.False(string.IsNullOrWhiteSpace(result.ErrorMessage));
-    }
-
-    [Fact]
-    public void Evaluate_ReturnsUsedCarLimitMessage_WhenUsedCarLimitsExceeded()
-    {
-        var loanTerms = _defaultLoanTerms with { LoanPeriodInMonths = 73, DownPayment = 300000m };
-        var loan = new Loan(loanTerms, new Car(CarCondition.Used, VehicleCategory.PetrolOrDiesel, 0));
-
-        var result = _validator.Evaluate(loan);
-
-        Assert.False(string.IsNullOrWhiteSpace(result.ErrorMessage));
-    }
-
-    [Fact]
     public void Evaluate_ReturnsNullParameters_WhenLoanPeriodIsValid()
     {
-        var loan = new Loan(_defaultLoanTerms, new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
-
-        var result = _validator.Evaluate(loan);
+        var result = _validator.Evaluate(Loans.Create());
 
         Assert.Null(result.Parameters);
     }
@@ -155,13 +109,10 @@ public class MaximumLoanPeriodTests
     public void Evaluate_IsNotValid_WhenLoanPeriodExceedsConfiguredLimit()
     {
         var validator = new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 60, 48));
-        var loanTerms = _defaultLoanTerms with { LoanPeriodInMonths = 72, DownPayment = 1000000m };
-        var loan = new Loan(loanTerms, new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
 
-        var result = validator.Evaluate(loan);
+        var result = validator.Evaluate(CreateLoan(CarCondition.New, 72, 1_000_000m));
 
         Assert.False(result.IsValid);
-        Assert.NotNull(result.Parameters);
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
         {
             [LoanRuleParameter.MaximumLoanPeriodMonths] = 60m
@@ -176,9 +127,7 @@ public class MaximumLoanPeriodTests
         CarCondition carCondition, decimal downPayment, int expectedMonths)
     {
         // T1 new: 84. T2 used at 80%: 84. T3 used at 85%: 72. The loan's own 84-month term plays no part.
-        var loan = new Loan(_defaultLoanTerms with { DownPayment = downPayment }, new Car(carCondition, VehicleCategory.PetrolOrDiesel, 0));
-
-        Assert.Equal(expectedMonths, _validator.MaximumLoanPeriodInMonths(loan));
+        Assert.Equal(expectedMonths, _validator.MaximumLoanPeriodInMonths(CreateLoan(carCondition, 84, downPayment)));
     }
 
     [Fact]
@@ -198,12 +147,21 @@ public class MaximumLoanPeriodTests
         int usedCarLoanRatioThreshold, int maximumMonths, int usedCarMaximumMonths, CarCondition carCondition, decimal downPayment)
     {
         var validator = new MaximumLoanPeriodValidator(new LoanPeriodLimits(usedCarLoanRatioThreshold, maximumMonths, usedCarMaximumMonths));
-        Loan LoanOver(int months) =>
-            new(_defaultLoanTerms with { DownPayment = downPayment, LoanPeriodInMonths = months }, new Car(carCondition, VehicleCategory.PetrolOrDiesel, 0));
 
-        int longest = validator.MaximumLoanPeriodInMonths(LoanOver(12))!.Value;
+        int longest = validator.MaximumLoanPeriodInMonths(CreateLoan(carCondition, 12, downPayment))!.Value;
 
-        validator.Evaluate(LoanOver(longest)).IsValid.Should().BeTrue();
-        validator.Evaluate(LoanOver(longest + 1)).IsValid.Should().BeFalse();
+        validator.Evaluate(CreateLoan(carCondition, longest, downPayment)).IsValid.Should().BeTrue();
+        validator.Evaluate(CreateLoan(carCondition, longest + 1, downPayment)).IsValid.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(null, 84)]
+    [InlineData(96, 84)]
+    [InlineData(72, 72)]
+    public void Narrow_KeepsTheShorterGeneralMaximumLoanPeriod_WhenBoundsAlreadyHaveOne(int? existing, int expected)
+    {
+        // The general limit (T1/T2, 84) is the longest term for any car; the used-car band (T3) only shortens it.
+        _validator.Narrow(LenderBounds.None with { MaximumLoanPeriodInMonths = existing })
+            .Should().Be(LenderBounds.None with { MaximumLoanPeriodInMonths = expected });
     }
 }

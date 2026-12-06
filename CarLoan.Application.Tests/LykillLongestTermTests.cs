@@ -1,5 +1,4 @@
 using CarLoan.Application.Requests;
-using CarLoan.Domain.Calculators;
 using CarLoan.Domain.Models;
 using FluentAssertions;
 
@@ -15,8 +14,7 @@ public class LykillLongestTermTests
 {
     private const int MinimumTerm = 6;
 
-    private readonly MultiLenderLoanApplicationService _service =
-        new(new LoanCalculator(), LenderProfiles.Build());
+    private readonly MultiLenderLoanApplicationService _service = Engines.Lykill();
 
     public static TheoryData<RequestedCarCondition, decimal, int> Cars
     {
@@ -38,18 +36,11 @@ public class LykillLongestTermTests
     }
 
     private IEnumerable<LoanRuleCode> TermRuleFailures(LoanRequest request) =>
-        _service.EvaluateLoanRequest(request)
-            .Should().BeOfType<LoanEvaluationOutcome.Evaluated>().Subject
-            .Lenders.Single(result => result.LenderName == "Lykill")
-            .ValidationResults
-            .Where(rule => !rule.IsValid && rule.Code is LoanRuleCode.MaximumLoanPeriod or LoanRuleCode.CarAge)
-            .Select(rule => rule.Code);
+        _service.EvaluateLoanRequest(request).Lykill().FailedCodes()
+            .Where(code => code is LoanRuleCode.MaximumLoanPeriod or LoanRuleCode.CarAge);
 
     private int? LongestTerm(LoanRequest request) =>
-        _service.EvaluateLoanRequest(request)
-            .Should().BeOfType<LoanEvaluationOutcome.Evaluated>().Subject
-            .Lenders.Single(result => result.LenderName == "Lykill")
-            .MaximumLoanPeriodInMonths;
+        _service.EvaluateLoanRequest(request).Lykill().MaximumLoanPeriodInMonths;
 
     [Theory]
     [MemberData(nameof(Cars))]

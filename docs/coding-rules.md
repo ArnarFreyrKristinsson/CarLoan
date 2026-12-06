@@ -94,4 +94,4 @@ the limit of the rule.
   details; the details implement those abstractions. Inject dependencies through
   constructors (primary constructors where they fit), and expose interfaces, not concrete
   types, in public APIs.
-  *Example:* `MultiLenderLoanApplicationService` receives an `ILoanCalculator`.
+  *Example:* `MultiLenderLoanApplicationService` receives an `ILoanPricer`.
