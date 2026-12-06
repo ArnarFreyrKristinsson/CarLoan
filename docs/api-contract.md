@@ -15,7 +15,9 @@ decision: `CalculateDownPaymentSliderEnds`, the down payment slider's ends and s
 `OriginationFee`, `CarAgeInYears` nullable and required for a used car, and no
 `ErrorMessage` on `LoanRuleResult`; and, by owner decision the same day, a new car's age is
 never checked, and a limit no lender sets falls back to the widest well-formed value; and,
-by owner decision the same day, `OffersFeeDiscount` in place of `DiscountApplies`).
+by owner decision the same day, `OffersFeeDiscount` in place of `DiscountApplies`; and, by
+owner decision the same day, `MaximumLoanPeriod` reports the limit that applies to the loan,
+and `CarAge` reports the longest term within the financing threshold).
 
 ## Transport
 
@@ -226,12 +228,20 @@ to the spec instead.
 |---|---|
 | `MinimumLoanAmount`, `MinimumDownPayment`, `MinimumLoanPeriod` | `Minimum` |
 | `MaximumLoanAmount`, `MaximumLoanRatio` | `Maximum` (`MaximumLoanRatio`'s is a percent, e.g. `90`) |
-| `MaximumLoanPeriod` | `MaximumLoanPeriodMonths` (general limit), or `LoanRatioThreshold` + `MaximumLoanPeriodMonths` (used-car band) |
-| `CarAge` | `MaximumCombinedYears`, `LoanRatioThreshold`, `CombinedYears` (unrounded, e.g. `11.5833…`; the UI formats it) |
+| `MaximumLoanPeriod` | `LoanRatioThreshold` + `MaximumLoanPeriodMonths` (used-car band) when the loan is in that band, even if the term also breaks the general limit; otherwise `MaximumLoanPeriodMonths` (general limit) |
+| `CarAge` | `MaximumCombinedYears`, `LoanRatioThreshold`, `CombinedYears` (unrounded, e.g. `11.5833…`; the UI formats it); plus `MaximumLoanPeriodMonthsWithinThreshold` when the financing ratio is above `LoanRatioThreshold` |
 
 Each code reports one broken limit, so the UI never has to work out which of two limits
-the user crossed. A loan that breaks both the ratio cap and the term fails both codes.
-The parameter sets above are exact — the engine tests assert the full key set.
+the user crossed. Where two limits are broken at once, it is the one that applies to this
+loan: a used car in the band above `LoanRatioThreshold` is told the band's term, not the
+general one, so the message matches the longest term the screen marks. A loan that breaks
+both the ratio cap and the term fails both codes.
+
+`MaximumLoanPeriodMonthsWithinThreshold` is the longest term the lender's term and car-age
+rules allow this car at a financing ratio of `LoanRatioThreshold` or below (Lykill: C2 and T2,
+`0` when none is). It tells the user what lowering the financing would allow (US-5 AC3), so
+the UI never works out a band itself. The parameter sets above are exact — the engine tests
+assert the full key set.
 
 A declined loan still returns a result. The UI decides how to present a declined lender; it
 does not filter the list on its own without a story saying so.
