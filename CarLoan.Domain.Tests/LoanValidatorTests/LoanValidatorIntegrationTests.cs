@@ -14,7 +14,7 @@ public class LoanValidatorIntegrationTests
         new MinimumDownPaymentValidator(150_000m),
         new MaximumLoanRatioValidator(90m),
         new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72)),
-        new CarAgeValidator(new CarAgeLimits(80m, 12, 20))
+        new CarAgeValidator(new CarAgeLimits(80m, 12, 20), new LoanPeriodLimits(80m, 84, 72))
     ];
 
     private readonly LoanValidator _validator = new(_allRules);

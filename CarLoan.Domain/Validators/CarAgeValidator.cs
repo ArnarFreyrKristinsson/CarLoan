@@ -4,18 +4,19 @@ using Params = System.Collections.Generic.Dictionary<CarLoan.Domain.Models.LoanR
 
 namespace CarLoan.Domain.Validators;
 
-public sealed class CarAgeValidator(CarAgeLimits limits) : ILoanRule, ILoanPeriodCap
+public sealed class CarAgeValidator(CarAgeLimits limits, LoanPeriodLimits periodLimits) : ILoanRule, ILoanPeriodCap
 {
     private const int MonthsPerYear = 12;
 
     private readonly CarAgeLimits _limits = Guard.NotNull(limits, nameof(limits));
+    private readonly LoanPeriodLimits _periodLimits = Guard.NotNull(periodLimits, nameof(periodLimits));
 
     public int? MaximumLoanPeriodInMonths(Loan loan)
     {
         ArgumentNullException.ThrowIfNull(loan);
 
         return MaximumCombinedYears(loan) is int maximumCombinedYears
-            ? Math.Max(0, maximumCombinedYears - loan.Car.AgeInYears) * MonthsPerYear
+            ? MonthsLeftUnder(maximumCombinedYears, loan.Car.AgeInYears)
             : null;
     }
 
@@ -28,18 +29,29 @@ public sealed class CarAgeValidator(CarAgeLimits limits) : ILoanRule, ILoanPerio
 
         decimal combinedYears = loan.Car.AgeInYears + (decimal)loan.Terms.LoanPeriodInMonths / MonthsPerYear;
 
-        return LoanRuleResult.Create(
-            LoanRuleCode.CarAge,
-            combinedYears <= maximumCombinedYears,
-            new Params
-            {
-                [LoanRuleParameter.MaximumCombinedYears] = maximumCombinedYears,
-                [LoanRuleParameter.LoanRatioThreshold] = _limits.LoanRatioThreshold,
-                [LoanRuleParameter.CombinedYears] = combinedYears
-            });
+        var parameters = new Params
+        {
+            [LoanRuleParameter.MaximumCombinedYears] = maximumCombinedYears,
+            [LoanRuleParameter.LoanRatioThreshold] = _limits.LoanRatioThreshold,
+            [LoanRuleParameter.CombinedYears] = combinedYears
+        };
+
+        // Tells the user what lowering the financing to the threshold would allow (api-contract.md, US-5 AC3).
+        if (loan.Terms.LoanRatio > _limits.LoanRatioThreshold)
+            parameters[LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold] = LongestTermWithinThreshold(loan.Car.AgeInYears);
+
+        return LoanRuleResult.Create(LoanRuleCode.CarAge, combinedYears <= maximumCombinedYears, parameters);
     }
 
     // New cars are exempt from the car-age caps.
     private int? MaximumCombinedYears(Loan loan) =>
         loan.Car.Condition == CarCondition.New ? null : _limits.MaximumCombinedYearsFor(loan.Terms.LoanRatio);
+
+    private int LongestTermWithinThreshold(int carAgeInYears) =>
+        Math.Min(
+            _periodLimits.MaximumLoanPeriodFor(_limits.LoanRatioThreshold, CarCondition.Used),
+            MonthsLeftUnder(_limits.MaximumCombinedYearsFor(_limits.LoanRatioThreshold), carAgeInYears));
+
+    private static int MonthsLeftUnder(int maximumCombinedYears, int carAgeInYears) =>
+        Math.Max(0, maximumCombinedYears - carAgeInYears) * MonthsPerYear;
 }

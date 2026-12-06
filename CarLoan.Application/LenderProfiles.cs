@@ -40,7 +40,7 @@ public static class LenderProfiles
         new MinimumDownPaymentValidator(lenderSettings.MinDownPayment),
         new MaximumLoanRatioValidator(lenderSettings.MaxLoanRatio),
         new MaximumLoanPeriodValidator(lenderSettings.PeriodLimits),
-        new CarAgeValidator(lenderSettings.CarAgeLimits)
+        new CarAgeValidator(lenderSettings.CarAgeLimits, lenderSettings.PeriodLimits)
     ];
 
     private static LoanInterestRateProvider BuildRateProvider(LenderSettings lenderSettings) =>

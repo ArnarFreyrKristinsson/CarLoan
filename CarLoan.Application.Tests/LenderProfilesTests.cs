@@ -18,6 +18,43 @@ public class LenderProfilesTests
         LenderProfiles.Build().Should().AllSatisfy(entry => entry.Value.Name.Should().Be(entry.Key));
     }
 
+    public static TheoryData<string, int> UsedCarsAboveCarAgeThreshold
+    {
+        get
+        {
+            var cars = new TheoryData<string, int>();
+
+            // Lykill at 80%: at 8 years T2's 84 months is the shorter cap, at 15 C2 leaves 60, at 20 C2 leaves none.
+            foreach (string lender in LenderProfiles.Build().Keys)
+                foreach (int carAge in new[] { 8, 15, 20 })
+                    cars.Add(lender, carAge);
+
+            return cars;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(UsedCarsAboveCarAgeThreshold))]
+    public void Build_ReportsLendersOwnLongestTermAtCarAgeThreshold_WhenUsedCarAboveThresholdFailsCarAge(string lender, int carAge)
+    {
+        // The term rules and the car-age rule each read their own financing threshold from the settings.
+        // The longest term CarAge promises within its threshold must be the one the whole lender allows
+        // there, or a lender whose two thresholds disagree tells the user a term it then refuses.
+        const decimal purchasePrice = 5_000_000m;
+        var profile = LenderProfiles.Build()[lender];
+        var car = new Car(CarCondition.Used, VehicleCategory.PetrolOrDiesel, carAge);
+
+        var carAgeRule = profile.Validator.Validate(new Loan(new LoanTerms(purchasePrice, 0m, 120), car))
+            .Single(rule => rule.Code == LoanRuleCode.CarAge);
+        carAgeRule.IsValid.Should().BeFalse();
+
+        decimal threshold = carAgeRule.Parameters![LoanRuleParameter.LoanRatioThreshold];
+        var atThreshold = new Loan(new LoanTerms(purchasePrice, purchasePrice * (100m - threshold) / 100m, 120), car);
+
+        carAgeRule.Parameters[LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold]
+            .Should().Be(profile.MaximumLoanPeriodInMonths(atThreshold));
+    }
+
     [Fact]
     public void SettingsResourceNames_KeepsOnlyLenderSettings_WhenOtherResourcesAreEmbedded()
     {

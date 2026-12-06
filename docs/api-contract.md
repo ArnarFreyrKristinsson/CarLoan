@@ -228,7 +228,7 @@ to the spec instead.
 |---|---|
 | `MinimumLoanAmount`, `MinimumDownPayment`, `MinimumLoanPeriod` | `Minimum` |
 | `MaximumLoanAmount`, `MaximumLoanRatio` | `Maximum` (`MaximumLoanRatio`'s is a percent, e.g. `90`) |
-| `MaximumLoanPeriod` | `LoanRatioThreshold` + `MaximumLoanPeriodMonths` (used-car band) when the loan is in that band, even if the term also breaks the general limit; otherwise `MaximumLoanPeriodMonths` (general limit) |
+| `MaximumLoanPeriod` | `LoanRatioThreshold` + `MaximumLoanPeriodMonths` (used-car band) when the loan is in that band and the band's limit is the tighter one, even if the term also breaks the general limit; otherwise `MaximumLoanPeriodMonths` (general limit) |
 | `CarAge` | `MaximumCombinedYears`, `LoanRatioThreshold`, `CombinedYears` (unrounded, e.g. `11.5833…`; the UI formats it); plus `MaximumLoanPeriodMonthsWithinThreshold` when the financing ratio is above `LoanRatioThreshold` |
 
 Each code reports one broken limit, so the UI never has to work out which of two limits

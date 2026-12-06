@@ -19,21 +19,22 @@ public sealed class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanR
     {
         ArgumentNullException.ThrowIfNull(loan);
 
-        int period = loan.Terms.LoanPeriodInMonths;
+        int limit = _limits.MaximumLoanPeriodFor(loan.Terms.LoanRatio, loan.Car.Condition);
 
-        if (period > _limits.MaximumLoanPeriodMonths)
-            return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, false,
-                new Params { [LoanRuleParameter.MaximumLoanPeriodMonths] = _limits.MaximumLoanPeriodMonths });
+        if (loan.Terms.LoanPeriodInMonths <= limit)
+            return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, true);
 
-        if (period > _limits.MaximumLoanPeriodFor(loan.Terms.LoanRatio, loan.Car.Condition))
+        // A limit below the general one can only be the used-car band's, and it is the one this loan is held to.
+        if (limit < _limits.MaximumLoanPeriodMonths)
             return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, false,
                 new Params
                 {
                     [LoanRuleParameter.LoanRatioThreshold] = _limits.UsedCarLoanRatioThreshold,
-                    [LoanRuleParameter.MaximumLoanPeriodMonths] = _limits.UsedCarMaximumLoanPeriodMonths
+                    [LoanRuleParameter.MaximumLoanPeriodMonths] = limit
                 });
 
-        return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, true);
+        return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, false,
+            new Params { [LoanRuleParameter.MaximumLoanPeriodMonths] = limit });
     }
 
     public LenderBounds Narrow(LenderBounds bounds)

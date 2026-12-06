@@ -7,7 +7,8 @@ namespace CarLoan.Domain.Tests.LoanValidatorTests;
 public class CarAgeTests
 {
     private static readonly CarAgeLimits _defaultLimits = new(80m, 12, 20);
-    private readonly CarAgeValidator _validator = new(_defaultLimits);
+    private static readonly LoanPeriodLimits _defaultPeriodLimits = new(80m, 84, 72);
+    private readonly CarAgeValidator _validator = new(_defaultLimits, _defaultPeriodLimits);
 
     [Fact]
     public void Evaluate_ThrowsArgumentNullException_WhenLoanIsNull()
@@ -18,7 +19,13 @@ public class CarAgeTests
     [Fact]
     public void Constructor_ThrowsArgumentNullException_WhenLimitsIsNull()
     {
-        Assert.Throws<ArgumentNullException>(() => new CarAgeValidator(null!));
+        Assert.Throws<ArgumentNullException>(() => new CarAgeValidator(null!, _defaultPeriodLimits));
+    }
+
+    [Fact]
+    public void Constructor_ThrowsArgumentNullException_WhenPeriodLimitsIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new CarAgeValidator(_defaultLimits, null!));
     }
 
     // Both ages break a used-car cap (20 + 7 > 20; 12 + 7 > 12 above 80%), so only the new-car exemption passes them.
@@ -89,13 +96,64 @@ public class CarAgeTests
     [Fact]
     public void Evaluate_ReturnsHighRatioLimitParameters_WhenHighRatioLimitExceeded()
     {
+        // C1: 6 + 7 = 13 > 12. At 80% or below, C2 allows (20 − 6) × 12 = 168 months and T2 caps that at 84.
         var result = _validator.Evaluate(Loans.AtRatio(85m, 84, 6));
 
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
         {
             [LoanRuleParameter.MaximumCombinedYears] = 12m,
             [LoanRuleParameter.LoanRatioThreshold] = 80m,
-            [LoanRuleParameter.CombinedYears] = 13m
+            [LoanRuleParameter.CombinedYears] = 13m,
+            [LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold] = 84m
+        });
+    }
+
+    [Theory]
+    // C1 at 85%: 8 + 7 = 15 > 12. Within 80%: C2 (20 − 8) × 12 = 144, T2 caps at 84.
+    [InlineData(85, 84, 8, 84)]
+    // C1 at 80.01%: 13 + 1 = 14 > 12. Within 80%: C2 (20 − 13) × 12 = 84, T2 84.
+    [InlineData(80.01, 12, 13, 84)]
+    // C1 at 90%: 14 + 1 = 15 > 12. Within 80%: C2 (20 − 14) × 12 = 72, under T2's 84.
+    [InlineData(90, 12, 14, 72)]
+    // C1 at 85%: 15 + 1 = 16 > 12. Within 80%: C2 (20 − 15) × 12 = 60, under T2's 84.
+    [InlineData(85, 12, 15, 60)]
+    // C1 at 85%: 19 + 1 = 20 > 12. Within 80%: C2 (20 − 19) × 12 = 12.
+    [InlineData(85, 12, 19, 12)]
+    // C1 at 85%: 20 + 1 = 21 > 12. Within 80%: C2 (20 − 20) × 12 = 0, no term left.
+    [InlineData(85, 12, 20, 0)]
+    // C1 at 85%: 25 + 1 = 26 > 12. Within 80%: C2 is already broken by the age alone, so 0.
+    [InlineData(85, 12, 25, 0)]
+    public void Evaluate_ReturnsLongestTermWithinThreshold_WhenRatioAboveThreshold(
+        decimal loanRatio, int loanPeriodInMonths, int carAgeInYears, int expectedMonths)
+    {
+        var result = _validator.Evaluate(Loans.AtRatio(loanRatio, loanPeriodInMonths, carAgeInYears));
+
+        Assert.False(result.IsValid);
+        result.Parameters![LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold].Should().Be(expectedMonths);
+    }
+
+    [Fact]
+    public void Evaluate_ReturnsLongestTermWithinThresholdFromLendersTermLimit_WhenTermLimitIsShorter()
+    {
+        // A lender whose term limit at or below 80% is 60 months: C2 allows (20 − 8) × 12 = 144, the term limit caps it at 60.
+        var validator = new CarAgeValidator(_defaultLimits, new LoanPeriodLimits(80m, 60, 48));
+
+        var result = validator.Evaluate(Loans.AtRatio(85m, 60, 8));
+
+        result.Parameters![LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold].Should().Be(60m);
+    }
+
+    [Fact]
+    public void Evaluate_ReturnsStandardLimitParameters_WhenStandardLimitExceededAtThreshold()
+    {
+        // C2 at exactly 80%: 14 + 7 = 21 > 20; at the threshold the set stays without the within-threshold term.
+        var result = _validator.Evaluate(Loans.AtRatio(80m, 84, 14));
+
+        result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
+        {
+            [LoanRuleParameter.MaximumCombinedYears] = 20m,
+            [LoanRuleParameter.LoanRatioThreshold] = 80m,
+            [LoanRuleParameter.CombinedYears] = 21m
         });
     }
 

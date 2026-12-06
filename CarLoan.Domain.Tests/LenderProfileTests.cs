@@ -126,7 +126,7 @@ public class LenderProfileTests
                 new MinimumDownPaymentValidator(150_000m),
                 new MinimumLoanPeriodValidator(6),
                 new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72)),
-                new CarAgeValidator(new CarAgeLimits(80m, 12, 20))
+                new CarAgeValidator(new CarAgeLimits(80m, 12, 20), new LoanPeriodLimits(80m, 84, 72))
             ],
             _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
 
@@ -161,7 +161,7 @@ public class LenderProfileTests
         // A used 8-year-old car at 85%: T3 caps the term at 72 months, C1 at (12 − 8) × 12 = 48.
         var profile = new LenderProfile(
             "Lender",
-            [new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72)), new CarAgeValidator(new CarAgeLimits(80m, 12, 20))],
+            [new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72)), new CarAgeValidator(new CarAgeLimits(80m, 12, 20), new LoanPeriodLimits(80m, 84, 72))],
             _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
 
         profile.MaximumLoanPeriodInMonths(Loans.AtRatio(85m, 60, 8)).Should().Be(48);

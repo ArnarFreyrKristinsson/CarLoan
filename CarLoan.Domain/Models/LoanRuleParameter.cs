@@ -7,5 +7,6 @@ public enum LoanRuleParameter
     MaximumLoanPeriodMonths,
     LoanRatioThreshold,
     MaximumCombinedYears,
-    CombinedYears
+    CombinedYears,
+    MaximumLoanPeriodMonthsWithinThreshold
 }

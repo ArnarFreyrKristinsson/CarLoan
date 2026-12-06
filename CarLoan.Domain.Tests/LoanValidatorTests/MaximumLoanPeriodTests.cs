@@ -97,6 +97,50 @@ public class MaximumLoanPeriodTests
         });
     }
 
+    [Theory]
+    [InlineData(300000)]
+    [InlineData(200000)]
+    public void Evaluate_ReturnsUsedCarLimitParameters_WhenUsedCarAboveThresholdAlsoExceedsGeneralLimit(decimal downPayment)
+    {
+        // 85% and 90% are in T3's band, so 85 months breaks T3's 72 as well as T2's 84; the band's 72 applies.
+        var result = _validator.Evaluate(CreateLoan(CarCondition.Used, 85, downPayment));
+
+        result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
+        {
+            [LoanRuleParameter.LoanRatioThreshold] = 80m,
+            [LoanRuleParameter.MaximumLoanPeriodMonths] = 72m
+        });
+    }
+
+    [Fact]
+    public void Evaluate_ReturnsGeneralLimitParameters_WhenUsedCarAtThresholdExceedsGeneralLimit()
+    {
+        // 400,000 down is exactly 80%, inside T2, so the general 84 applies.
+        var result = _validator.Evaluate(CreateLoan(CarCondition.Used, 85, 400_000m));
+
+        result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
+        {
+            [LoanRuleParameter.MaximumLoanPeriodMonths] = 84m
+        });
+    }
+
+    [Theory]
+    [InlineData(96)]
+    [InlineData(84)]
+    public void Evaluate_ReturnsGeneralLimitParameters_WhenUsedCarBandIsNotTighter(int usedCarMaximumMonths)
+    {
+        // The band's set is reported only when its limit is the tighter one (api-contract.md); a band
+        // equal to or longer than the general 84 leaves the general limit as the one broken at 85%.
+        var validator = new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, usedCarMaximumMonths));
+
+        var result = validator.Evaluate(CreateLoan(CarCondition.Used, 85, 300_000m));
+
+        result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
+        {
+            [LoanRuleParameter.MaximumLoanPeriodMonths] = 84m
+        });
+    }
+
     [Fact]
     public void Evaluate_ReturnsNullParameters_WhenLoanPeriodIsValid()
     {
