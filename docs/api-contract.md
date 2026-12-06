@@ -9,7 +9,11 @@ stories: `LoanFigures`, nullable prices, `PricingGaps`, `MaximumLoanPeriodInMont
 whenever the price and down payment are well formed; amended 2026-11-22 by owner decision:
 `RegistrationFee`, and `Principal` in place of `FinancedAmount`; amended again 2026-11-22 by
 owner decision: `PaymentFee`, included in `MonthlyPayment`; amended 2026-11-26 by owner
-decision: `CalculateDownPaymentSliderEnds`, the down payment slider's ends and step).
+decision: `CalculateDownPaymentSliderEnds`, the down payment slider's ends and step; amended
+2026-12-06 by owner decision: `GetLenderLimits` and `IsValidPurchasePrice` in place of
+`CalculateDownPaymentSliderEnds`, exact ratios in `LoanFigures`, `DiscountApplies` on
+`OriginationFee`, `CarAgeInYears` nullable and required for a used car, and no
+`ErrorMessage` on `LoanRuleResult`).
 
 ## Transport
 
@@ -27,17 +31,17 @@ first.
 ```csharp
 LoanEvaluationOutcome EvaluateLoanRequest(LoanRequest request);
 LoanFigures? CalculateLoanFigures(decimal purchasePrice, decimal downPayment);
-DownPaymentSliderEnds CalculateDownPaymentSliderEnds(decimal? purchasePrice);
+LenderLimits GetLenderLimits();
+bool IsValidPurchasePrice(decimal purchasePrice);
 ```
 
 `CalculateLoanFigures` is for a screen that cannot send a whole request yet, such as one with
 the car age or the term still empty, or one whose request has an input error in another field.
 It returns the same `LoanFigures` that `Evaluated.Loan` carries for the same price and down
-payment, and `null` when either amount would be a `PurchasePrice` or `DownPayment` input error
-(see **Input errors**), with one exception, by owner decision 2026-11-15: a down payment equal
-to the price is an input error in a request, but its figures exist, so it returns `LoanAmount`
-0, `FinancingRatioRoundedUp` 0 and `DownPaymentPercentage` 100. A down payment above the price
-returns `null`.
+payment. It is defined for a price that is not a `PurchasePrice` input error and a down
+payment from 0 up to and including the price, and returns `null` outside that. A down payment
+equal to the price has figures — `LoanAmount` 0, `FinancingRatio` 0, `DownPaymentShare` 100 —
+even though it is an input error in a request, where there is nothing left to finance.
 
 `LoanEvaluationOutcome` is closed — exactly one of:
 
@@ -54,25 +58,37 @@ schedule) is a programming error too, and the guards in `CarLoan.Domain/Guards` 
 it. The exception a guard throws names the parameter the guard was given: its `ParamName`
 is part of the behaviour, its message wording is not.
 
-### Down payment slider — `CalculateDownPaymentSliderEnds`
+### Lender limits — `GetLenderLimits`
 
 ```csharp
-DownPaymentSliderEnds CalculateDownPaymentSliderEnds(decimal? purchasePrice);
+LenderLimits GetLenderLimits();
 ```
 
-On `IMultiLenderLoanApplicationService`, for the screen's down payment slider (US-6 AC6). The
-price is nullable because the slider has a bottom end before there is a price.
+The limits in the lenders' rules that a screen bounds its sliders with (US-6 AC5–AC7), each
+taken across every lender, so a slider never cuts off a loan some lender would make.
 
-| Member of `DownPaymentSliderEnds` | Type | Notes |
+| Member of `LenderLimits` | Type | Notes |
 |---|---|---|
-| `Minimum` | decimal | kr, the lowest minimum down payment among the lenders (Lykill's A2, 150,000); `0` when no lender sets one |
-| `Maximum` | decimal? | kr, 97% of the price rounded down to a whole `Step`; null when the price is null or would be a `PurchasePrice` input error (see **Input errors**), and null when it would not be above `Minimum`, so the slider has no range |
-| `Step` | `const long` | 10,000 kr, the slider's step |
+| `LowestPurchasePrice` | decimal | kr, the lowest price any lender can lend on: its minimum loan amount plus its minimum down payment (Lykill: A1 + A2, 900,000); the lowest across lenders |
+| `MinimumDownPayment` | decimal | kr, the lowest minimum down payment among the lenders (Lykill's A2, 150,000); `0` when no lender sets one |
+| `MinimumLoanPeriodInMonths` | int | the shortest term any lender allows (Lykill's T4, 6) |
+| `MaximumLoanPeriodInMonths` | int | the longest term any lender allows for any car (Lykill's T1/T2, 84) |
 
-The 97% is the screen's limit, an owner decision, not a lender rule, so it is not in
-`docs/rules/lykill.md`. Both ends bound the slider only: a down payment outside them is still a
-valid request. The UI reads `Step` rather than repeating it, and disables the slider when
-`Maximum` is null.
+The limits are the same for every request, so the method takes none. The screen's own limits
+— the price slider's top end, the down payment slider's 97% top end, and every slider's step —
+are owner decisions about the screen, not lender rules: they are the UI's display logic and
+are not on this boundary. Every end bounds a slider only: a value outside it is still a valid
+request.
+
+### Purchase price — `IsValidPurchasePrice`
+
+```csharp
+bool IsValidPurchasePrice(decimal purchasePrice);
+```
+
+`true` when the price would not be a `PurchasePrice` input error (see **Input errors**). The UI
+asks this instead of repeating the range, for example to disable the down payment slider when
+there is no valid price.
 
 ### Request — `LoanRequest`
 
@@ -83,7 +99,7 @@ valid request. The UI reads `Step` rather than repeating it, and disables the sl
 | `LoanPeriodInMonths` | int | months, even though the eligibility rules in `docs/rules/lykill.md` are stated in years |
 | `CarCondition` | `RequestedCarCondition` | enum |
 | `VehicleCategory` | `RequestedVehicleCategory` | enum, V1–V3 in the spec |
-| `CarAgeInYears` | int | |
+| `CarAgeInYears` | int? | required for a used car; ignored for a new car, which may send `null` |
 
 All amounts are `decimal` kr, with one exception: the limit
 `LoanRequestValidator.MaximumPurchasePrice` is a `long` in whole kr (see **Input errors**).
@@ -98,10 +114,12 @@ carries them once per request, and `CalculateLoanFigures` returns them without o
 | Field | Type | Notes |
 |---|---|---|
 | `LoanAmount` | decimal | kr, purchase price minus down payment, excludes fees |
-| `FinancingRatioRoundedUp` | decimal | percent, one decimal, always rounded **up**, as a screen shows it: `80.03` → `80.1`, `79.96` → `80.0`, so it never appears on the wrong side of a limit |
-| `DownPaymentPercentage` | decimal | percent, `100 − FinancingRatioRoundedUp` |
+| `FinancingRatio` | decimal | percent, exact: the loan amount over the price |
+| `DownPaymentShare` | decimal | percent, exact: `100 − FinancingRatio` |
 
-The rules and rates use the exact ratio, never the rounded one.
+Both are exact, as the rules and rates use them. Rounding for display is the UI's: it rounds
+`FinancingRatio` **up** and `DownPaymentShare` **down** to one decimal, so the ratio never
+appears on the wrong side of a limit and the two still add up to 100.
 
 ### Response — one `LenderLoanEvaluationResult` per lender
 
@@ -124,8 +142,10 @@ A declined loan is still priced wherever the lender's schedule has a price for i
 price means the schedule has none: there is no number to show, and the UI shows none.
 
 `OriginationFee` carries `Amount` (kr, after every discount and the minimum), `AmountSaved`
-(kr, F6), `EffectiveRate` (percent, the rate as it applies: a green discount is shown as the
-halved rate) and `MinimumFeeApplied` (the minimum fee raised the fee).
+(kr, F6), `DiscountApplies` (the lender has a fee discount for this vehicle category, F1/F2,
+so an amount saved is reported for it even when the minimum fee makes it 0), `EffectiveRate`
+(percent, the rate as it applies: a green discount is shown as the halved rate) and
+`MinimumFeeApplied` (the minimum fee raised the fee).
 
 ### Pricing gaps — `PricingGap(Code, Minimum, Maximum)`
 
@@ -149,6 +169,7 @@ Both can be reported at once.
 |---|---|
 | `MustBePositive` | `PurchasePrice` or `LoanPeriodInMonths` is zero or negative |
 | `MustNotBeNegative` | `DownPayment` or `CarAgeInYears` is negative |
+| `Required` | `CarAgeInYears` is `null` for a used car |
 | `MustBeLessThanPurchasePrice` | `DownPayment` ≥ `PurchasePrice` — nothing left to finance (only checked when `PurchasePrice` is positive, so one mistake gives one error) |
 | `TooLarge` | `PurchasePrice` above `LoanRequestValidator.MaximumPurchasePrice` (10¹² kr) or `LoanPeriodInMonths` above `LoanRequestValidator.MaximumLoanPeriodInMonths` (1,200) |
 | `Unsupported` | `CarCondition` or `VehicleCategory` is not a defined enum value |
@@ -172,7 +193,6 @@ enforces it.
 | `IsValid` | bool | |
 | `Code` | `LoanRuleCode` | what the rule checks — the same for every lender |
 | `Parameters` | `IReadOnlyDictionary<LoanRuleParameter, decimal>?` | the limits (and for `CarAge` the actual combined years) behind a failure; `null` when valid |
-| `ErrorMessage` | string? | developer diagnostic in English; **the UI does not show it** |
 
 `LoanRuleCode`: `MinimumLoanAmount`, `MaximumLoanAmount`, `MinimumDownPayment`,
 `MinimumLoanPeriod`, `MaximumLoanRatio`, `MaximumLoanPeriod`, `CarAge`.

@@ -22,10 +22,11 @@ Add to `lykill.md` §7 before implementing US-2:
 Before implementing US-2's registration fee and principal (RF1): the API contract reports the
 registration fee, and the principal in place of the financed amount, with total interest
 measured against the principal. Before US-2 AC7: the API contract reports the payment fee (P6),
-included in the monthly payment and left out of total interest. Before US-6 AC6: the API contract
-reports the down payment slider's two ends and its step (owner decision, 2026-11-26). The 97% is
-the screen's limit, not a lender rule, so it lives in the engine's application layer rather than
-in `lykill.md`.
+included in the monthly payment and left out of total interest. Before US-6 AC5–AC7: the API
+contract reports the lender limits the slider ends come from (A1 + A2, A2, T4, T1/T2), and
+whether a price is valid (owner decision, 2026-12-06). The 97%, the price slider's top end and the steps
+are the screen's limits, not lender rules, so they are the UI's display logic and not in
+`lykill.md`.
 
 ## Out of scope
 
@@ -245,8 +246,9 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
    of 50.000 kr. (900.000 kr. is the lowest price any loan is possible for: A1 + A2.)
 6. The down payment slider SHALL run from 150.000 kr. (A2), in steps of 10.000 kr., to
    97% of the purchase price, rounded down to a whole step (owner decision, 2026-11-26).
-   The top end moves with the price and is the engine's figure. Example: at a price of
-   5.000.000 kr. the slider ends at 4.850.000 kr.; at 5.050.000 kr. it ends at 4.890.000 kr.
+   The top end moves with the price and is the screen's figure, from the price. Example: at a
+   price of 5.000.000 kr. the slider ends at 4.850.000 kr.; at 5.050.000 kr. it ends at
+   4.890.000 kr.
    WHEN the top end is not above 150.000 kr. (a price under 164.949 kr.), or there is none
    (no price, or a price that is an input error), THE SCREEN SHALL disable the down payment
    slider at 150.000 kr. and keep any down payment the user typed.
