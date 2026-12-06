@@ -11,7 +11,7 @@ them, so a session loads what the task requires and nothing else.
 | Any UI screen or UI change, display logic included | skill `ui-building` | `docs/ux-rules.md`, `docs/ux-findings.md`, `docs/api-contract.md`, `docs/coding-rules.md`, the story |
 | Reviewing engine code | subagent `engine-reviewer` | spec, contract, code, tests |
 | Reviewing display logic | subagent `display-logic-reviewer` | `docs/coding-rules.md`, contract, the story, display logic, its tests |
-| Mutation testing a finished engine change | skill `mutation-pass` | `docs/mutation/README.md` |
+| Mutation testing a finished engine or display-logic change | skill `mutation-pass` | `docs/mutation/README.md` |
 | Reviewing a UI screen or a user story | subagent `ux-reviewer` | `docs/ux-rules.md`, `docs/ux-findings.md`, the plan file, UI code |
 
 Builders are **sessions with a skill**, not subagents: you need to steer a builder while it
@@ -36,8 +36,10 @@ touch; never reorder them.
    score to reach and it ends when its last script says so. Commit.
 4. **UI.** Skill `ui-building`: plan, TDD the display logic, build the rendering,
    self-check, then the `display-logic-reviewer` and `ux-reviewer` loops. Commit.
-5. **Done.** Check the story against `docs/spec/definition-of-done.md` and report: what was
-   built, every reviewer finding that remains, and the lines the mutation pass printed.
+5. **Mutation pass.** Skill `mutation-pass` again, on the display logic just committed.
+   Commit.
+6. **Done.** Check the story against `docs/spec/definition-of-done.md` and report: what was
+   built, every reviewer finding that remains, and the lines each mutation pass printed.
 
 No human decides anything inside a stage. A stage that cannot finish (a reviewer with
 findings left after three rounds, a script that prints `STOP`) ends the route there: report

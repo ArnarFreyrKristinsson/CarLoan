@@ -56,6 +56,10 @@ yet gets them first, written from the spec as above, before it is moved or resha
   `WhenPurchasePriceAndDownPaymentProvided`.
 - `[Fact]` for a single case, `[Theory]` with `[InlineData]` for parameterized ones.
 - FluentAssertions, `Should().BeEquivalentTo(...)` style, for collection comparisons.
+- **No assertions on wording or strings** — not a message's text, a label, an exception
+  message or formatted output. Assert on what the code decided: the value, the state, which
+  rule failed, which message is shown and beside which input. Wording changes without the
+  behaviour changing, and a test that pins it breaks for no reason.
 
 ## SOLID
 

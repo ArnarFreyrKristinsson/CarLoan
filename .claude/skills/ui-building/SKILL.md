@@ -52,7 +52,10 @@ Follow this for every screen. The per-screen enumeration of the rules is yours t
    reference — the rule ID for a `ux-reviewer` finding — in the commit message.
 6. **Repeat** from step 4 until both reviewers report no findings, at most 3 rounds each.
    End with the result: `No findings`, or every finding that remains, most severe first.
-7. **Decline conflicts.** If a fix would violate another rule, do not make it. Record the
+7. **Commit, then run a mutation pass** on the display logic with the `mutation-pass`
+   skill. Do not write tests to kill mutants yourself, here or during TDD: there is no
+   mutation score to reach, and the pass has its own test writer and its own checks.
+8. **Decline conflicts.** If a fix would violate another rule, do not make it. Record the
    finding, the conflicting rule and your reasoning in the plan file's conflicts section,
    and list it as open in your final report.
 

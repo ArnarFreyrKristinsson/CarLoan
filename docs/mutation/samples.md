@@ -12,8 +12,10 @@ Tick each item you checked, then replace `_not checked yet_` with **pass** or **
 An item fails when:
 
 - an excuse's argument is wrong: some valid input does tell the two versions apart, or
-- a test's expected value does not trace back to the lender's terms in `docs/rules/`: it
-  was read off the engine's output instead.
+- a test's expected value does not trace back to its spec — the lender's terms in
+  `docs/rules/` for the engine; the story, the API contract and the UX rules for display
+  logic — and was read off the code's output instead, or
+- a test asserts on wording or a string.
 
 ## When a sample fails
 

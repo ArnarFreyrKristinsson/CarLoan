@@ -41,6 +41,9 @@ Done when:
 5. `display-logic-reviewer` reports no findings on the display logic (see **Stop rule for
    review loops**).
 6. `ux-reviewer` reports no findings (see **Stop rule for review loops**).
+7. A mutation pass has run on the display-logic change (`mutation-pass` skill) and its last
+   script finished without `STOP` or `CHECKS FAILED`. As for the engine, there is no
+   mutation score to reach.
 
 ## Stop rule for review loops
 
