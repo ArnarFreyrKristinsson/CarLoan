@@ -28,7 +28,7 @@
 
     <div class="figures @(View.State == PaymentState.Available ? null : "figures--muted")">
         <h3 class="figures-title">Sundurliðun mánaðargreiðslu</h3>
-        <dl class="figures-list">
+        <dl>
             @foreach (var row in View.Figures)
             {
                 <div class="figure">

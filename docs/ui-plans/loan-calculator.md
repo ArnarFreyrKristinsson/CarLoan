@@ -2,8 +2,12 @@
 
 **Story:** US-1 to US-6 in `docs/spec/user-stories.md`
 **Status:** built and reviewed. The owner's change of 2026-11-26 (narrower inputs beside the
-results, no payment bar, new slider ends, two texts) ended its review with no findings. Contract
-gap 1 is still open for human decision.
+results, no payment bar, new slider ends, two texts) ended its review with no findings. On
+2026-12-06 the display logic moved to `CarLoan.Presentation` with nothing on screen changed
+(self-check below), and the display-logic review's findings were fixed the same day in three
+rounds (self-checks below), with nothing on screen changed for Lykill's answers. Both 2026-12-06 gaps are settled.
+The same day the engine began reporting the term limit that applies and the term within the 80%
+threshold, and the term and car-age messages use both (self-checks of 2026-12-06 and 2026-12-09).
 
 ## Story review settlement
 
@@ -61,7 +65,7 @@ through that aim.
 The vehicle type and new-or-used choices sit above the cards as two sets of pill buttons
 (since 2026-11-15). Below them, the inputs on the left in one card: car age (used cars only)
 and price, then the financing (down payment, term). Results on the right, sticky while the
-inputs scroll. The
+inputs scroll (no longer sticky since the one-card change, 2026-11-26: see that change). The
 monthly payment is the one large number, with total interest beneath it and a plain status
 line. Below that come the messages, only when a rule fails, and then the figures as a quiet
 list.
@@ -373,7 +377,9 @@ gjalddaga." from the change above. Total interest is unchanged: it counts the an
 Requested by the owner (`tofix.txt`), and settled with them on 2026-11-26:
 - the purchase price slider runs to 30.000.000 kr. (US-6 AC5);
 - the down payment slider ends at 97% of the price (US-6 AC6). Owner decision: both of its ends
-  come from the engine (`CalculateDownPaymentSliderEnds`), and so does whether it has a range;
+  come from the engine (`CalculateDownPaymentSliderEnds`), and so does whether it has a range
+  (since 2026-12-06 the bottom end is `GetLenderLimits().MinimumDownPayment`, and the 97% top end
+  is the screen's display logic, `CalculatorSliders`, asking the engine `IsValidPurchasePrice`);
 - the sliders get narrower ("50%, steeper") so the results card stays beside the inputs. Owner
   decision: side by side down to about 600 px, stacked on phones;
 - the compact payment bar at the bottom of narrow screens is removed;
@@ -404,7 +410,7 @@ the bar's payment-fee line in the 2026-11-22 changes. The cards now stack at 600
 
 | ID | How the change satisfies it |
 |---|---|
-| N1 / S3 | From 600 px up, the payment stays beside the inputs (sticky), so every change shows its effect without scrolling, now also from 600 to 860 px, where it used to be below the inputs. Below 600 px there is no bar: the payment is out of view while the inputs are worked, and the repeated rule notes beside each input are the feedback there. That is the owner's choice (2026-11-26), made knowing this. |
+| N1 / S3 | From 600 px up, the payment stays beside the inputs (sticky; no longer since the one-card change below), so every change shows its effect without scrolling, now also from 600 to 860 px, where it used to be below the inputs. Below 600 px there is no bar: the payment is out of view while the inputs are worked, and the repeated rule notes beside each input are the feedback there. That is the owner's choice (2026-11-26), made knowing this. |
 | N2 | "Sundurliðun mánaðargreiðslu" is the owner's wording for the list of figures. The lender's words are unchanged everywhere else. |
 | N3 / S6 / S7 | A down payment the user set is never changed by the new top end: it is kept, and only the slider parks at the end (AC6). Out-of-range typed values are kept as before. |
 | N4 / S1 | All three sliders still use the one component and get the same narrower track. Both down payment ends come from one engine call, so the screen cannot disagree with itself about them. |
@@ -423,6 +429,20 @@ quiet vertical line that runs the card's full height; stacked (600 px and below)
 across. Since both columns now fill the card, the results are no longer sticky. No reviewer, by
 the owner's request. Checked in screenshots at 1366, 601 and 600 px: one border, one shadow, the
 line between the columns from top to bottom, and nothing else moved.
+
+Older lines this change overrides (recorded 2026-12-06, after UX review, severity 1): "Results on
+the right, sticky while the inputs scroll" in Layout and tone; the 2026-11-26 change's N1 / S3 line
+("the payment stays beside the inputs (sticky)"); and that change's self-check N1 / S3, N6 / S8 line
+("beside the inputs, sticky"). `app.css` has no sticky position. What holds now:
+
+| ID | How the change satisfies it |
+|---|---|
+| N1 / S3 | From 600 px up the payment is at the top of the results column, beside the inputs, and scrolls with the page. It stays in view while an input is worked only as long as that input and the top of the card fit in the window together. Not checked yet on a short window with the car-age row shown: see **Open for the owner** below. |
+
+**Open for the owner, to check by eye:** on a 1366 × 657 viewport with a used car (the car-age row
+shown), does the monthly payment stay in view while the term slider is worked? If not, the term
+slider's effect is out of sight on a common laptop window (N1 / S3), and the choice is the owner's:
+sticky results again, a shorter input column, or accepting it.
 
 ## Acceptance criteria
 
@@ -450,7 +470,7 @@ by the self-checks of the term message change and of the principal and registrat
 | US-3 AC3–5 | Engine: the rate table and fee discount per type (`LykillPricingTests`, `LykillPricingBoundaryTests`). The screen shows 10,95% / 1,60% for V3 and 11,65% / 2,20% for V2 on the reference loan. |
 | US-3 AC6 | Changing the type re-evaluates at once. |
 | US-4 AC1–2 | New/used choice, as pill buttons above the cards. Used shows "Aldur bílsins" in whole years, first in the input card (2026-11-15). |
-| US-4 AC3 | New hides the field and sends age 0, which C1/C2 ignore for a new car (engine). |
+| US-4 AC3 | New hides the field and sends no car age (2026-12-06; it sent 0 before), which the engine never checks for a new car. |
 | US-4 AC4 | Used → new → used restores the age entered (checked with 7). |
 | US-4 AC5 | Engine: T1–T3, C1–C2 (`LykillBoundaryTests`, `LykillLongestTermTests`). |
 | US-5 AC1–2 | One message per failed rule code. A used car aged 8 at 85% over 84 months shows both the T3 and the C1 message. |
@@ -464,7 +484,7 @@ by the self-checks of the term message change and of the principal and registrat
 | US-6 AC2 | Sliders and choices re-evaluate on every movement, with no button. |
 | US-6 AC3 | Typing re-evaluates after a 600 ms pause or on leaving the field. |
 | US-6 AC4 | The down payment shows in kr. and as "x% af kaupverði" (engine's figure). Since 2026-11-15 the share stays while another field is empty or has an error, and reads 100,0% at a down payment equal to the price (checked on the running screen). With the field empty it reads 0,0%, as a typed 0 does (owner decision, 2026-11-15). |
-| US-6 AC5–7 | Price 900.000–30.000.000 in 50.000 steps (2026-11-26). Down payment from the engine's ends: 150.000 to 97% of the price rounded down to a 10.000 step, 4.850.000 at the starting price; disabled at 150.000 when the engine gives no top end; a down payment above the top end is kept and the thumb parks at the end (2026-11-26). Term 6–84. |
+| US-6 AC5–7 | Price from the engine's lowest purchase price, 900.000, to 30.000.000 in 50.000 steps (2026-11-26; bottom end from the engine since 2026-12-06). Down payment from 150.000 (the engine's lowest minimum down payment) to 97% of the price rounded down to a 10.000 step, 4.850.000 at the starting price; disabled at 150.000 when the engine says the price is not valid or the top end is not above 150.000 (2026-12-06); a down payment above the top end is kept and the thumb parks at the end (2026-11-26). Term 6–84, from the engine's lender limits since 2026-12-06. |
 | US-6 AC8–9 | Marker "Hámark 48 mán." at the longest allowed term when it is below 84. The slider moves past it freely; the fill turns amber past the marker and the rule message appears. |
 | US-6 AC10 | Nothing but the user changes the term. |
 | US-6 AC11 | Only digits can be typed; in the krónur fields the thousands dots are added as the user types (2026-11-15). A paste keeps the digits before a decimal comma, and the fields take no more digits than the engine's bounds need. |
@@ -712,14 +732,454 @@ in the code paths, since a screenshot shows only the first render.
 | US-6 AC14, AC15 | Unchanged: above the price the down payment comes down to it, highlighted. |
 | US-2 AC7 | The payment fee note is beside the payment in the results card; the bar's short copy is gone with the bar. |
 | Texts | The instruction line is gone; the figures heading reads "Sundurliðun mánaðargreiðslu". Nothing else in the texts changed. |
-| N1 / S3, N6 / S8 | At 1366, 760 and 601 px the results card is beside the inputs, sticky. At 600 px and below the cards stack and there is no bar, by owner decision; the rule notes show beside the inputs there. |
+| N1 / S3, N6 / S8 | At 1366, 760 and 601 px the results card is beside the inputs, sticky (no longer since the one-card change, 2026-11-26). At 600 px and below the cards stack and there is no bar, by owner decision; the rule notes show beside the inputs there. |
 | N4 / S1 | All three sliders use the one component, with the same track. At 1366 px each field's label, hint and box share a row (input card 22rem). From 601 to about 700 px the card is half the row and the box wraps under the label, as it did on phones before. |
 | N7 / S2 | Thumbs and fields are still 44 px. At 601 px the results card is about 270 px: long labels ("Höfuðstóll (lánsfjárhæð…)", "Vextir alls á lánstímanum") wrap, and the values stay on one line. Nothing overflows. |
 | Vehicle choices | One row at 1366 and 760 px, Nýr / Notaður flush with the results card's right edge. At 600 px Nýr / Notaður wraps to its own line, flush right. |
 
 Nothing needed a fix.
 
+### Self-check: display logic in `CarLoan.Presentation` (2026-12-06)
+
+A cleanup, with nothing on screen meant to change. The display logic left `CarLoan.Web` for the
+new `CarLoan.Presentation` library, tested by `CarLoan.Presentation.Tests` (233 tests, written
+from the stories, the contract and these rules). The components now only bind and branch on what
+it prepares:
+
+- `CalculatorScreen`: the inputs and their starting state (US-1 AC4), the missing-input prompt, the
+  request (no car age for a new car), fitting the down payment to the price and which notice says
+  so (US-6 AC14–15), the down payment's share (US-6 AC4), the term marker (US-6 AC8).
+- `ResultView`: the payment's state, the figure rows, the messages and the input beside each, the
+  input errors beside their fields, the payment-fee note and the status line.
+- `CalculatorSliders` and `SliderRange`: slider ends (price and term bottom ends from
+  `GetLenderLimits`, US-6 AC5–7), clamping and the position along the track (US-6 AC12).
+- `FieldEditor` and `TypingRules`: when typing becomes a value (US-6 AC3, AC13, S6), digit limits
+  from the contract's `Maximum…` constants (N5), which refusal note fits the field.
+- `IcelandicFormat`, `ShownShare`, `TypedNumber`: formatting, display rounding and parsing.
+- `Labels`, `LoanText`, `Notices`: the wording, keyed by message and notice kind.
+
+Checked against the built screen: the page as the server renders it (fetched over HTTP, 200) and
+the code paths for the interactive states. The first render reads 88.326 kr., "Stenst lánareglur
+Lykils", "20,0% af kaupverði", price slider 900.000 kr. to 30.000.000 kr., down payment slider
+150.000 kr. to 4.850.000 kr., term slider 6 mán. to 84 mán., and the amount-saved row, as before.
+
+| ID / criterion | Result on the built screen |
+|---|---|
+| N1 / S3 | Unchanged: every commit re-evaluates; the down payment change notice and highlight are timed in the component as before, the notice kind now from `CalculatorScreen`. |
+| N2 | Unchanged wording, now in `Labels`, `LoanText` and `Notices`. The pricing-gap reasons and the never-reached fallback take the lender's name from the engine's result. |
+| N3 / S6 / S7 | Unchanged: the chosen down payment comes back, typed values are kept, passing through a field commits nothing (`FieldEditor`). |
+| N4 / S1 | Unchanged: one component per kind of field. The two places that decided which message goes beside which input are one (`ResultView.MessagesFor`, `InputErrorFor`). |
+| N5 / S5 | Unchanged digit limits (13, 4, 2) and slider bounds; the price and term bounds now come from the engine's lender limits, with the same values. |
+| N6 / S8 | Unchanged: slider ends, share, marker and the repeated rule notes. |
+| N7 / S2 | Unchanged markup and CSS rules; only class names with no rule (`payment--none`, `site-header`, `figures-list`, `reconnect`) were removed. `reload` stays: Blazor's script looks for `#blazor-error-ui .reload`. |
+| N8, N9, N10, S4 | Unchanged. |
+| US-1 AC1–5 | Tested: starting state, reference payment 69.624 kr., no message at start. |
+| US-2 AC1–7 | Tested: every row and the reference values, amount saved for V2/V3 only, "—" rows for no loan and past the fee schedule, payment-fee note only beside a payment, the minimum-fee note. |
+| US-3 AC1–6 | Tested: a vehicle type change updates the rate and fee rate. The three options are unchanged markup. |
+| US-4 AC1–5 | Tested: car age shown for used only, restored after new and back, not checked for a new car. |
+| US-5 AC1–9 | Tested: a message per failed rule beside the input that fixes it, both messages at once, muted payment, the three "cannot be calculated" reasons, return to normal. |
+| US-6 AC1–15 | Tested: slider ends and steps, the down payment top end at 5.000.000 and 5.050.000 kr. and its disabled cases, typed values kept, marker at 48, 72 and 12 months and none at 84 or 0, term unchanged by other inputs, the down payment cut, restored and raised with its notices, the typing-pause rule. |
+
+Nothing needed a fix. Not done, for human decision (below): the status line still names Lykill in
+the genitive, and the amount-saved row is still decided by vehicle type. Both settled later that
+day: see the next self-check.
+
+### Self-check: display-logic review fixes (2026-12-06)
+
+The findings of the first `display-logic-reviewer` round on `CarLoan.Presentation`, fixed test
+first. Nothing on screen is meant to change: every text and figure is the same, now with the
+decision behind it tested.
+
+- **Amount saved (US-2 AC2–3).** The row shows when the engine's `OffersFeeDiscount` says the
+  vehicle type has a fee discount, asked by `CalculatorScreen` and passed to `ResultView` as a
+  yes/no, so no display logic reasons about vehicle types any more. Tested with the real engine
+  for V1, V2 and V3, with a payment and with an empty field, and on `ResultView` for a payment, an
+  input error and an empty field.
+- **Status line (N1, S4, US-5 AC7).** It now has a kind, `MeetsLenderRules` or
+  `NotOnTheseTerms`, and the tests say which goes with which state: meets the rules at the start,
+  not on these terms for term 3, none when there is no payment.
+- **Payment fee (US-2 AC4, AC7).** The fee is a figure of its own on `ResultView`, "120 kr." for
+  the reference example and for a muted payment, none without a payment, and the note is built
+  from it. On screen the fee shows only inside that note (corrected in round 3: this line used to
+  say it was also shown on its own).
+- **The limit in each message (US-5 AC3).** Each rule message carries the limit it states, written
+  as the message writes it, and the message is built from that figure: 750.000 kr. (A1),
+  30.000.000 kr. (A3), 150.000 kr. (A2), 6 mánuðir (T4), 90% (financing), 84 mánuðir (T1),
+  72 mánuðir (T3), 48 mánuði for US-6 AC10's example (C1), 20 ár (C2 with no term left) and 12 ár
+  (the car-age rule with no longest term). The limit is there for the tests and to build the text; the
+  screen shows only the message.
+- **The down payment's notice (N1, US-6 AC14–15).** `CalculatorScreen.CommitDownPayment` says
+  what happens to the notice: cleared, because the user set the value, or replaced by the new
+  one. The component only applies it and runs the timers.
+- **The term marker (US-6 AC8, AC10).** Its figure is exposed apart from its label and tested:
+  "48 mán." for an 8-year-old car at 85%. The figure is there for the tests and to build the
+  label; the screen shows only the label.
+- **One lender.** A test on the engine built as `Program.cs` builds it asserts exactly one lender
+  result, so a second lender profile fails that test instead of the page.
+- A digit-limit test that recomputed its expectation with the production formula was removed;
+  the contract-driven case (13 digits) covers it. `CarLoan.Presentation.Tests` now builds with the
+  same settings as the other test projects, so it needs no suppression.
+
+| ID / criterion | Result on the built screen |
+|---|---|
+| N1 / S3 / S4 | Unchanged: the same status line, the same notice and highlight on a down payment cut, cleared when the user sets the down payment. |
+| N2 | Unchanged wording; each message still names its limit, now the tested figure. |
+| N3–N10, S1, S2, S5–S8 | Unchanged: no markup, CSS or wording changed. |
+| US-2 AC2–3 | Amount-saved row for V2 and V3, none for V1, now from `OffersFeeDiscount`. |
+| US-2 AC7 | Note with "120 kr." beside a payment, muted with it, none without one. |
+| US-5 AC3 | Every rule message's limit tested per rule. |
+| US-6 AC8, AC10 | Marker at 48 with "48 mán."; term kept past it. |
+
+Checked against the built screen: the page as the server renders it (fetched over HTTP, 200)
+shows the same first render as the previous self-check.
+
+### Self-check: display-logic review fixes, round 2 (2026-12-06)
+
+The second `display-logic-reviewer` round's findings, fixed test first. Lykill's own answers look
+the same on screen; two changes show only with answers Lykill does not give today.
+
+- **Term marker without a payment (US-5 AC8, US-6 AC8).** Tested: a used car, 8 years old,
+  5.000.000 kr. with 750.000 kr. down over 85 months has no payment and the marker still sits at
+  48 months.
+- **One lender, the real composition.** `Program.cs` and the tests both take the engine from
+  `LoanEngine.Create()`, the engine's one composition point (docs/api-contract.md), so the
+  one-lender test checks the engine the page runs, not a copy of its setup.
+- **A slider whose bottom end is above its top end.** `SliderRange` raises the top end to the
+  bottom end, so lender limits with a lowest purchase price above the fixed 30.000.000 kr. would
+  give a price slider with both ends at that price instead of a page that fails to render (the old
+  `SliderField` guard, lost in the move). Lykill's 900.000 kr. is unaffected.
+- **Unknown rule or pricing-gap codes (S8 / N2).** A code the screen does not know is shown in the
+  results only, beside no input, since no input is known to fix it. Before, it went beside the
+  down payment because that was the default branch. Every code the contract names keeps its input.
+- **One reason for input errors that read the same.** Tested with an answer the engine gives: a
+  negative car age and an unsupported vehicle type both read "check the value", and the results
+  list it once. The test of a price reported both too large and not positive, an answer the engine
+  never gives, was removed.
+- **The notice on a price change (N1, US-6 AC6, AC14).** `CommitPrice` now says what happens to the
+  down payment's notice as `CommitDownPayment` does: shown when the price moved the down payment,
+  kept when it did not (the note shown still describes the down payment), and never cleared. The
+  component only applies the change and runs the timers.
+
+| ID / criterion | Result on the built screen |
+|---|---|
+| N1 / S3 | Unchanged: a price change that moves the down payment shows its note and highlight; one that does not leaves the note shown; the user setting the down payment clears it. |
+| N2 / S8 | Every message from Lykill's rules sits beside the same input as before. A code the contract may gain later shows in the results list only. |
+| N3–N10, S1, S2, S4–S7 | Unchanged: no markup, CSS or wording changed. |
+| US-5 AC8 | Term 85 on the used-car example: no payment, the reason, and the marker at 48. |
+| US-6 AC5–7 | Unchanged ends for Lykill; a bottom end above the top end now gives a slider with both ends at the bottom end. |
+| US-6 AC14 | Unchanged notices, now returned by `CommitPrice` as a notice change. |
+
+### Self-check: display-logic review fixes, round 3 (2026-12-06)
+
+The third `display-logic-reviewer` round's findings, fixed test first. Every text Lykill's answers
+produce reads as before; two input errors that had no place on screen now show beside their field.
+
+- **Every figure a message states is carried with it (US-5 AC3, N9).** A message now carries each
+  figure it states, `Limit` and, where the limit follows from another figure, `Basis`, and its text
+  is built from those alone, so no figure reaches a message without being on its data. Tested with
+  the real engine on US-6 AC10's example (used, 8 years old, 5.000.000 kr., 750.000 kr. down,
+  84 months): the T3 message carries 72 mánuðir and 80%, the car-age message 48 mánuði and 12 ár,
+  and each text contains them. The pricing-gap reasons now carry their limit too, 90% for no rate
+  and 84 mánaða for no fee (a new tested form, `MonthsAfterTil`), and the not-positive price and
+  term errors carry 0 kr. and 0 mánuðir. Every message kind that states a figure has it on its
+  data and asserted; the kinds that state none carry none.
+- **Car-age and down-payment input errors beside their fields (S8, N9).** `Calculator.razor` binds
+  `Message` on the car-age and down-payment fields to `InputErrorFor`, as on price and term, so
+  what `ResultView` places beside them is shown there. "No loan" stays out of `InputErrorFor` and
+  shows once beside the down payment, as its rule note.
+- **The status line from one value (N1, S4).** `PaymentSummary` takes icon, class and words from
+  `Status.Kind` and `Status.Text`, no longer the icon from `State`. Same result: there is a status
+  exactly when there is a payment, meeting the rules exactly when the state is available.
+- **The notice change says what to do (N1).** `NoticeChange` exposes `Action` (Keep, Clear, Show)
+  and the component switches on it; the private flag that only made Keep and Clear unequal is gone,
+  and its test is replaced by tests of each factory's action and of the action every commit path
+  returns.
+
+| ID / criterion | Result on the built screen |
+|---|---|
+| N1 / S3 / S4 | Unchanged: the same status line with its tick or none, the same notice, highlight and clearing. |
+| N2 / N9 | Unchanged wording; every figure in a message is now from its tested data. |
+| S8 | A car-age or down-payment value the engine rejects now shows its message beside the field as well as the reason in the payment area, as price and term already did. Lykill's screen cannot produce either today: the engine's only errors for these fields are a negative value, and both fields take digits only. |
+| N3–N8, N10, S1, S2, S5–S7 | Unchanged: no CSS or wording changed. |
+| US-5 AC3 | Every figure of every message tested against the engine, the 80% and 12 years included. |
+
+Checked against the built screen: the page as the server renders it (fetched over HTTP, 200)
+shows the same first render, 88.326 kr. with "Stenst lánareglur Lykils" and its tick.
+
+### Self-check: UX review fixes after the engine's term and car-age change (2026-12-06)
+
+The engine now reports the term limit that applies (`MaximumLoanPeriod` gives the used-car band's
+72 with its 80% threshold when that band is tighter, even past 84) and, above the threshold, the
+longest term the car could get at 80% or less (`CarAge`'s `MaximumLoanPeriodMonthsWithinThreshold`,
+docs/api-contract.md). Three `ux-reviewer` findings, fixed test first with the real engine:
+
+- **A used car with no term above 80% was given no way forward (severity 3, US-5 AC3, N9).** A car
+  aged 12–19 at 85% read "enginn lánstími er í boði miðað við þessar forsendur" with nothing to
+  change. When the engine reports a term at the threshold or below, the message now names the
+  threshold, the 12-year limit above it, and the term open below it, and sends the user to the down
+  payment, beside which it now shows (S8: no term fixes it). Used, 15 years, 5.000.000 kr., 750.000
+  kr. down, 12 months: "Þegar fjármögnunarhlutfallið er yfir 80% mega aldur bílsins og lánstíminn
+  samanlagt ekki vera meira en 12 ár. Bíllinn nær því hámarki einn og sér. Hækkaðu útborgunina: ef
+  fjármögnunarhlutfallið er 80% eða lægra er hægt að fá allt að 60 mánuði." When the term at the
+  threshold is 0 (20 years at 85%, or any car the 80%-or-less limit already rules out), the message
+  says no term is open for this car whatever the financing ratio, offers no change that cannot
+  help, and carries no threshold figures: "Miðað við núverandi forsendur mega aldur bílsins og
+  lánstíminn samanlagt ekki vera meira en 12 ár. Bíllinn nær því hámarki einn og sér, svo enginn
+  lánstími er í boði fyrir þennan bíl, sama hvert fjármögnunarhlutfallið er."
+- **The C1 message where a term remains (decided under N9 / S5 and N4 / S1).** A car 8 years old at
+  85% may run 48 months, or 84 at 80% or less. Both are real ways out, and the T3 message beside it
+  already offers the down payment, so the car-age message offers it too, with its term: "Þegar
+  fjármögnunarhlutfallið er yfir 80% mega aldur bílsins og lánstíminn samanlagt ekki vera meira en
+  12 ár. Styttu lánstímann í 48 mánuði eða skemur, eða hækkaðu útborgunina: ef
+  fjármögnunarhlutfallið er 80% eða lægra er hægt að fá allt að 84 mánuði." It stays beside the term.
+  At 80% or less (15 years at 80%: 60 months) nothing lower financing could open exists, and the
+  message is unchanged.
+- **Every figure carried (US-5 AC3).** `ScreenMessage` gains `Threshold` and `TermWithinThreshold`,
+  and the text is built from them. Asserted on exact text: 15 years at 85% → limit 12 ár, threshold
+  80%, term 60 mánuði; 8 years at 85% → 48 mánuði, 12 ár, 80%, 84 mánuði; 15 years at 80% and 20
+  years at 85% → no threshold figures. "allt að" takes the accusative, the tested "mánuði" form.
+- **The term message past 84 above 80% (severity 2).** No display change needed: the engine reports
+  72 with the threshold, so the message is the used-car one. Tested: used, 2 years, 85%, 85 months →
+  one term message beside the term, "72 mánuðir" and "80%", and the marker at 72. The payment
+  area's reason "Lykill veitir lán til að hámarki 84 mánaða" stays: it says why there is no payment
+  (no origination fee past 84 in the fee schedule, US-5 AC8, whose wording the story gives), a
+  different fact from the term rule. The term message names its condition (a used car above 80%),
+  so 84 overall and 72 for this loan read as a general limit and a narrower one, not as two answers
+  to one question. No rule asks to remove it, and removing it would leave the missing payment
+  unexplained (N9).
+- **Sticky results in the plan (severity 1).** The one-card change now names the older lines it
+  overrides and states N1 / S3 as built, with the 1366 × 657 check left open for the owner (see
+  that change).
+
+| ID / criterion | Result on the built screen |
+|---|---|
+| N1 / S3 | Unchanged behaviour; the plan no longer claims sticky results. Open for the owner: the payment's visibility on 1366 × 657 with a used car. |
+| N2 | Lender's words, the financing ratio named "fjármögnunarhlutfall" as in the figures (US-5 AC5), figures in Icelandic format, no codes. |
+| N4 / S1 | Both car-age messages above 80% open with the same sentence and close with the same way out, and the T3 message offers the same change (raise the down payment). |
+| N5 / S5, N9 | Every car-age message above 80% says what is wrong, the limit, and the change that helps, with the term it opens; a car too old at any ratio is told so and sent nowhere. |
+| N6 / S8 | The message for no term above 80% shows beside the down payment, the input that fixes it, and in the results list; the others stay beside the term. |
+| N3, N7, N8, N10, S2, S4, S6, S7 | Unchanged: no markup or CSS changed. The messages above 80% are a sentence longer; they appear only when that rule fails (N8). |
+| US-5 AC1–AC3 | One message per failed rule; each above-80% car-age message gives the threshold and the term at or below it, from the engine. |
+| US-6 AC8 | Unchanged: the marker shows 72 past 84 months above 80%, matching the term message. |
+
+### Self-check: review fixes for the term and car-age messages (2026-12-09)
+
+Findings of the `display-logic-reviewer`'s first round and the `ux-reviewer`'s second round on
+the term and car-age messages, fixed test first with the real engine. Three existing tests pinned
+the placement these findings change (a car too old for any term, beside the term); their
+expectations were changed to the new requirement, and the rest are new tests.
+
+- **A car too old at any ratio, above 80% (UX, severity 2, N9, US-5 AC3).** Used, 20 years,
+  5.000.000 kr., 750.000 kr. down: the 12 years are now tied to their band, and the message says
+  80% or less opens nothing either, with no claim that would read as "no used car of 12 years or
+  more": "Þegar fjármögnunarhlutfallið er yfir 80% mega aldur bílsins og lánstíminn samanlagt ekki
+  vera meira en 12 ár. Bíllinn nær því hámarki einn og sér, og enginn lánstími er heldur í boði ef
+  fjármögnunarhlutfallið er 80% eða lægra." It carries 12 ár and 80%. The 20-year limit that rules
+  out every ratio is not stated: the contract does not carry it above the threshold, and the UI
+  does not supply it. At 80% or less the message is unchanged ("… 20 ár … sama hvert
+  fjármögnunarhlutfallið er"), true there since a higher ratio only tightens the limit.
+- **A message about no term sat beside the term (display logic, severity 2, S8 / N6).** Both
+  "no term at any ratio" messages now sit beside the car age, the only input whose change can
+  fix them; the car-age field shows its rule notes as the down payment and term fields do.
+- **The used-car term message offered shortening when no term is left (display logic,
+  severity 2, US-5 AC3, N9).** Used, 15 years, 750.000 kr. down, 84 months: when the engine's
+  longest term is 0, the term message states its limit and that the car's age leaves no term at
+  this ratio, instead of "Styttu lánstímann eða hækkaðu útborgunina": "Á notuðum bíl með
+  fjármögnunarhlutfall yfir 80% er lengsti lánstími 72 mánuðir, en miðað við aldur bílsins er
+  enginn lánstími í boði við þetta fjármögnunarhlutfall." The way out stays in the car-age message
+  beside the down payment (raise it: up to 60 months at 80% or less), or, for a 20-year-old car,
+  beside the car age. Tested for both cars.
+- **Two rule messages with the same text (display logic, severity 2).** `ResultView` shows each
+  rule message once, so two codes the screen does not know give one "lánar ekki á þessum kjörum"
+  and the results' keyed list never gets two equal keys. Tested.
+- **Stale comment and plan items (display logic, severity 1; UX, severity 1).** The car-age
+  comment in `Messages` names what the decision now rests on; the two "For human decision" items
+  the 2026-12-06 contract change settled are marked so, and the status line names the change.
+
+Read on the real engine through `CalculatorScreen` (a probe in the session scratchpad), each a
+used car at 5.000.000 kr.:
+
+| Case | Messages, beside |
+|---|---|
+| 15 years, 750.000 down, 84 months | term: the no-term-left T3 message; down payment: raise it, up to 60 months |
+| 15 years, 750.000 down, 12 months | down payment: raise it, up to 60 months (unchanged) |
+| 20 years, 750.000 down, 12 months | car age: the no-term-at-any-ratio message with 12 ár and 80% |
+| 20 years, 750.000 down, 84 months | term: the no-term-left T3 message; car age: as above |
+| 20 years, 2.500.000 down, 12 months | car age: "… 20 ár … sama hvert fjármögnunarhlutfallið er" (moved from the term) |
+| 8 years, 750.000 down, 60 months | term: shorten to 48 or raise the down payment, 84 at 80% (unchanged); marker 48 |
+| 2 years, 750.000 down, 85 months | term: 72 months above 80% (unchanged); marker 72 |
+
+The page as the server renders it (fetched over HTTP, 200) shows the same first render: 88.326
+kr., "Stenst lánareglur Lykils", "20,0% af kaupverði".
+
+| ID / criterion | Result on the built screen |
+|---|---|
+| N1 / S3 | Unchanged. |
+| N2 | Lender's words, "fjármögnunarhlutfall" as in the figures, no codes. |
+| N4 / S1 | The two term messages for a used car above 80% open the same way; both "no term at any ratio" messages end the same way and sit in the same place. |
+| N5 / S5, N9 | The used-car term message no longer offers shortening when no term is left, and a car too old at any ratio is sent to nothing but its age. Every message states its limit. (Claimed here for every message; not yet true of the general-limit and minimum-term messages, corrected in the next self-check.) |
+| N6 / S8 | Each message sits beside the input whose change can fix it: car age for no term at any ratio, down payment when lower financing opens a term, term otherwise. |
+| N3, N7, N8, N10, S2, S4, S6, S7 | Unchanged: no CSS changed; the car-age field gains the same rule-note markup the other fields have, shown only when a rule fails (N8). |
+| US-5 AC1–AC3 | One message per failed rule, each with its limit and the change that helps, from the engine's figures. |
+| US-6 AC8 | Unchanged: no marker when no term is left; 48 and 72 as before. |
+
+### Self-check: term messages when the car's age leaves no term (2026-12-09, after UX round 3)
+
+Findings of the `display-logic-reviewer`'s round 2 and the `ux-reviewer`'s round 3, fixed test
+first with the real engine. UX round 3 was the last the stop rule allows, so these fixes are not
+re-reviewed by it; the display-logic reviewer's round 3 covers them.
+
+The screen now reads one fact off the engine's answer, `TermOutlook`: when the longest term is 0
+and the car-age rule failed, lower financing opens a term if the engine reports one within the
+threshold (`MaximumLoanPeriodMonthsWithinThreshold` above 0), and otherwise no ratio does. Every
+term message follows it:
+
+- **Lower financing opens a term (UX 1, display logic).** The used-car term message ends with the
+  change that helps and moves beside the down payment (S8): "Á notuðum bíl með
+  fjármögnunarhlutfall yfir 80% er lengsti lánstími 72 mánuðir, en miðað við aldur bílsins er
+  enginn lánstími í boði við þetta fjármögnunarhlutfall. Hækkaðu útborgunina." The minimum-term
+  message keeps "Lengdu lánstímann" beside the term: once the down payment is raised, 3 months
+  still breaks the minimum, so lengthening is still a step on the way (tested, 15 years, 3 months).
+  A general-limit message in this case (a lender whose band is not the tighter one; Lykill never
+  gives it) first read the same way; corrected after display-logic round 3, below: the general
+  limit applies at every ratio, so it stays beside the term with "Styttu lánstímann".
+- **No ratio opens a term (UX 1 and 3, display logic).** The used-car, general-limit and
+  minimum-term messages state their limit, say the car's age leaves no term for this car (no
+  longer "at this financing ratio", which suggested another ratio would help), and end with the
+  change that helps; all sit beside the car age: "Lengsti lánstími er 84 mánuðir, en miðað við
+  aldur bílsins er enginn lánstími í boði fyrir þennan bíl. Lán fæst aðeins á yngri bíl." A
+  theory over 20 years at 50% and 85%, terms 3, 12, 84 and 85, asserts every message sits beside
+  the car age.
+- **The change that helps when no term is open at any ratio (UX 2).** Both car-age messages for
+  that case end with "Lán fæst aðeins á yngri bíl.", so each message says what the user can
+  change (US-5 AC3), and from 600 px up, where the notes beside inputs are hidden, the results
+  list still says it.
+- **The plan's claim (UX 3).** The previous self-check's N5 / S5, N9 line claimed that no message
+  offers a change that cannot make a loan, which was not yet true of the general-limit and
+  minimum-term messages. It holds now, as narrowed below.
+
+Read on the real engine through `CalculatorScreen`, each a used car at 5.000.000 kr.:
+
+| Case | Messages, beside |
+|---|---|
+| 15 years, 750.000 down, 84 months | down payment: T3 with "Hækkaðu útborgunina."; down payment: raise it, up to 60 months |
+| 15 years, 750.000 down, 3 months | term: "Lengdu lánstímann." (unchanged); down payment: raise it, up to 60 months |
+| 20 years, 750.000 down, 84 months | car age: T3, no term for this car, younger car; car age: no term at any ratio, younger car |
+| 20 years, 750.000 down, 3 months | car age: minimum term, no term for this car, younger car; car age: as above |
+| 20 years, 2.500.000 down, 85 months | car age: 84 months, no term for this car, younger car; car age: 20 ár, younger car |
+| 20 years, 2.500.000 down, 3 months | car age: minimum term, no term for this car, younger car; car age: 20 ár, younger car |
+| 8 years, 750.000 down, 60 months | term: unchanged; marker 48 |
+| 2 years, 750.000 down, 85 months | term: unchanged; marker 72 |
+
+| ID / criterion | Result on the built screen |
+|---|---|
+| N5 / S5, N9 | No term message offers a term change that cannot lead to a loan. Where lower financing opens a term, the down payment is offered (and lengthening, for a term below the minimum, which is still needed then); where no ratio does, a younger car. Every message states its limit. |
+| N6 / S8 | Each message sits beside the input whose change can lead to a loan: car age when no ratio opens a term, down payment when lower financing does, term otherwise. From 600 px up the notes beside inputs are hidden and the results list carries every message with its change. |
+| N4 / S1 | The term messages for the same case end the same way: "Hækkaðu útborgunina." when lower financing opens a term, "Lán fæst aðeins á yngri bíl." when none does. |
+| N2, N3, N7, N8, N10, S2, S4, S6, S7, N1 / S3 | Unchanged: no markup or CSS changed. |
+| US-5 AC1–AC3 | One message per failed rule, each with what is wrong, its limit and the change that helps. |
+| US-6 AC8 | Unchanged: no marker when no term is left. |
+
+### Self-check: display-logic round 3 fixes (2026-12-09)
+
+The last display-logic round's two findings, fixed after it, not re-reviewed.
+
+- **The general term limit and lower financing (severity 2, US-5 AC3, S8).** The general limit
+  applies at every ratio, so raising the down payment cannot fix it. With the term outlook "open
+  at lower financing" the general-limit message is now the plain one, "Lengsti lánstími er …
+  Styttu lánstímann.", beside the term, as the minimum-term message is: shortening stays a step on
+  the way. The kind that sent it to the down payment is gone. The built-answer test that pinned
+  the old placement was changed to the new requirement and now covers both outlooks. Lykill
+  cannot produce this case: above 80% the engine reports the tighter 72-month band.
+- **One reading of what the car's age leaves (severity 1, SRP).** The car-age message's "no term
+  left" cases now take the same `TermOutlook` as the term messages, so the two cannot disagree
+  about whether lower financing helps. The term within the threshold is still read directly for
+  the two-way C1 message, where a term is left and the outlook is "open" by definition. A theory
+  on the real engine (car ages 8, 12, 15 and 20; 85%, 80% and 50% financing; terms 3, 12, 84 and
+  85) asserts that a term message beside the down payment goes with the car-age message that opens
+  a term at lower financing, and one beside the car age with a car-age message that opens none.
+  It was written before the change and passed before and after it.
+
+Nothing on screen changed for Lykill's answers: every case in the previous self-check's table
+reads the same.
+
 ## Review rounds
+
+### Term and car-age messages, display-logic round 3 — 2026-12-09
+Round 2's finding and the UX round 3 fixes hold. The last round the stop rule allows.
+
+| Finding | Reference | Severity | Action |
+|---|---|---|---|
+| With lower financing opening a term, the general term limit's message went beside the down payment and offered raising it, which cannot fix a limit that applies at every ratio | US-5 AC3, S8 | 2 | Fixed after the last round: beside the term with "Styttu lánstímann", tested for both outlooks. Not re-reviewed |
+| The car-age message worked out again what `TermOutlook` already reads | SRP | 1 | Fixed after the last round: it takes the outlook; a guard theory on the real engine. Not re-reviewed |
+
+**Result after three rounds:** 2 findings remained (severity 2 and 1), both fixed after the last
+round without another review.
+
+### Term and car-age messages, display-logic round 2 — 2026-12-09
+Round 1's fixes hold. Fixed in the self-check "term messages when the car's age leaves no term":
+
+| Finding | Reference | Severity | Action |
+|---|---|---|---|
+| The general-limit and minimum-term messages still gave term advice when no ratio opens a term, beside the car-age message saying none is possible; no test | US-5 AC3, N9 / S5 | 2 | Fixed: both follow the term outlook, keyed on no term at any ratio; the minimum-term message keeps "Lengdu lánstímann" where lower financing opens a term. The suggested theory was added |
+
+### Term and car-age messages after the engine change, UX round 3 — 2026-12-09
+Round 2's fixes hold. The last round the stop rule allows.
+
+| Finding | Rule | Severity | Action |
+|---|---|---|---|
+| The used-car term message gave no change when lower financing opens a term, and "við þetta fjármögnunarhlutfall" when no ratio does | US-5 AC3, N9 | 2 | Fixed after the last round: "Hækkaðu útborgunina." beside the down payment, or "fyrir þennan bíl" and a younger car beside the car age. Not re-reviewed |
+| The two "no term at any ratio" car-age messages said nothing the user can change, and from 600 px up nothing points to the car age | US-5 AC3; plan vs screen | 2 | Fixed after the last round: both end with "Lán fæst aðeins á yngri bíl." Not re-reviewed |
+| The general-limit message still said "Styttu lánstímann" to a car with no term at any ratio; the plan's N9 claim was too broad | N9, N4 / S1, plan vs screen | 2 | Fixed after the last round: the same no-term wording, beside the car age; the claim narrowed. "Lengdu lánstímann" kept where lower financing opens a term, as the reviewer asked. Not re-reviewed |
+| A car 20 years or older above 80% is not told the 20-year limit | N9, US-5 AC3 | 2 | Open, for human decision: the contract does not carry it |
+
+**Result after three rounds:** 4 findings remained (severity 2). Three were fixed after the last
+round without another UX review; one is open for human decision.
+
+Needs user test, from the review: whether "lengsti lánstími er 72 mánuðir, en … enginn lánstími í
+boði" reads as a general limit followed by this car's situation, not a contradiction; whether
+laptop users, who see the messages only in the results list, connect a car-age message to the
+car-age field. Still open from round 2: the down payment that gets to "80% eða lægra", and the
+two-way C1 message's length on a phone.
+
+### Term and car-age messages, display-logic round 1 — 2026-12-09
+The first `display-logic-reviewer` round on the term and car-age message change (its rounds 1–3
+of 2026-12-06 were on the move to `CarLoan.Presentation`). Fixed in the self-check "review fixes
+for the term and car-age messages":
+
+| Finding | Reference | Severity | Action |
+|---|---|---|---|
+| No test of a car with no term left above 80% while the used-car term rule fails too; the term message offered shortening, which cannot help | US-5 AC3, US-6 AC8 | 2 | Fixed: tested; the term message says the car's age leaves no term at this ratio |
+| "No term is open" sat beside the term, which cannot fix it | S8 / N6 | 2 | Fixed: beside the car age, tested from S8 |
+| Rule messages were not de-duplicated, while the markup keys them by text | contract `LoanRuleCode` | 2 | Fixed: each rule message once, tested |
+| Comment and plan item still said the contract does not tell the car-age band | contract 2026-12-06 | 1 | Fixed |
+
+### Term and car-age messages after the engine change, UX round 2 — 2026-12-09
+Round 1's fixes hold. Fixed in the self-check "review fixes for the term and car-age messages":
+
+| Finding | Rule | Severity | Action |
+|---|---|---|---|
+| A car 20 years or older above 80% was told 12 years "whatever the ratio", and could be read as no used car of 12 years or more | N9, US-5 AC3 | 2 | Fixed: the 12 years are tied to their band, and 80% or less is said to open nothing either. The 20-year limit is not stated: the contract does not carry it above the threshold (open below) |
+| Two "For human decision" items the 2026-12-06 change settled were still open; the status line did not name the change | Plan vs screen | 1 | Fixed |
+
+Needs user test, from the review: whether people work out the down payment that gets them to
+"80% eða lægra" (the messages give a ratio, not an amount); whether the two-way C1 message reads
+as two options and is not too long on a phone; whether T3's 72 and C1's 48 side by side read as
+two rules, not a contradiction; whether a car aged 12–19 at 85%, with no marker, leads people to
+the down payment rather than the term.
+
+### Term and car-age messages after the engine change, UX round 1 — 2026-12-06
+| Finding | Rule | Severity | Action |
+|---|---|---|---|
+| A used car with no term left above 80% was told no term is open, with nothing to change | US-5 AC3, N9 | 3 | Fixed: the message names the threshold, the 12-year limit and the term open at 80% or less, and sits beside the down payment (self-check "UX review fixes after the engine's term and car-age change") |
+| Past 84 months above 80% the term message said 84 though 72 applies | US-5 AC3, N9 | 2 | No display change: the engine now reports 72 with its threshold; tested |
+| The plan still called the results sticky after the one-card change | N1 / S3, plan vs screen | 1 | Fixed: the one-card change names the lines it overrides; the 1366 × 657 check is left open for the owner |
+
+### Display logic in `CarLoan.Presentation`, display-logic review rounds 1–3 — 2026-12-06
+Three rounds, each one's findings fixed test first; what each fixed is in the self-checks
+"display-logic review fixes", rounds 1 to 3, above. Severities were not recorded at the time.
+Round 3's fixes ended the three rounds the stop rule allows for the move. The term and car-age
+message change that followed has its own rounds, above.
 
 ### Narrower inputs, no payment bar, new slider ends, round 2 — 2026-11-26
 No findings.
@@ -943,7 +1403,8 @@ another review. Two of the five review runs stalled with no report and were run 
 
 ### Down payment slider ends, engine review — 2026-11-26
 
-The engine part of US-6 AC6 as changed on 2026-11-26: `CalculateDownPaymentSliderEnds`.
+The engine part of US-6 AC6 as changed on 2026-11-26: `CalculateDownPaymentSliderEnds` (replaced
+on 2026-12-06 by `GetLenderLimits` and `IsValidPurchasePrice`).
 
 | Round | Finding | Sev | Action |
 |---|---|---|---|
@@ -959,8 +1420,26 @@ another review. The reviewer suggested two guardrails, not acted on: a public-AP
 
 ## For human decision
 
+- **The combined-years limit at 80% or less, for a car too old at any ratio (UX round 2,
+  2026-12-09, severity 2, N9 / US-5 AC3).** Above 80%, a car 20 years or older is told the 12
+  years of its band and that 80% or less opens nothing either, but not why: the limit there is 20
+  years (C2), and `CarAge` carries only the failing band's `MaximumCombinedYears`. Stating the 20
+  needs the contract to carry the combined-years limit at or below the threshold; the UI does not
+  supply the number. Left as it is until the owner decides whether the contract gains it.
+
+- **Two contract gaps found moving the display logic (2026-12-06). Both settled the same day.**
+  1. **Decided by the owner:** the status line "Stenst lánareglur Lykils" keeps the lender's name
+     written out in the genitive, in the wording. As raised: the line needs the genitive, and the
+     contract's `LenderName` is the nominative ("Lykill").
+  2. **Resolved by the contract:** the engine gained `OffersFeeDiscount(vehicleCategory)`, and the
+     amount-saved row follows it (self-check above). As raised: the fee's discount flag came only
+     with an origination fee, so with no fee (a term past the schedule, an input error, an empty
+     field) it could not say whether the row shows, while US-2 AC2 shows it for V2 and V3 always.
+
 - **The term limit a used car above 80% is told (UX review of the term message, 2026-11-22,
-  severity 2, AC US-5 AC3 / N9).** Typed past 84 months, a used car above 80% financing is told
+  severity 2, AC US-5 AC3 / N9). Settled 2026-12-06 by the contract:** `MaximumLoanPeriod` now
+  reports the limit that applies to the loan, so the term message says 72 with its 80% (self-check
+  "UX review fixes after the engine's term and car-age change"). As first raised: typed past 84 months, a used car above 80% financing is told
   "Lengsti lánstími er 84 mánuðir" by the term rule and "Lykill veitir lán til að hámarki 84
   mánaða" by the payment area, while the limit that applies to it is 72 (T3), as the slider marker
   shows. Shortening to 84 brings the T3 message and a second change. The cause is in the engine:
@@ -971,7 +1450,10 @@ another review. The reviewer suggested two guardrails, not acted on: a public-AP
 
 - **UX review round 1, contract gaps.** Two fixes need the API contract to carry more, which
   the UI skill says to raise rather than work around:
-  1. A `CarAge` failure should say which band it is in (above the used-car threshold or not), so
+  1. **Settled 2026-12-06 by the contract:** `CarAge` carries
+     `MaximumLoanPeriodMonthsWithinThreshold` exactly when the ratio is above the threshold, and the
+     car-age messages use it (self-checks of 2026-12-06). As first raised: a `CarAge` failure should
+     say which band it is in (above the used-car threshold or not), so
      the message can name the 80% threshold and offer "raise the down payment" in the C1 band
      only. Comparing the ratio to the threshold in the UI would be eligibility logic.
   2. **Settled 2026-11-15:** the owner chose to keep the share, and the contract gained

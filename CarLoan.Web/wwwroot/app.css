@@ -162,9 +162,6 @@ button:focus-visible {
     top: 1rem;
 }
 
-/* ---------- Page frame ---------- */
-
-/* No banner: the header only holds the theme toggle, on the page's own background. */
 .site-header-inner {
     max-width: 72rem;
     margin: 0 auto;
@@ -175,7 +172,6 @@ button:focus-visible {
     flex-wrap: wrap;
 }
 
-/* The theme choice: a quiet toggle at the end of the header (N3/S7: the visitor decides). */
 .theme-toggle {
     margin-left: auto;
     display: inline-flex;
@@ -227,7 +223,6 @@ button:focus-visible {
     font-size: 0.875rem;
 }
 
-/* The question above the vehicle choices. */
 .page-intro {
     display: flex;
     flex-direction: column;
@@ -279,8 +274,6 @@ button:focus-visible {
     }
 }
 
-/* ---------- Layout: inputs on one side, results on the other ---------- */
-
 /* One card holds the inputs and the results. The inputs column is narrow, at most 22rem and at
    most half the card, so the results stay beside it down to 600 px. 22rem is the narrowest column
    where a field's label, hint and input box still share one row. A quiet line splits the two, and
@@ -303,8 +296,7 @@ button:focus-visible {
     border-left: 1px solid var(--border);
 }
 
-/* The inputs; the two groups are split by a quiet line. The column's width, not the window's,
-   decides where a field's status line sits. */
+/* The column's width, not the window's, decides where a field's status line sits. */
 .inputs {
     padding: 1rem 1.5rem 0.75rem;
     container-type: inline-size;
@@ -315,8 +307,6 @@ button:focus-visible {
     padding-top: 0.6rem;
     border-top: 1px solid var(--border);
 }
-
-/* ---------- Fields ---------- */
 
 .field {
     margin: 0 -0.75rem;
@@ -406,8 +396,7 @@ button:focus-visible {
     color: var(--text-muted);
 }
 
-/* The line under a field: the status, and on a slider its end labels either side. It sits below
-   the slider, so nothing here can move a slider while it is dragged (S7). */
+/* Below the slider, so nothing here can move a slider while it is dragged (S7). */
 .field-meta {
     min-height: 1.35rem;
     margin-top: 0.2rem;
@@ -500,8 +489,6 @@ button:focus-visible {
     border-radius: var(--radius-small);
 }
 
-/* ---------- Sliders ---------- */
-
 .slider {
     position: relative;
     margin-top: 0.15rem;
@@ -539,7 +526,8 @@ button:focus-visible {
 }
 
 /* With a marker, the track past the longest allowed term is shaded, and a term set past it
-   fills amber from the marker on, so the slider shows the limit was crossed. */
+   fills amber from the marker on, so the slider shows the limit was crossed. The gradient has hard
+   stops: flat bands of the main colour and the track colour, never a blend. */
 .slider--marked {
     --allowed-at: min(var(--fill-at), var(--limit-at));
     --marked-track: linear-gradient(to right,
@@ -549,9 +537,7 @@ button:focus-visible {
         var(--limit-tint) var(--limit-at));
 }
 
-.slider--marked /* The track "gradients" have hard stops: flat bands of the main colour and the track colour,
-   never a blend. */
-.slider-input::-webkit-slider-runnable-track {
+.slider--marked .slider-input::-webkit-slider-runnable-track {
     background: var(--marked-track);
 }
 
@@ -647,8 +633,6 @@ button:focus-visible {
     pointer-events: none;
 }
 
-/* ---------- Segmented choices ---------- */
-
 .choice {
     margin: 0 0 0.6rem;
     padding: 0;
@@ -656,7 +640,6 @@ button:focus-visible {
     min-width: 0;
 }
 
-/* Each option is its own rounded button; there is no box around the set. */
 .choice-options {
     display: flex;
     flex-wrap: wrap;
@@ -722,8 +705,6 @@ button:focus-visible {
     outline: 3px solid var(--primary);
     outline-offset: 2px;
 }
-
-/* ---------- Results ---------- */
 
 .payment {
     padding-bottom: 1.25rem;
@@ -907,14 +888,11 @@ button:focus-visible {
     padding: 0.05rem 0.5rem;
 }
 
-/* ---------- Phones: the cards stack, inputs first ---------- */
-
 @media (max-width: 600px) {
     .calculator {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* Stacked, the line between inputs and results runs across the card. */
     .results {
         border-left: 0;
         border-top: 1px solid var(--border);
@@ -955,8 +933,6 @@ button:focus-visible {
         text-align: left;
     }
 }
-
-/* ---------- Connection and error notices ---------- */
 
 #components-reconnect-modal {
     display: none;

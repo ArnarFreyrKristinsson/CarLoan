@@ -1,7 +1,7 @@
 @page "/"
 @rendermode InteractiveServer
 @implements IDisposable
-@inject IMultiLenderLoanApplicationService Engine
+@inject CalculatorScreen Screen
 
 <PageTitle>Reiknivél fyrir bílalán · Lykill</PageTitle>
 
@@ -11,10 +11,10 @@
 
 <div class="vehicle-choices">
     <SegmentedChoice TValue="RequestedVehicleCategory" Name="vehicle-category" Legend="Tegund bíls"
-                     Options="_vehicleCategories" Value="_category" ValueChanged="OnCategoryChanged" />
+                     Options="_vehicleCategories" Value="Screen.Category" ValueChanged="Screen.ChooseCategory" />
 
     <SegmentedChoice TValue="RequestedCarCondition" Name="car-condition" Legend="Nýr eða notaður"
-                     Options="_conditions" Value="_condition" ValueChanged="OnConditionChanged" />
+                     Options="_conditions" Value="Screen.Condition" ValueChanged="Screen.ChooseCondition" />
 </div>
 
 <div class="calculator">
@@ -22,51 +22,42 @@
         <h2 id="inputs-title" class="visually-hidden">Forsendur</h2>
 
         <div class="group">
-            @if (_condition == RequestedCarCondition.Used)
+            @if (Screen.ShowsCarAge)
             {
-                <SliderField Id="car-age" Label="@Labels.CarAge" Unit="ár" FormatValue="Years" MaxDigits="CarAgeDigits"
-                             ShowSlider="false" Value="_carAge" OnCommit="OnCarAgeCommitted"
-                             Hint="Í heilum árum." ReservesHintSpace="true" />
+                <SliderField Id="car-age" Label="@Labels.CarAge" Unit="ár" FormatValue="IcelandicFormat.Years"
+                             Typing="TypingRules.For(InputField.CarAge)" Value="Screen.CarAge" OnCommit="Screen.CommitCarAge"
+                             Hint="Í heilum árum." ReservesHintSpace="true"
+                             Message="@Screen.Results.InputErrorFor(InputField.CarAge)?.Text"
+                             RuleNotes="Screen.Results.MessagesFor(InputField.CarAge)" />
             }
 
-            <SliderField Id="purchase-price" Label="@Labels.PurchasePrice" Unit="kr." FormatValue="IcelandicFormat.Krona" IsAmount="true"
-                         MaxDigits="AmountDigits" Min="PriceSliderMin" Max="PriceSliderMax" Step="PriceSliderStep"
-                         Value="_price" OnCommit="OnPriceCommitted" Message="@FieldMessage(nameof(LoanRequest.PurchasePrice))" />
+            <SliderField Id="purchase-price" Label="@Labels.PurchasePrice" Unit="kr." FormatValue="IcelandicFormat.Krona"
+                         Typing="TypingRules.For(InputField.PurchasePrice)" Range="Screen.PriceSlider"
+                         Value="Screen.Price" OnCommit="OnPriceCommitted"
+                         Message="@Screen.Results.InputErrorFor(InputField.PurchasePrice)?.Text" />
         </div>
 
         <div class="group">
-            <SliderField Id="down-payment" Label="@Labels.DownPayment" Unit="kr." FormatValue="IcelandicFormat.Krona" IsAmount="true"
-                         MaxDigits="AmountDigits" Min="_downPaymentSlider.Minimum" Max="@(_downPaymentSlider.Maximum ?? _downPaymentSlider.Minimum)"
-                         Step="DownPaymentSliderEnds.Step" SliderDisabled="@(_downPaymentSlider.Maximum is null)"
-                         Value="_downPayment" OnCommit="OnDownPaymentCommitted"
-                         Hint="@DownPaymentShare" ReservesHintSpace="true" Notice="@_downPaymentNotice" Highlighted="_downPaymentHighlighted"
-                         RuleNotes="@_view.MessagesFor(InputField.DownPayment)" />
+            <SliderField Id="down-payment" Label="@Labels.DownPayment" Unit="kr." FormatValue="IcelandicFormat.Krona"
+                         Typing="TypingRules.For(InputField.DownPayment)" Range="Screen.DownPaymentSlider"
+                         Value="Screen.DownPayment" OnCommit="OnDownPaymentCommitted"
+                         Hint="@Screen.DownPaymentShareHint" ReservesHintSpace="true" Notice="@_downPaymentNotice" Highlighted="_downPaymentHighlighted"
+                         Message="@Screen.Results.InputErrorFor(InputField.DownPayment)?.Text"
+                         RuleNotes="Screen.Results.MessagesFor(InputField.DownPayment)" />
 
-            <SliderField Id="term" Label="@Labels.Term" Unit="mán." FormatValue="MonthsShort" MaxDigits="TermDigits"
-                         Min="TermSliderMin" Max="TermSliderMax" Step="1"
-                         Value="_term" OnCommit="OnTermCommitted" Message="@FieldMessage(nameof(LoanRequest.LoanPeriodInMonths))"
-                         MarkerValue="TermMarker" MarkerLabel="@TermMarkerLabel" ReservesMarkerSpace="true"
-                         RuleNotes="@_view.MessagesFor(InputField.Term)" />
+            <SliderField Id="term" Label="@Labels.Term" Unit="mán." FormatValue="IcelandicFormat.MonthsShort"
+                         Typing="TypingRules.For(InputField.Term)" Range="Screen.TermSlider"
+                         Value="Screen.Term" OnCommit="Screen.CommitTerm"
+                         Message="@Screen.Results.InputErrorFor(InputField.Term)?.Text"
+                         Marker="Screen.TermMarker" ReservesMarkerSpace="true"
+                         RuleNotes="Screen.Results.MessagesFor(InputField.Term)" />
         </div>
     </section>
 
-    <ResultsPanel View="_view" />
+    <ResultsPanel View="Screen.Results" />
 </div>
 
 @code {
-    // Slider ends from US-6 AC5 and AC7, and the step sizes settled in docs/ui-plans/loan-calculator.md.
-    // The down payment slider's ends and step are the engine's (US-6 AC6).
-    private const decimal PriceSliderMin = 900_000m;
-    private const decimal PriceSliderMax = 30_000_000m;
-    private const decimal PriceSliderStep = 50_000m;
-    private const int TermSliderMin = 6;
-    private const int TermSliderMax = 84;
-
-    // Field lengths: no more digits than the engine's input bounds need (N5).
-    private static readonly int AmountDigits = LoanRequestValidator.MaximumPurchasePrice.ToString(System.Globalization.CultureInfo.InvariantCulture).Length;
-    private static readonly int TermDigits = LoanRequestValidator.MaximumLoanPeriodInMonths.ToString(System.Globalization.CultureInfo.InvariantCulture).Length;
-    private const int CarAgeDigits = 2;
-
     private static readonly TimeSpan _highlightTime = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan _noticeTime = TimeSpan.FromSeconds(5);
 
@@ -83,169 +74,33 @@
         new(RequestedCarCondition.Used, "Notaður")
     ];
 
-    // The starting state of US-1 AC4.
-    private RequestedVehicleCategory _category = RequestedVehicleCategory.ElectricOrHydrogen;
-    private RequestedCarCondition _condition = RequestedCarCondition.New;
-    private decimal? _price = 5_000_000m;
-    private decimal? _downPayment = 1_000_000m;
-    private decimal? _term = 60m;
-
-    // Kept while the car is new, so switching back to used restores it (US-4 AC4).
-    private decimal? _carAge;
-
-    // The down payment the user set. A lower price cuts the down payment to the price; this is
-    // what comes back when the price rises again (US-6 AC14, settled by human decision).
-    private decimal? _chosenDownPayment = 1_000_000m;
-
-    private LoanEvaluationOutcome? _outcome;
-    private ResultView _view = default!;
-
-    // The figures the price and down payment decide alone, so the down payment's share stays
-    // while another field is empty or has an error (docs/api-contract.md, CalculateLoanFigures).
-    private LoanFigures? _amountFigures;
-
-    // The down payment slider's ends for the current price; no top end disables it (US-6 AC6).
-    private DownPaymentSliderEnds _downPaymentSlider = default!;
-
     private bool _downPaymentHighlighted;
     private string? _downPaymentNotice;
     private CancellationTokenSource? _highlight;
 
-    protected override void OnInitialized() => Evaluate();
+    private void OnPriceCommitted(FieldCommit commit) => Apply(Screen.CommitPrice(commit));
 
-    private void OnCategoryChanged(RequestedVehicleCategory category)
+    private void OnDownPaymentCommitted(FieldCommit commit) => Apply(Screen.CommitDownPayment(commit));
+
+    private void Apply(NoticeChange change)
     {
-        _category = category;
-        Evaluate();
-    }
-
-    private void OnConditionChanged(RequestedCarCondition condition)
-    {
-        _condition = condition;
-        Evaluate();
-    }
-
-    private void OnCarAgeCommitted(FieldCommit commit)
-    {
-        _carAge = commit.Value;
-        Evaluate();
-    }
-
-    private void OnPriceCommitted(FieldCommit commit)
-    {
-        _price = commit.Value;
-
-        // A typed price only cuts the down payment once the user leaves the field, so a
-        // half-typed price never takes their down payment with it.
-        if (commit.Source != CommitSource.TypingPause)
-            FitDownPaymentToPrice();
-
-        Evaluate();
-    }
-
-    private void OnDownPaymentCommitted(FieldCommit commit)
-    {
-        // The user has set it now, so a note about a change the screen made no longer applies.
-        ClearDownPaymentChange();
-
-        _downPayment = commit.Value;
-        _chosenDownPayment = commit.Value;
-
-        // US-6 AC15: a typed down payment above the price comes down to it when the user leaves the field.
-        if (commit.Source == CommitSource.LeftField && _price is decimal price && commit.Value > price)
+        switch (change.Action)
         {
-            _downPayment = price;
-            _chosenDownPayment = price;
-            ShowDownPaymentChange("Útborgunin var lækkuð niður í kaupverðið.");
+            case NoticeAction.Show:
+                ShowDownPaymentChange(change.Notice!);
+                break;
+            case NoticeAction.Clear:
+                ClearDownPaymentChange();
+                break;
         }
-
-        Evaluate();
     }
 
-    private void OnTermCommitted(FieldCommit commit)
-    {
-        _term = commit.Value;
-        Evaluate();
-    }
-
-    private void FitDownPaymentToPrice()
-    {
-        if (_price is not decimal price || _chosenDownPayment is not decimal chosen)
-            return;
-
-        decimal fitted = Math.Min(chosen, price);
-        if (fitted == _downPayment)
-            return;
-
-        bool lowered = _downPayment is decimal current && fitted < current;
-        _downPayment = fitted;
-        ShowDownPaymentChange(
-            lowered ? "Útborgunin var lækkuð niður í kaupverðið."
-            : fitted == chosen ? "Útborgunin er aftur sú sem þú valdir."
-            : "Útborgunin var hækkuð með kaupverðinu.");
-    }
-
-    private void Evaluate()
-    {
-        string? missing = MissingInputPrompt();
-
-        _outcome = missing is null
-            ? Engine.EvaluateLoanRequest(new LoanRequest(
-                _price!.Value,
-                _downPayment!.Value,
-                (int)_term!.Value,
-                _condition,
-                _category,
-                _condition == RequestedCarCondition.Used ? (int)_carAge!.Value : 0))
-            : null;
-
-        _view = ResultView.From(_outcome, missing, _category != RequestedVehicleCategory.PetrolOrDiesel);
-
-        // An empty down payment shows the share of none, as a typed 0 does (owner decision, 2026-11-15).
-        _amountFigures = _price is decimal price
-            ? Engine.CalculateLoanFigures(price, _downPayment ?? 0m)
-            : null;
-
-        _downPaymentSlider = DownPaymentSliderEnds.From(Engine, _price);
-    }
-
-    // The UI's own check stops at "filled in" (docs/api-contract.md); ranges are the engine's.
-    private string? MissingInputPrompt() =>
-        _condition == RequestedCarCondition.Used && _carAge is null ? "Sláðu inn aldur bílsins."
-        : _price is null ? "Sláðu inn kaupverð."
-        : _downPayment is null ? "Sláðu inn útborgun."
-        : _term is null ? "Sláðu inn lánstíma."
-        : null;
-
-    private string? FieldMessage(string field) =>
-        _outcome is LoanEvaluationOutcome.InvalidRequest invalid
-            ? invalid.Errors
-                .Where(error => error.Field == field && error.Kind != InputErrorKind.MustBeLessThanPurchasePrice)
-                .Select(LoanText.InputErrorMessage)
-                .FirstOrDefault()
-            : null;
-
-    private string? DownPaymentShare =>
-        _amountFigures is LoanFigures loan ? $"{IcelandicFormat.Ratio(ShownShare.DownPaymentShare(loan))} af kaupverði" : null;
-
-    // US-6 AC8: mark the longest allowed term when it falls inside the slider, short of its end.
-    private decimal? TermMarker =>
-        _view.Lender?.MaximumLoanPeriodInMonths is int months && months >= TermSliderMin && months < TermSliderMax
-            ? months
-            : null;
-
-    private string? TermMarkerLabel => TermMarker is decimal months ? $"Hámark {MonthsShort(months)}" : null;
-
-    private static string MonthsShort(decimal months) => $"{IcelandicFormat.Number(months)} mán.";
-
-    private static string Years(decimal years) => $"{IcelandicFormat.Number(years)} ár";
-
-    private void ShowDownPaymentChange(string notice)
+    private void ShowDownPaymentChange(Notice notice)
     {
         ClearDownPaymentChange();
         var highlight = _highlight = new CancellationTokenSource();
 
-        _downPaymentNotice = notice;
+        _downPaymentNotice = notice.Text;
         _downPaymentHighlighted = true;
         _ = ClearDownPaymentChangeAsync(highlight.Token);
     }

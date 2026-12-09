@@ -21,6 +21,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{FACBC74C-8
 	ProjectSection(SolutionItems) = preProject
 		docs\api-contract.md = docs\api-contract.md
 		docs\architecture.md = docs\architecture.md
+		docs\coding-rules.md = docs\coding-rules.md
 		docs\ux-findings.md = docs\ux-findings.md
 		docs\ux-rules.md = docs\ux-rules.md
 	EndProjectSection
@@ -43,9 +44,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ui-plans", "ui-plans", "{84
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = ".claude", ".claude", "{07FC93F0-583F-43D3-9A6B-BCB2012762EB}"
-	ProjectSection(SolutionItems) = preProject
-		.claude\settings.local.json = .claude\settings.local.json
-	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agents", "agents", "{D175F53E-84D2-4B0A-949B-B5E1F275810D}"
 	ProjectSection(SolutionItems) = preProject
@@ -53,6 +51,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "agents", "agents", "{D175F5
 		.claude\agents\engine-reviewer.md = .claude\agents\engine-reviewer.md
 		.claude\agents\mutant-test-writer.md = .claude\agents\mutant-test-writer.md
 		.claude\agents\mutant-judge.md = .claude\agents\mutant-judge.md
+		.claude\agents\display-logic-reviewer.md = .claude\agents\display-logic-reviewer.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "skills", "skills", "{EC4D2F22-67A8-48BF-8F99-DC97621B86B0}"
@@ -94,6 +93,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{C35D5B84
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CarLoan.Web", "CarLoan.Web\CarLoan.Web.csproj", "{E38C8594-48A9-4298-9230-EB674E1F936C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CarLoan.Presentation", "CarLoan.Presentation\CarLoan.Presentation.csproj", "{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CarLoan.Presentation.Tests", "CarLoan.Presentation.Tests\CarLoan.Presentation.Tests.csproj", "{FB170A7F-0AF7-4E42-9104-07D6280615D0}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -165,6 +168,30 @@ Global
 		{E38C8594-48A9-4298-9230-EB674E1F936C}.Release|x64.Build.0 = Release|Any CPU
 		{E38C8594-48A9-4298-9230-EB674E1F936C}.Release|x86.ActiveCfg = Release|Any CPU
 		{E38C8594-48A9-4298-9230-EB674E1F936C}.Release|x86.Build.0 = Release|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Debug|x64.Build.0 = Debug|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Debug|x86.Build.0 = Debug|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Release|x64.ActiveCfg = Release|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Release|x64.Build.0 = Release|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Release|x86.ActiveCfg = Release|Any CPU
+		{9984BAF1-D37B-4840-B95E-9A9A9F2755F0}.Release|x86.Build.0 = Release|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Debug|x64.Build.0 = Debug|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Debug|x86.Build.0 = Debug|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Release|x64.ActiveCfg = Release|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Release|x64.Build.0 = Release|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Release|x86.ActiveCfg = Release|Any CPU
+		{FB170A7F-0AF7-4E42-9104-07D6280615D0}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

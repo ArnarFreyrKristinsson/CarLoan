@@ -1,0 +1,35 @@
+namespace CarLoan.Presentation;
+
+public enum MessageKind
+{
+    LoanAmountBelowMinimum,
+    LoanAmountAboveMaximum,
+    DownPaymentBelowMinimum,
+    TermBelowMinimum,
+    TermBelowMinimumWithNoTermForCar,
+    FinancingRatioAboveMaximum,
+    TermAboveMaximum,
+    TermAboveMaximumWithNoTermForCar,
+    TermAboveUsedCarMaximum,
+    TermAboveUsedCarMaximumWithNoTermLeft,
+    TermAboveUsedCarMaximumWithNoTermForCar,
+    CarAgeAllowsNoTerm,
+    CarAgeAllowsNoTermAtAnyFinancing,
+    CarAgeAllowsTermAtLowerFinancing,
+    CarAgeAllowsShorterTerm,
+    CarAgeAboveMaximum,
+    RuleNotMet,
+    NoInterestRate,
+    NoOriginationFee,
+    NotPriced,
+    PriceNotPositive,
+    PriceTooLarge,
+    NoLoan,
+    TermNotPositive,
+    TermTooLarge,
+    InvalidValue,
+    EnterCarAge,
+    EnterPrice,
+    EnterDownPayment,
+    EnterTerm
+}

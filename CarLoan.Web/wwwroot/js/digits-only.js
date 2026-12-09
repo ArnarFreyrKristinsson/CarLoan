@@ -1,6 +1,4 @@
-// Keeps a text field to digits (US-6 AC11). The thousands dots are added as the user types and
-// are ignored when the value is read. A refused keystroke or paste is never silent: a short note
-// beside the field says why (N1, N9).
+// A refused keystroke or paste is never silent: a short note beside the field says why (N1, N9).
 //
 // A paste is taken only when it reads as a whole Icelandic amount: digits, optionally grouped by
 // dots, optionally followed by a decimal comma (dropped) and "kr.". "5.000.000 kr." gives
@@ -69,8 +67,7 @@ export function attach(input, maxDigits, notices) {
         // say why the dot went, now that the field reads 75.
     });
 
-    // Where a field is long enough for thousands, the dots are put in as the user types. The
-    // caret stays after the same digit, and the server reads the text with the dots ignored.
+    // The server reads the text with the dots ignored, so grouping never changes the value.
     if (notices.groupThousands) {
         input.addEventListener('input', () => {
             if (input.readOnly) {
