@@ -95,6 +95,18 @@
                       "tests":  [
                                     "Narrow_ThrowsArgumentNullException_WhenBoundsIsNull"
                                 ]
+                  },
+                  {
+                      "key":  "f9103111c6",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Domain",
+                      "mutant":  "CarLoan.Domain/Fees/OriginationFeeCalculator.cs:45  Linq method mutation (Any() to All()):  _settings.Tiers.Any  -\u003e  _settings.Tiers.All",
+                      "files":  [
+                                    "CarLoan.Application.Tests/FeeDiscountTests.cs"
+                                ],
+                      "tests":  [
+                                    "OffersFeeDiscount_ReturnsTrue_WhenDiscountLowersOnlySomeFeeTiers"
+                                ]
                   }
               ]
 }
