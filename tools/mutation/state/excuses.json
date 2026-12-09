@@ -19,6 +19,26 @@
                       "lineHash":  "c16913a18eb068ebf3db0db8fcc41f8bdda8a11b",
                       "mutant":  "CarLoan.Domain/Pricing/LoanPricer.cs:17  Statement mutation:  ArgumentNullException.ThrowIfNull(loan);  -\u003e  ;",
                       "reason":  "the only public-API caller, MultiLenderLoanApplicationService, always passes a freshly built Loan from LoanRequestMapper.ToLoan, so loan is never null here, and a direct null still meets the rate provider\u0027s own ArgumentNullException for loan."
+                  },
+                  {
+                      "key":  "0e99f03637",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "file":  "CarLoan.Presentation/CalculatorScreen.cs",
+                      "comment":  "// Stryker disable once Statement: equivalent, because with a null engine the very next statement, new CalculatorSliders(engine), throws the same ArgumentNullException with the same parameter name \"engine\" before any state is set, so a caller sees the same exception.",
+                      "lineHash":  "bdcace7872de41dd264d111aa4ae6b92508d69a1",
+                      "mutant":  "CarLoan.Presentation/CalculatorScreen.cs:17  Statement mutation:  ArgumentNullException.ThrowIfNull(engine);  -\u003e  ;",
+                      "reason":  "with a null engine the very next statement, new CalculatorSliders(engine), throws the same ArgumentNullException with the same parameter name \"engine\" before any state is set, so a caller sees the same exception."
+                  },
+                  {
+                      "key":  "31814ae320",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "file":  "CarLoan.Presentation/TypedNumber.cs",
+                      "comment":  "// Stryker disable once String: equivalent, because the fallback only applies when text is null, and \"Stryker was here!\" has no ASCII digits, so both versions filter down to an empty digit string and Parse returns null either way.",
+                      "lineHash":  "5962cff47cce40f22254b6d4cce4d1abbf44d237",
+                      "mutant":  "CarLoan.Presentation/TypedNumber.cs:10  String mutation:  string.Empty  -\u003e  \"Stryker was here!\"",
+                      "reason":  "the fallback only applies when text is null, and \"Stryker was here!\" has no ASCII digits, so both versions filter down to an empty digit string and Parse returns null either way."
                   }
               ]
 }

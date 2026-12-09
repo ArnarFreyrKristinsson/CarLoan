@@ -52,6 +52,13 @@ public class ResultViewTests
         ResultView.For(Declined(CarAgeFailure(), longestTerm: null), FeeDiscountOffered).RuleMessages
             .Select(message => (message.Limit, message.Basis)).Should().Equal(("12 ár", (string?)null));
 
+    // US-5 AC3: the message states the limit that applies. Only the formatted figure is checked:
+    // MaximumCombinedYears 12 is written as "12 ár".
+    [Fact]
+    public void For_StatesCombinedAgeLimitInMessage_WhenCarAgeFailsAndNoRuleLimitsTerm() =>
+        ResultView.For(Declined(CarAgeFailure(), longestTerm: null), FeeDiscountOffered).RuleMessages
+            .Single().Text.Should().Contain("12 ár");
+
     [Fact]
     public void For_SaysRuleNotMetBesideNoInput_WhenRuleCodeUnknown()
     {

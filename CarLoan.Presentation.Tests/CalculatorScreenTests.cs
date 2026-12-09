@@ -104,6 +104,26 @@ public class CalculatorScreenTests
         screen.Results.State.Should().Be(PaymentState.Available);
     }
 
+    // US-4 AC5, US-6 AC2, US-5 AC6–AC7, at C2's exact edge: the reference example is used and
+    // financed at 80% (C2's band) over 84 months = 7 years, so C2 (carAge + 7 ≤ 20) holds up to a
+    // 13-year-old car (13 + 7 = 20) and fails at 14 (14 + 7 = 21). A changed car age is the last
+    // input committed, so the results must follow it with nothing else changed.
+
+    [Theory]
+    [InlineData(5, 13, PaymentState.Available)]
+    [InlineData(5, 14, PaymentState.NotOnTheseTerms)]
+    [InlineData(15, 13, PaymentState.Available)]
+    public void CommitCarAge_UpdatesResults_WhenCarAgeCrossesUsedCarLimit(int startingAge, int committedAge, PaymentState expected)
+    {
+        var screen = With(condition: RequestedCarCondition.Used, carAge: startingAge, price: 5_000_000, downPayment: 1_000_000, term: 84);
+
+        screen.CommitCarAge(Slid(committedAge));
+
+        screen.Results.State.Should().Be(expected);
+        MessageKind[] expectedKinds = expected == PaymentState.Available ? [] : [MessageKind.CarAgeAllowsShorterTerm];
+        screen.Results.RuleMessages.Select(message => message.Kind).Should().Equal(expectedKinds);
+    }
+
     // Story review settlement 8: no car age on the first switch to used; the results ask for it.
 
     [Fact]
@@ -640,6 +660,12 @@ public class CalculatorScreenTests
     public void Results_NotesNoPaymentFee_WhenNoPaymentShown() =>
         With(term: 85).Results.PaymentFeeNote.Should().BeNull();
 
+    // US-2 AC7: the statement beside the payment gives the fee's amount, and on screen the fee
+    // shows only inside it. P6: 120 kr. per instalment by direct debit, written as an amount in kr.
+    [Fact]
+    public void Results_NotesPaymentFeeAmount_WhenPaymentShown() =>
+        Starting().Results.PaymentFeeNote.Should().Contain("120 kr.");
+
     // US-2 AC4, AC7: the reference example's payment includes the 120 kr. payment fee (P6).
 
     [Fact]
@@ -707,6 +733,19 @@ public class CalculatorScreenTests
     [Fact]
     public void DownPaymentShareHint_IsNotShown_WhenNoShare() =>
         With(price: null).DownPaymentShareHint.Should().BeNull();
+
+    // US-6 AC4: the down payment is shown as a percentage of the price, and the hint is where the
+    // screen shows it. Starting values 5.000.000 kr. price, 1.000.000 kr. down: financing ratio
+    // 4.000.000 / 5.000.000 = 80,0%, so the share is 100 − 80,0 = 20,0% (Language and display 5).
+    [Fact]
+    public void DownPaymentShareHint_ShowsShareOfPrice_WhenShareShown() =>
+        Starting().DownPaymentShareHint.Should().Contain("20,0%");
+
+    // US-6 AC4 with Language and display 4–5: 2.000.000 / 3.000.000 = 66,67% rounds up to 66,7%,
+    // so the share shown is 100 − 66,7 = 33,3%.
+    [Fact]
+    public void DownPaymentShareHint_ShowsShareRoundedDown_WhenShareHasMoreDecimals() =>
+        With(price: 3_000_000, downPayment: 1_000_000).DownPaymentShareHint.Should().Contain("33,3%");
 
     // Financing ratio in the figures, rounded up (Language and display 4)
 
@@ -872,6 +911,19 @@ public class CalculatorScreenTests
         change.Notice!.Kind.Should().Be(NoticeKind.DownPaymentLoweredToPrice);
     }
 
+    // US-6 AC14 with N1, as the plan verifies it (ui-plans/loan-calculator.md): price slider to
+    // 900.000 under a 1.000.000 down payment, the down payment drops to 900.000 "with a note".
+    // A blank note is no note. Presence only; the wording is not asserted.
+    [Fact]
+    public void CommitPrice_ShowsNonBlankNotice_WhenPriceLowersDownPayment()
+    {
+        var screen = With(price: 5_000_000, downPayment: 1_000_000);
+
+        var change = screen.CommitPrice(Slid(900_000));
+
+        change.Notice!.Text.Should().NotBeNullOrWhiteSpace();
+    }
+
     [Fact]
     public void CommitPrice_RestoresChosenDownPaymentWithNotice_WhenPriceRisesAboveIt()
     {
@@ -896,6 +948,21 @@ public class CalculatorScreenTests
         screen.DownPayment.Should().Be(950_000m);
         change.Action.Should().Be(NoticeAction.Show);
         change.Notice!.Kind.Should().Be(NoticeKind.DownPaymentRaisedWithPrice);
+    }
+
+    // US-6 AC14 with story review settlement 6 and N1/S3 (ui-plans/loan-calculator.md): a
+    // system-made change to the down payment gets "a note [that] says why". Price 900.000 cut a
+    // 1.000.000 down payment to 900.000; price 950.000 raises it to 950.000, still below the
+    // chosen 1.000.000. A blank note is no note. Presence only; the wording is not asserted.
+    [Fact]
+    public void CommitPrice_ShowsNonBlankNotice_WhenPriceRaisesDownPaymentBelowChosen()
+    {
+        var screen = With(price: 5_000_000, downPayment: 1_000_000);
+        screen.CommitPrice(Slid(900_000));
+
+        var change = screen.CommitPrice(Slid(950_000));
+
+        change.Notice!.Text.Should().NotBeNullOrWhiteSpace();
     }
 
     [Fact]

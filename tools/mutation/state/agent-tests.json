@@ -107,6 +107,128 @@
                       "tests":  [
                                     "OffersFeeDiscount_ReturnsTrue_WhenDiscountLowersOnlySomeFeeTiers"
                                 ]
+                  },
+                  {
+                      "key":  "206325d07c",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/CalculatorScreen.cs:79  Statement mutation:  Evaluate();  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/CalculatorScreenTests.cs"
+                                ],
+                      "tests":  [
+                                    "CommitCarAge_UpdatesResults_WhenCarAgeCrossesUsedCarLimit"
+                                ]
+                  },
+                  {
+                      "key":  "2d405fa7c0",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/FieldEditor.cs:28  String mutation:  string.Empty  -\u003e  \"Stryker was here!\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/FieldEditorTests.cs"
+                                ],
+                      "tests":  [
+                                    "Type_LeavesFieldEmpty_WhenInputSentNoValue"
+                                ]
+                  },
+                  {
+                      "key":  "5056c3eaae",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/FieldEditor.cs:10  String mutation:  string.Empty  -\u003e  \"Stryker was here!\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/FieldEditorTests.cs"
+                                ],
+                      "tests":  [
+                                    "Text_IsEmpty_WhenNoValueShownYet",
+                                    "Slide_LeavesFieldEmpty_WhenSliderSentNoNumberBeforeAnyValue"
+                                ]
+                  },
+                  {
+                      "key":  "88f4706cc2",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/IcelandicFormat.cs:20  String mutation:  \"0.##\"  -\u003e  \"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/IcelandicFormatTests.cs"
+                                ],
+                      "tests":  [
+                                    "Limit_ShowsNoTrailingZeros_WhenLimitCarriesDecimalPlaces"
+                                ]
+                  },
+                  {
+                      "key":  "8b0383d43a",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:44  String mutation:  $\"{CarAgeLimit(limit)} Styttu lánstímann.\"  -\u003e  $\"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/ResultViewTests.cs"
+                                ],
+                      "tests":  [
+                                    "For_StatesCombinedAgeLimitInMessage_WhenCarAgeFailsAndNoRuleLimitsTerm"
+                                ]
+                  },
+                  {
+                      "key":  "3903681a95",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:70  String mutation:  $\"Með greiðslugjaldi, {paymentFee} á hverjum gjalddaga (beingreiðsla).\"  -\u003e  $\"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/CalculatorScreenTests.cs"
+                                ],
+                      "tests":  [
+                                    "Results_NotesPaymentFeeAmount_WhenPaymentShown"
+                                ]
+                  },
+                  {
+                      "key":  "ce380958f1",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:76  String mutation:  $\"{share} af kaupverði\"  -\u003e  $\"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/CalculatorScreenTests.cs"
+                                ],
+                      "tests":  [
+                                    "DownPaymentShareHint_ShowsShareOfPrice_WhenShareShown",
+                                    "DownPaymentShareHint_ShowsShareRoundedDown_WhenShareHasMoreDecimals"
+                                ]
+                  },
+                  {
+                      "key":  "ef392ee3b6",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:8  String mutation:  \"Aðeins heilar tölur, án kommu.\"  -\u003e  \"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/TypingRulesTests.cs"
+                                ],
+                      "tests":  [
+                                    "Refusals_AreNeverSilent_WhenKeystrokeRefused"
+                                ]
+                  },
+                  {
+                      "key":  "69191c8f24",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:13  String mutation:  \"Útborgunin var lækkuð niður í kaupverðið.\"  -\u003e  \"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/CalculatorScreenTests.cs"
+                                ],
+                      "tests":  [
+                                    "CommitPrice_ShowsNonBlankNotice_WhenPriceLowersDownPayment"
+                                ]
+                  },
+                  {
+                      "key":  "cf11fe8b0e",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:15  String mutation:  \"Útborgunin var hækkuð með kaupverðinu.\"  -\u003e  \"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/CalculatorScreenTests.cs"
+                                ],
+                      "tests":  [
+                                    "CommitPrice_ShowsNonBlankNotice_WhenPriceRaisesDownPaymentBelowChosen"
+                                ]
                   }
               ]
 }

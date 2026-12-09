@@ -1,5 +1,137 @@
 {
     "items":  [
-
+                  {
+                      "key":  "fe867ab860",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:45  String mutation:  $\"{lenderName} lánar ekki á þessum kjörum.\"  -\u003e  $\"\"",
+                      "reason":  "the judge was unsure. The only visible change is the Text of the RuleNotMet message (\"\" instead of \"{lenderName} lánar ekki á þessum kjörum.\"). Kind, Field, Limit and Distinct grouping stay the same. That is wording only, and it shows up only for a rule code outside the enum."
+                  },
+                  {
+                      "key":  "cb815de270",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:52  String mutation:  $\"{lenderName} verðleggur ekki lán á þessum kjörum.\"  -\u003e  $\"\"",
+                      "reason":  "the judge was unsure. Only ScreenMessage.Text changes, to \"\" for an unknown PricingGapCode (NotPriced); kind, field and limit stay the same, so the only visible effect is wording and the mutant is parked."
+                  },
+                  {
+                      "key":  "8ebd7bb40d",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:58  String mutation:  \"Kaupverðið er of hátt. Lækkaðu kaupverðið.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. The only visible effect is the PriceTooLarge message text going blank. Kind, Field and Limit stay the same, Distinct still tells messages apart by Kind, and rendering checks for null, not empty. A pure wording change, so it is parked."
+                  },
+                  {
+                      "key":  "c67670f88b",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:59  String mutation:  \"Útborgunin nær yfir allt kaupverðið, svo það er ekkert lán.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. Only the NoLoan message text changes (to empty); Kind, Field, the reasons list and Distinct() all behave the same because ScreenMessage records compare Kind too, so the only visible difference is wording."
+                  },
+                  {
+                      "key":  "fc2913acb8",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:61  String mutation:  \"Lánstíminn er of langur. Styttu lánstímann.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. Only the text of the TermTooLarge message changes, to an empty string. Its Kind, Field and Limit stay the same, and display logic never branches on Text, so the only visible effect is wording, which no test may assert on."
+                  },
+                  {
+                      "key":  "4efda5e806",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:62  String mutation:  \"Sláðu inn aldur bílsins.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. Only the wording of the EnterCarAge prompt changes (Kind, Field and state stay the same, and no logic branches on the text), so this is a wording-only mutant and is parked."
+                  },
+                  {
+                      "key":  "d269d5eb78",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:63  String mutation:  \"Sláðu inn kaupverð.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. The only visible effect is the text of the EnterPrice prompt in ResultView.AwaitingInput: kind, field and state stay the same and nothing branches on Text, so this is a wording-only change and is parked."
+                  },
+                  {
+                      "key":  "ad0abbaf47",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:64  String mutation:  \"Sláðu inn útborgun.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. The only change is the prompt\u0027s Text for EnterDownPayment, which becomes empty. Its Kind, Field, state and placement stay the same, and no logic branches or dedupes on that text, so this is wording only and is parked."
+                  },
+                  {
+                      "key":  "726fa4ebbf",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:65  String mutation:  \"Sláðu inn lánstíma.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. Only Prompt.Text changes, to empty. Kind stays EnterTerm, the Prompt stays set and no display logic branches on the text, so the one visible difference is wording."
+                  },
+                  {
+                      "key":  "cc85d10b98",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:66  String mutation:  \"Athugaðu þetta gildi.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. Only the text of the InvalidValue fallback message changes, and only to empty. Kind, field and the Distinct de-duplication come out the same in both versions, so the sole visible effect is wording, which is parked."
+                  },
+                  {
+                      "key":  "a1e8125615",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:7  String mutation:  \"Aðeins tölustafir.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. Only the text of the DigitsOnly notice changes. Its Kind stays DigitsOnly, and the Text only goes to digits-only.js to be shown, so the sole visible effect is the wording (here, empty). That gets parked as wording."
+                  },
+                  {
+                      "key":  "8814a104d9",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:9  String mutation:  \"Punktarnir bætast við sjálfkrafa.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. The mutant empties the DotsAreAdded note, so a dot typed in a krónur field is refused with no note shown (digits-only.js, N1/N9). Whether a missing note is a wording change or a different message shown is unclear, so this is parked."
+                  },
+                  {
+                      "key":  "bbbe9260ef",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:10  String mutation:  \"Þetta er ekki tala. Dæmi: 4.500.000\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. The mutant only blanks the Text of the PasteNotAnAmount notice. TypingRules still picks the same NoticeKind for every field, so the only difference a caller can see is the notices wording, which no test may assert on."
+                  },
+                  {
+                      "key":  "860cde710a",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:11  String mutation:  \"Þetta er ekki tala. Sláðu inn heila tölu.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. Only the Text of the PasteNotAWholeNumber notice changes, to an empty string. TypingRules still picks the same NoticeKind for Term and CarAge, so the only visible effect is the refusal wording passed to digits-only.js, and wording is parked."
+                  },
+                  {
+                      "key":  "ad7eee7cce",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:12  String mutation:  \"Of margir tölustafir fyrir þennan reit.\"  -\u003e  \"\"",
+                      "reason":  "judged killable, but not killed with the hint: TypingRules.For(InputField.CarAge).TooManyDigits.Text is a non-empty note in the real code and \"\" in the mutant, so typing a third digit is refused silently, the fault fixed in loan-calculator.md (N1/S3, N4/S1)."
+                  },
+                  {
+                      "key":  "e2165b6ee6",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:14  String mutation:  \"Útborgunin er aftur sú sem þú valdir.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. Notice.Kind stays DownPaymentBackToChosen and only Notice.Text changes, so the sole visible effect is the note\u0027s wording (it goes blank); wording mutants are parked as Unsure."
+                  },
+                  {
+                      "key":  "726de84cba",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/ResultView.cs:86  Linq method mutation (Single() to SingleOrDefault()):  evaluated.Lenders.Single  -\u003e  evaluated.Lenders.SingleOrDefault",
+                      "reason":  "the judge was unsure. The two differ only on an Evaluated outcome with zero lenders: Single throws InvalidOperationException, the mutant throws NullReferenceException at lender.ValidationResults. Whether a single-lender screen ever gets zero lenders as valid input is unspecified."
+                  },
+                  {
+                      "key":  "f6926f9fb0",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/CalculatorScreen.cs:51  Equality mutation:  months \u003c TermSlider.Minimum  -\u003e  months \u003c= TermSlider.Minimum",
+                      "reason":  "judged equivalent, but the comment covered 5 mutant(s) instead of this one alone, so it was removed: Lykill\u0027s engine only ever reports a longest term of 72, 84 or whole years (12·n from the car-age cap), so it can never equal the 6-month slider minimum and months == TermSlider.Minimum is unreachable."
+                  },
+                  {
+                      "key":  "6cce8b5c5e",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/CalculatorScreen.cs:131  Equality mutation:  fitted \u003c current  -\u003e  fitted \u003c= current",
+                      "reason":  "judged equivalent, but the comment covered 3 mutant(s) instead of this one alone, so it was removed: the guard `fitted == DownPayment` two lines above returns early whenever fitted equals current, so `fitted == current` can never hold at this point and `\u003c` and `\u003c=` always agree."
+                  }
               ]
 }

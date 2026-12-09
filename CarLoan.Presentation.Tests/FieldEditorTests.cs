@@ -27,6 +27,28 @@ public class FieldEditorTests
         editor.Text.Should().BeEmpty();
     }
 
+    // US-6 AC1: the typed input is kept in sync with the value. A field that has been given no
+    // value holds no value, so it shows nothing, as Show(null) does.
+    [Fact]
+    public void Text_IsEmpty_WhenNoValueShownYet()
+    {
+        var editor = new FieldEditor();
+
+        editor.Text.Should().BeEmpty();
+    }
+
+    // US-6 AC1: a slider event that carries no number changes nothing, so a field that has been
+    // given no value still shows nothing.
+    [Fact]
+    public void Slide_LeavesFieldEmpty_WhenSliderSentNoNumberBeforeAnyValue()
+    {
+        var editor = new FieldEditor();
+
+        editor.Slide(null);
+
+        editor.Text.Should().BeEmpty();
+    }
+
     [Fact]
     public void Show_KeepsTypedText_WhenUserIsTyping()
     {
@@ -72,6 +94,22 @@ public class FieldEditorTests
         editor.Type("");
 
         editor.CommitTyping().Should().Be(new FieldCommit(null, CommitSource.TypingPause));
+    }
+
+    // US-6 AC13: the screen never changes what the user is typing. An input event with no value
+    // (the field was emptied) leaves the field empty while the user is still in it, even when a
+    // settled value arrives meanwhile.
+    [Fact]
+    public void Type_LeavesFieldEmpty_WhenInputSentNoValue()
+    {
+        var editor = new FieldEditor();
+        editor.Show(5_000_000m);
+        editor.Focus();
+
+        editor.Type(null);
+        editor.Show(900_000m);
+
+        editor.Text.Should().BeEmpty();
     }
 
     [Fact]

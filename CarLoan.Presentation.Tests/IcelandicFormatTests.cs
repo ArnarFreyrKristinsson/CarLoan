@@ -54,6 +54,22 @@ public class IcelandicFormatTests
     public void Limit_ShowsNoTrailingZeros_WhenLimitFromRules(decimal percent, string expected) =>
         IcelandicFormat.Limit(percent).Should().Be(expected);
 
+    // lykill.md T2/T3 and US-5's message write the used-car band and the rate table's top as
+    // "80%" and "90%". A limit set as 80.0 or 90.00 (lender settings keep the scale they are
+    // written with, as lykill.json's 10.60 does) is the same limit, so it reads the same.
+    // Decimal literals carry that scale; [InlineData] doubles would drop it.
+    public static TheoryData<decimal, string> LimitsWrittenWithTrailingZeros => new()
+    {
+        { 80.0m, "80%" },
+        { 90.00m, "90%" },
+        { 80.50m, "80,5%" },
+    };
+
+    [Theory]
+    [MemberData(nameof(LimitsWrittenWithTrailingZeros))]
+    public void Limit_ShowsNoTrailingZeros_WhenLimitCarriesDecimalPlaces(decimal percent, string expected) =>
+        IcelandicFormat.Limit(percent).Should().Be(expected);
+
     [Theory]
     [InlineData(6, "6 mánuðir")]
     [InlineData(84, "84 mánuðir")]
