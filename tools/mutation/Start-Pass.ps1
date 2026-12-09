@@ -94,7 +94,7 @@ Save-Accepted
 
 # --- 3. Run Stryker: on the changes, or on everything when a full run is due.
 $fullIsDue = -not (Test-Path $lastFullPath) -or
-    ((Get-Date) - [datetime]::Parse((Get-Content $lastFullPath -Raw).Trim())).TotalDays -gt $Settings.fullRunMaxAgeDays
+    ((Get-Date) - [datetime]::Parse((Get-Content $lastFullPath -Raw -Encoding UTF8).Trim())).TotalDays -gt $Settings.fullRunMaxAgeDays
 $runFull = $Full -or $fullIsDue
 
 # The changed files come from git here, not from Stryker's own "since" option: in a
