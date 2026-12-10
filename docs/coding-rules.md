@@ -59,7 +59,9 @@ yet gets them first, written from the spec as above, before it is moved or resha
 - **No assertions on wording or strings** — not a message's text, a label or an exception
   message. Assert on what the code decided: the value, the state, which rule failed, which
   message is shown and beside which input. Wording changes without the behaviour changing,
-  and a test that pins it breaks for no reason.
+  and a test that pins it breaks for no reason. Whether a text is empty, a message's or a label's,
+  is wording too (owner decision, 2026-12-10): a test shows which message appears through its
+  kind, and never asserts that a text is non-blank.
 - **Formatting is the exception, and it is tested.** How a figure is written out — an
   amount in kr with thousand separators, a rate in %, a term in months — is behaviour the
   UX rules require. A formatting test asserts on the exact formatted figure, with the

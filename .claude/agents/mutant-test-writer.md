@@ -44,7 +44,8 @@ many tests it contains.
   a fee tier, the minimum fee, the smallest and largest loan, the point where the results
   change state), test exactly at it and just past it.
 - **No wording or strings, except formatted figures.** Never assert on a message, a label or
-  an exception message; a mutant whose only effect is different wording gets `NO TEST`. How
+  an exception message; a mutant whose only effect is different wording gets `NO TEST`. A
+  message or label emptied to `""` is different wording too: never assert that a text is non-blank. How
   a figure is written out — kr with thousand separators, %, months — is tested like any
   other behaviour, with the expected text worked out from the spec.
 - **Through the public API.** Reach the changed code the way a caller would. No reflection,

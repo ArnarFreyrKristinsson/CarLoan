@@ -44,7 +44,8 @@ only whether the two versions of the code can behave differently.
   state the results are in, or which message a screen shows, at a point the story or a UX
   rule names.
 - **A mutant whose only visible effect is different wording** — a message, a label, an
-  exception message — **is never Killable**, because no test may assert on wording. It is
+  exception message — **is never Killable**, because no test may assert on wording. A
+  message or label emptied to `""` is wording too, even where it is a note for a refused keystroke. It is
   not Equivalent either, since a caller can see the difference. It is Unsure, and it is
   parked. A mutant that changes how a figure is written out (kr, thousand separators, %,
   months) is not wording: judge it like any other.

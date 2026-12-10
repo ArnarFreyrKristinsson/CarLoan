@@ -801,7 +801,7 @@ public class CalculatorScreenTests
 
         marker!.Value.Should().Be(48m);
         marker.Figure.Should().Be("48 mán.");
-        marker.Label.Should().NotBeNullOrEmpty();
+        marker.Label.Should().Contain(marker.Figure);
     }
 
     // US-5 AC8: past 84 months there is no payment, and the marker still shows the longest term.
@@ -911,19 +911,6 @@ public class CalculatorScreenTests
         change.Notice!.Kind.Should().Be(NoticeKind.DownPaymentLoweredToPrice);
     }
 
-    // US-6 AC14 with N1, as the plan verifies it (ui-plans/loan-calculator.md): price slider to
-    // 900.000 under a 1.000.000 down payment, the down payment drops to 900.000 "with a note".
-    // A blank note is no note. Presence only; the wording is not asserted.
-    [Fact]
-    public void CommitPrice_ShowsNonBlankNotice_WhenPriceLowersDownPayment()
-    {
-        var screen = With(price: 5_000_000, downPayment: 1_000_000);
-
-        var change = screen.CommitPrice(Slid(900_000));
-
-        change.Notice!.Text.Should().NotBeNullOrWhiteSpace();
-    }
-
     [Fact]
     public void CommitPrice_RestoresChosenDownPaymentWithNotice_WhenPriceRisesAboveIt()
     {
@@ -948,21 +935,6 @@ public class CalculatorScreenTests
         screen.DownPayment.Should().Be(950_000m);
         change.Action.Should().Be(NoticeAction.Show);
         change.Notice!.Kind.Should().Be(NoticeKind.DownPaymentRaisedWithPrice);
-    }
-
-    // US-6 AC14 with story review settlement 6 and N1/S3 (ui-plans/loan-calculator.md): a
-    // system-made change to the down payment gets "a note [that] says why". Price 900.000 cut a
-    // 1.000.000 down payment to 900.000; price 950.000 raises it to 950.000, still below the
-    // chosen 1.000.000. A blank note is no note. Presence only; the wording is not asserted.
-    [Fact]
-    public void CommitPrice_ShowsNonBlankNotice_WhenPriceRaisesDownPaymentBelowChosen()
-    {
-        var screen = With(price: 5_000_000, downPayment: 1_000_000);
-        screen.CommitPrice(Slid(900_000));
-
-        var change = screen.CommitPrice(Slid(950_000));
-
-        change.Notice!.Text.Should().NotBeNullOrWhiteSpace();
     }
 
     [Fact]

@@ -45,6 +45,7 @@ public class TypingRulesTests
 
     [Theory]
     [InlineData(InputField.PurchasePrice)]
+    [InlineData(InputField.DownPayment)]
     [InlineData(InputField.Term)]
     [InlineData(InputField.CarAge)]
     public void OtherRefusals_AreTheSameForEveryField_WhenKeystrokeRefused(InputField field)
@@ -54,25 +55,6 @@ public class TypingRulesTests
         rules.NotADigit.Kind.Should().Be(NoticeKind.DigitsOnly);
         rules.CommaTyped.Kind.Should().Be(NoticeKind.WholeNumbersOnly);
         rules.TooManyDigits.Kind.Should().Be(NoticeKind.TooManyDigits);
-    }
-
-    // Plan, N5/S5 review finding "A refused comma or paste was silent" and "A typed dot got the
-    // comma note": every refused keystroke gets a note saying why. A blank note is a silent
-    // refusal, whatever its kind. Presence only; the wording is not asserted.
-    [Theory]
-    [InlineData(InputField.PurchasePrice)]
-    [InlineData(InputField.DownPayment)]
-    [InlineData(InputField.Term)]
-    [InlineData(InputField.CarAge)]
-    public void Refusals_AreNeverSilent_WhenKeystrokeRefused(InputField field)
-    {
-        var rules = TypingRules.For(field);
-
-        rules.NotADigit.Text.Should().NotBeNullOrWhiteSpace();
-        rules.CommaTyped.Text.Should().NotBeNullOrWhiteSpace();
-        rules.DotTyped.Text.Should().NotBeNullOrWhiteSpace();
-        rules.PasteRefused.Text.Should().NotBeNullOrWhiteSpace();
-        rules.TooManyDigits.Text.Should().NotBeNullOrWhiteSpace();
     }
 
     [Fact]
