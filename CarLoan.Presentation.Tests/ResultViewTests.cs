@@ -253,7 +253,8 @@ public class ResultViewTests
             [LoanRuleParameter.MaximumCombinedYears] = 12m,
             [LoanRuleParameter.LoanRatioThreshold] = 80m,
             [LoanRuleParameter.CombinedYears] = 15m,
-            [LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold] = termWithinThreshold
+            [LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold] = termWithinThreshold,
+            [LoanRuleParameter.MaximumCombinedYearsWithinThreshold] = 20m
         });
 
     private static LoanEvaluationOutcome.Evaluated Accepted() =>

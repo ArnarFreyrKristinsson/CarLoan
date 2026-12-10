@@ -93,15 +93,25 @@ internal static class Messages
             ? Limit(parameters.GetValueOrDefault(LoanRuleParameter.LoanRatioThreshold))
             : null;
         string? termAtThreshold = lowerFinancingOpensTerm ? MonthsAfterPreposition(termWithinThreshold) : null;
+        // A car too old at any ratio is told the limit at the threshold or below too, so it sees why
+        // lower financing does not help either (owner decision 2026-12-10).
+        string? limitWithinThreshold = kind == MessageKind.CarAgeAllowsNoTermAtAnyFinancing
+            ? Years(parameters.GetValueOrDefault(LoanRuleParameter.MaximumCombinedYearsWithinThreshold))
+            : null;
 
-        return new(
+        // The figures are named on the message first and the text reads them by name, so a figure
+        // cannot land in another's place in the wording.
+        var figures = new ScreenMessage(
             kind,
             field,
-            LoanText.Rule(kind, limit, basis, threshold, termAtThreshold, lenderName),
-            limit,
-            basis,
-            threshold,
-            termAtThreshold);
+            Text: string.Empty,
+            Limit: limit,
+            Basis: basis,
+            Threshold: threshold,
+            TermWithinThreshold: termAtThreshold,
+            LimitWithinThreshold: limitWithinThreshold);
+
+        return figures with { Text = LoanText.Rule(figures, lenderName) };
     }
 
     // The limit that applies (US-5 AC3), written in the form its message uses.

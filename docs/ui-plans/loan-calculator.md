@@ -8,6 +8,8 @@ results, no payment bar, new slider ends, two texts) ended its review with no fi
 rounds (self-checks below), with nothing on screen changed for Lykill's answers. Both 2026-12-06 gaps are settled.
 The same day the engine began reporting the term limit that applies and the term within the 80%
 threshold, and the term and car-age messages use both (self-checks of 2026-12-06 and 2026-12-09).
+On 2026-12-10, by owner decision, a car too old for any term at any ratio is told both car-age
+limits, 12 and 20 years, from the engine (change and self-check of that date).
 
 ## Story review settlement
 
@@ -1102,7 +1104,57 @@ The last display-logic round's two findings, fixed after it, not re-reviewed.
 Nothing on screen changed for Lykill's answers: every case in the previous self-check's table
 reads the same.
 
+### Change: both car-age limits for a car too old at any ratio (2026-12-10)
+
+Owner decision on the open UX finding (N9, US-5 AC3): a used car's age plus the term may be at most
+12 years above 80% financing and up to 20 years at 80% or less (Lykill's own wording). The engine's
+`CarAge` now reports `MaximumCombinedYearsWithinThreshold` above the threshold, and the message for
+a car too old at any ratio states it. Plan, before building:
+
+| ID / criterion | How this change satisfies it |
+|---|---|
+| N9, US-5 AC3 | The message gives what is wrong, both limits with their bands (12 ár above 80%, 20 ár at 80% or less, both from the engine) and the change that helps: a younger car. |
+| N2 | The lender's vocabulary only: aldur bílsins, lánstíminn, fjármögnunarhlutfallið; no rule IDs. |
+| N4 / S1 | Built from the same sentence as the other above-80% car-age messages, and it ends like every "no term at any ratio" message: "Lán fæst aðeins á yngri bíl." |
+| N6 / S8 | Unchanged: beside the car age, the only input whose change helps, and in the results list. |
+| N1 / S3, N3, N5 / S5, N7, N8, N10, S2, S4, S6, S7 | Unchanged: no markup, CSS or input behaviour changes; the message appears only when the rule fails (N8). |
+| Display logic | The 20 years travel as a figure of their own on `ScreenMessage`, like the threshold and the term within it, so a test checks them against the engine. The UI derives nothing. |
+
+### Self-check: both car-age limits for a car too old at any ratio (2026-12-10)
+
+Built test first on the real engine: `Results_StatesLimitWithinThreshold_WhenCarTooOldEvenAtThreshold`
+(used, 20 years, 5.000.000 kr., 750.000 kr. down: "20 ár", and every figure the message carries is
+in its text) and `Results_StatesNoLimitWithinThreshold_WhenLowerFinancingOpensTerm` (15 years: no
+second limit, the term at 80% or less is offered instead). The message now reads:
+
+"Þegar fjármögnunarhlutfallið er yfir 80% mega aldur bílsins og lánstíminn samanlagt ekki vera meira
+en 12 ár. Ef fjármögnunarhlutfallið er 80% eða lægra er hámarkið 20 ár. Bíllinn nær báðum hámörkunum
+einn og sér, svo enginn lánstími er í boði fyrir þennan bíl. Lán fæst aðeins á yngri bíl."
+
+| ID / criterion | Result on the built screen |
+|---|---|
+| N9, US-5 AC3 | Both limits with their bands, both from the engine, why neither ratio helps, and the change that does. |
+| N2 | No rule IDs; the financing ratio is named as where it is shown (US-5 AC5). |
+| N4 / S1 | Opens with the sentence every above-80% car-age message uses and ends with "Lán fæst aðeins á yngri bíl.", like every message for no term at any ratio. "Enginn lánstími er í boði fyrir þennan bíl" matches the term messages for the same case. |
+| N6 / S8 | Unchanged: beside the car age and in the results list. |
+| N1 / S3, N3, N5 / S5, N7, N8, N10, S2, S4, S6, S7 | Unchanged: no markup, CSS or input behaviour changed. The message is one sentence longer and shows only when this rule fails. |
+
 ## Review rounds
+
+### Both car-age limits for a car too old at any ratio, display-logic round 2 — 2026-12-10
+Round 1's two fixes hold. No findings.
+
+### Both car-age limits for a car too old at any ratio, display-logic round 1 — 2026-12-10
+
+| Finding | Reference | Severity | Action |
+|---|---|---|---|
+| `LoanText.Rule` took five string figures by position, so two could swap places in the wording with no allowed test to notice | SOLID, test style | 2 | Fixed: it takes the `ScreenMessage` and reads each figure by name |
+| A `CarAge` fixture lacked `MaximumCombinedYearsWithinThreshold`, so it no longer matched the contract's exact key set | api-contract.md `CarAge` | 2 | Fixed: the fixture carries it |
+
+### Both car-age limits for a car too old at any ratio, UX round 1 — 2026-12-10
+No findings. Needs user test, from the review: whether "hámarkið 20 ár" is read as a limit on age
+plus term, not as a maximum car age; whether the four-sentence message, beside the car age on a
+phone and next to the T3 message for the same car past 72 months, reads as cluttered.
 
 ### Term and car-age messages, display-logic round 3 — 2026-12-09
 Round 2's finding and the UX round 3 fixes hold. The last round the stop rule allows.
@@ -1424,7 +1476,8 @@ another review. The reviewer suggested two guardrails, not acted on: a public-AP
   years of its band and that 80% or less opens nothing either, but not why: the limit there is 20
   years (C2), and `CarAge` carries only the failing band's `MaximumCombinedYears`. Stating the 20
   needs the contract to carry the combined-years limit at or below the threshold; the UI does not
-  supply the number. Left as it is until the owner decides whether the contract gains it.
+  supply the number. **Settled 2026-12-10 by the owner:** the contract gained it (change of that
+  date, above).
 
 - **Two contract gaps found moving the display logic (2026-12-06). Both settled the same day.**
   1. **Decided by the owner:** the status line "Stenst lánareglur Lykils" keeps the lender's name

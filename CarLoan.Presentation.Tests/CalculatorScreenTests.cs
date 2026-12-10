@@ -322,6 +322,24 @@ public class CalculatorScreenTests
         StatesItsFigures(message);
     }
 
+    [Fact]
+    public void Results_StatesLimitWithinThreshold_WhenCarTooOldEvenAtThreshold()
+    {
+        // Owner decision 2026-12-10 (US-5 AC3, N9): the car is told both limits, C1's 12 years above
+        // 80% and C2's 20 years at 80% or less, the second from the engine's CarAge parameters.
+        var message = With(condition: RequestedCarCondition.Used, carAge: 20, price: 5_000_000, downPayment: 750_000, term: 12)
+            .Results.RuleMessages.Single();
+
+        message.LimitWithinThreshold.Should().Be("20 ár");
+        StatesItsFigures(message);
+    }
+
+    [Fact]
+    public void Results_StatesNoLimitWithinThreshold_WhenLowerFinancingOpensTerm() =>
+        // A 15-year-old car at 85% gets a term at 80% or less, so its message offers that term, not a second limit.
+        With(condition: RequestedCarCondition.Used, carAge: 15, price: 5_000_000, downPayment: 750_000, term: 12)
+            .Results.RuleMessages.Single().LimitWithinThreshold.Should().BeNull();
+
     // US-5 AC3, N9, S8: when the car's age leaves no term at this financing ratio, a term message
     // offers no term change that cannot make a loan. Where lower financing opens a term, it sends
     // the user to the down payment; where no ratio does, to the car's age.
@@ -1111,7 +1129,7 @@ public class CalculatorScreenTests
     // Only the formatted figures are checked, never the words around them.
     private static void StatesItsFigures(ScreenMessage message)
     {
-        foreach (var figure in new[] { message.Limit, message.Basis, message.Threshold, message.TermWithinThreshold }.OfType<string>())
+        foreach (var figure in new[] { message.Limit, message.Basis, message.Threshold, message.TermWithinThreshold, message.LimitWithinThreshold }.OfType<string>())
             message.Text.Should().Contain(figure);
     }
 
