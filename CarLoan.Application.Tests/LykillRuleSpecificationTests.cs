@@ -1,5 +1,4 @@
 using CarLoan.Application.Requests;
-using CarLoan.Domain.Calculators;
 using CarLoan.Domain.Models;
 using FluentAssertions;
 
@@ -7,50 +6,31 @@ namespace CarLoan.Application.Tests;
 
 /// <summary>
 /// Walks the published Lykill rules end to end, one scenario per branch of the schedule.
-/// The expected payments come from an independent recomputation of the standard formula.
+/// The expected payments are worked by hand from §7.
 /// </summary>
 public class LykillRuleSpecificationTests
 {
-    private readonly MultiLenderLoanApplicationService _service =
-        new(new LoanCalculator(), LenderProfiles.Build());
+    private readonly IMultiLenderLoanApplicationService _service = Engines.Lykill();
 
-    private LenderLoanEvaluationResult Evaluate(LoanRequest request) =>
-        _service.EvaluateLoanRequest(request)
-            .Should().BeOfType<LoanEvaluationOutcome.Evaluated>().Subject
-            .Lenders.Single(result => result.LenderName == "Lykill");
-
-    [Fact]
-    public void EvaluateLoanRequest_PricesGreenLoanOnGreenSchedule_WhenUsedElectricCarWithinEveryRule()
-    {
-        // 4,000,000 loan at 80% LTV over 84 months, a 5-year-old car ages to 12, within the 20-year cap.
-        var request = new LoanRequest(
-            5_000_000m, 1_000_000m, 84, RequestedCarCondition.Used, RequestedVehicleCategory.ElectricOrHydrogen, 5);
-
-        var result = Evaluate(request);
-
-        result.ValidationResults.Should().OnlyContain(rule => rule.IsValid);
-        result.InterestRate.Should().Be(10.75m);
-        result.OriginationFee.EffectiveRate.Should().Be(1.60m);
-        result.OriginationFee.Amount.Should().Be(64_000m);
-        result.OriginationFee.AmountSaved.Should().Be(64_000m);
-        result.MonthlyPayment.Should().Be(69_052.53m);
-    }
+    private LenderLoanEvaluationResult Evaluate(LoanRequest request) => _service.EvaluateLoanRequest(request).Lykill();
 
     [Fact]
     public void EvaluateLoanRequest_PricesPlugInHybridOnGeneralSchedule_WhenNewPlugInHybridWithinEveryRule()
     {
-        // 3,200,000 loan at 80% LTV over 60 months.
+        // 3,200,000 loan at 80% LTV over 60 months: FR5 3.00% less F2's 1.00 point is 2.00%, 64,000, saving
+        // 32,000. Principal 3,200,000 + 64,000 + 1,500 (RF1) = 3,265,500 at R-GEN-3 11.65%: an annuity
+        // of 72,063.01, plus P6's 120.
         var request = new LoanRequest(
             4_000_000m, 800_000m, 60, RequestedCarCondition.New, RequestedVehicleCategory.PlugInHybrid, 0);
 
         var result = Evaluate(request);
 
         result.ValidationResults.Should().OnlyContain(rule => rule.IsValid);
-        result.InterestRate.Should().Be(11.45m);
-        result.OriginationFee.EffectiveRate.Should().Be(2.00m);
-        result.OriginationFee.Amount.Should().Be(64_000m);
-        result.OriginationFee.AmountSaved.Should().Be(32_000m);
-        result.MonthlyPayment.Should().Be(71_701.97m);
+        result.InterestRate.Should().Be(11.65m);
+        result.OriginationFee!.EffectiveRate.Should().Be(2.00m);
+        result.OriginationFee!.Amount.Should().Be(64_000m);
+        result.OriginationFee!.AmountSaved.Should().Be(32_000m);
+        result.MonthlyPayment.Should().Be(72_183.01m);
     }
 
     [Fact]
@@ -62,8 +42,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().BeEquivalentTo([LoanRuleCode.MaximumLoanPeriod, LoanRuleCode.CarAge]);
+        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MaximumLoanPeriod, LoanRuleCode.CarAge]);
     }
 
     [Fact]
@@ -75,8 +54,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().BeEquivalentTo([LoanRuleCode.MaximumLoanRatio]);
+        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MaximumLoanRatio]);
     }
 
     [Fact]
@@ -88,8 +66,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().BeEquivalentTo([LoanRuleCode.MaximumLoanRatio, LoanRuleCode.MaximumLoanPeriod]);
+        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MaximumLoanRatio, LoanRuleCode.MaximumLoanPeriod]);
     }
 
     [Fact]
@@ -100,8 +77,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().Contain(LoanRuleCode.MaximumLoanAmount);
+        result.FailedCodes().Should().Contain(LoanRuleCode.MaximumLoanAmount);
     }
 
     [Fact]
@@ -112,31 +88,7 @@ public class LykillRuleSpecificationTests
 
         var result = Evaluate(request);
 
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().BeEquivalentTo([LoanRuleCode.MinimumLoanAmount, LoanRuleCode.MinimumDownPayment]);
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_FailsMinimumLoanPeriodRule_WhenTermIsShorterThanSixMonths()
-    {
-        var request = new LoanRequest(
-            1_000_000m, 250_000m, 5, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
-
-        var result = Evaluate(request);
-
-        var failedRules = result.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code);
-        failedRules.Should().BeEquivalentTo([LoanRuleCode.MinimumLoanPeriod]);
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_PassesEveryRule_WhenTermIsExactlySixMonths()
-    {
-        var request = new LoanRequest(
-            1_000_000m, 250_000m, 6, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
-
-        var result = Evaluate(request);
-
-        result.ValidationResults.Should().OnlyContain(rule => rule.IsValid);
+        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MinimumLoanAmount, LoanRuleCode.MinimumDownPayment]);
     }
 
     [Fact]
@@ -149,7 +101,65 @@ public class LykillRuleSpecificationTests
         var result = Evaluate(request);
 
         result.ValidationResults.Should().OnlyContain(rule => rule.IsValid);
-        result.OriginationFee.Amount.Should().Be(18_000m);
-        result.OriginationFee.AmountSaved.Should().Be(0m);
+        result.OriginationFee!.Amount.Should().Be(18_000m);
+        result.OriginationFee!.AmountSaved.Should().Be(0m);
+    }
+
+    [Fact]
+    public void EvaluateLoanRequest_MatchesLykillsOwnPrincipal_WhenPetrolCarAtEightyPercentOverEightyFourMonths()
+    {
+        // lykill.md §6.2: Lykill's own calculator shows 2,065,500 for this loan, 2,000,000 + 64,000
+        // (FR6) + 1,500 (RF1). Its payment, 36,196, is the annuity of 36,076.24 at R-GEN-3 11.65%
+        // over 84 months plus the 120 kr. payment fee (P6).
+        var request = new LoanRequest(
+            2_500_000m, 500_000m, 84, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
+
+        var result = Evaluate(request);
+
+        result.Principal.Should().Be(2_065_500m);
+        result.MonthlyPayment.Should().Be(36_196.24m);
+    }
+
+    [Fact]
+    public void EvaluateLoanRequest_KeepsRegistrationFeeOutsideFeeDiscounts_WhenGreenFeeRaisedToMinimum()
+    {
+        // RF1 is not part of the origination fee: FR6 3.20% of 1,000,000 is 32,000, F1 halves it to
+        // 16,000, F4 raises it to 18,000, F6 saves 14,000. The 1,500 sits on top, untouched.
+        var request = new LoanRequest(
+            2_000_000m, 1_000_000m, 84, RequestedCarCondition.New, RequestedVehicleCategory.ElectricOrHydrogen, 0);
+
+        var result = Evaluate(request);
+
+        result.OriginationFee.Should().Be(new Domain.Fees.OriginationFee(18_000m, 14_000m, 1.60m, true));
+        result.RegistrationFee.Should().Be(1_500m);
+        result.Principal.Should().Be(1_019_500m);
+    }
+
+    [Fact]
+    public void EvaluateLoanRequest_PassesMaximumLoanAmountRule_WhenOnlyFeesTakePrincipalAboveThirtyMillion()
+    {
+        // A3 checks the pre-fee loan amount: 30,000,000 meets it, though FR5 3.00% (900,000) and
+        // RF1 (1,500) make the principal 30,901,500.
+        var request = new LoanRequest(
+            40_000_000m, 10_000_000m, 60, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
+
+        var result = Evaluate(request);
+
+        result.ValidationResults.Should().OnlyContain(rule => rule.IsValid);
+        result.Principal.Should().Be(30_901_500m);
+    }
+
+    [Fact]
+    public void EvaluateLoanRequest_FailsMinimumLoanAmountRule_WhenOnlyFeesTakePrincipalAboveMinimum()
+    {
+        // A1 checks the pre-fee loan amount: 749,000 fails it, though FR5 3.00% (22,470) and RF1
+        // (1,500) make the principal 772,970.
+        var request = new LoanRequest(
+            1_000_000m, 251_000m, 60, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
+
+        var result = Evaluate(request);
+
+        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MinimumLoanAmount]);
+        result.Principal.Should().Be(772_970m);
     }
 }

@@ -12,8 +12,11 @@ Tick each item you checked, then replace `_not checked yet_` with **pass** or **
 An item fails when:
 
 - an excuse's argument is wrong: some valid input does tell the two versions apart, or
-- a test's expected value does not trace back to the lender's terms in `docs/rules/`: it
-  was read off the engine's output instead.
+- a test's expected value does not trace back to its spec — the lender's terms in
+  `docs/rules/` for the engine; the story, the API contract and the UX rules for display
+  logic — and was read off the code's output instead, or
+- a test asserts on wording: a message, a label or an exception message. A formatted
+  figure is not wording, and a test may assert on it.
 
 ## When a sample fails
 
@@ -38,3 +41,17 @@ Excused mutants. Is the argument right, that no valid input can tell the two ver
 Agent-written tests. Does each expected value trace back to the lender's terms in docs/rules/?
 
 - none yet
+
+## Sample 2026-11-15
+
+Result: _not checked yet_
+
+Excused mutants. Is the argument right, that no valid input can tell the two versions apart?
+
+- [ ] CarLoan.Application/Mapping/LoanRequestMapper.cs:14 Statement mutation: ArgumentOutOfRangeException.ThrowIfNegative(request.CarAgeInYears); -> ;
+      Excuse: the guard is a no-op for any CarAgeInYears >= 0, and a negative age still throws ArgumentOutOfRangeException from Car's constructor (Guard.NonNegative), so only the exception's ParamName and message wording differ.
+
+Agent-written tests. Does each expected value trace back to the lender's terms in docs/rules/?
+
+- [ ] `CarLoan.Domain.Tests/LenderProfileTests.cs`: Constructor_ThrowsArgumentNullExceptionNamingRules_WhenRulesIsNull
+      Written to kill: CarLoan.Domain/Guards/Guard.cs:35 Statement mutation: ArgumentNullException.ThrowIfNull(values, parameterName); -> ;

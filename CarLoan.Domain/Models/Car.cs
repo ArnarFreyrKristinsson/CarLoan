@@ -6,11 +6,5 @@ public sealed record Car(CarCondition Condition, VehicleCategory Category, int A
 {
     public int AgeInYears { get; } = Guard.NonNegative(AgeInYears, nameof(AgeInYears));
 
-    public bool IsGreen => Category == VehicleCategory.ElectricOrHydrogen;
-}
-
-public enum CarCondition
-{
-    New,
-    Used
+    public bool IsGreen => Category.IsGreen();
 }

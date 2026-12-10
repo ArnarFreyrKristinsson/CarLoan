@@ -1,14 +1,54 @@
 {
     "items":  [
                   {
-                      "key":  "8b158470b6",
-                      "date":  "2026-10-11",
+                      "key":  "3ef8665c7e",
+                      "date":  "2026-11-22",
                       "project":  "CarLoan.Application",
-                      "file":  "CarLoan.Application/Mapping/LoanRequestMapper.cs",
-                      "comment":  "// Stryker disable once Statement: equivalent, because the guard is a no-op for any CarAgeInYears \u003e= 0, and a negative age still throws ArgumentOutOfRangeException from Car\u0027s constructor (Guard.NonNegative), so only the exception\u0027s ParamName and message wording differ.",
-                      "lineHash":  "0a322140ffebd2b7b7894cb7f3ed70e5d19cc2b1",
-                      "mutant":  "CarLoan.Application/Mapping/LoanRequestMapper.cs:14  Statement mutation:  ArgumentOutOfRangeException.ThrowIfNegative(request.CarAgeInYears);  -\u003e  ;",
-                      "reason":  "the guard is a no-op for any CarAgeInYears \u003e= 0, and a negative age still throws ArgumentOutOfRangeException from Car\u0027s constructor (Guard.NonNegative), so only the exception\u0027s ParamName and message wording differ."
+                      "file":  "CarLoan.Application/Lenders/LenderSettingsReader.cs",
+                      "comment":  "// Stryker disable once Statement: equivalent, because the skipped Set and IsRequired writes hit a JsonPropertyInfo already removed from typeInfo.Properties, which System.Text.Json never configures or reads, and the type info is still mutable, so neither write throws.",
+                      "lineHash":  "8adf98dba67de9ae8fc7b5fe0c367c6eff9242bd",
+                      "mutant":  "CarLoan.Application/Lenders/LenderSettingsReader.cs:48  Statement mutation:  continue;  -\u003e  ;",
+                      "reason":  "the skipped Set and IsRequired writes hit a JsonPropertyInfo already removed from typeInfo.Properties, which System.Text.Json never configures or reads, and the type info is still mutable, so neither write throws."
+                  },
+                  {
+                      "key":  "9df679d46a",
+                      "date":  "2026-12-06",
+                      "project":  "CarLoan.Domain",
+                      "file":  "CarLoan.Domain/Pricing/LoanPricer.cs",
+                      "comment":  "// Stryker disable once Statement: equivalent, because the only public-API caller, MultiLenderLoanApplicationService, always passes a freshly built Loan from LoanRequestMapper.ToLoan, so loan is never null here, and a direct null still meets the rate provider\u0027s own ArgumentNullException for loan.",
+                      "lineHash":  "c16913a18eb068ebf3db0db8fcc41f8bdda8a11b",
+                      "mutant":  "CarLoan.Domain/Pricing/LoanPricer.cs:17  Statement mutation:  ArgumentNullException.ThrowIfNull(loan);  -\u003e  ;",
+                      "reason":  "the only public-API caller, MultiLenderLoanApplicationService, always passes a freshly built Loan from LoanRequestMapper.ToLoan, so loan is never null here, and a direct null still meets the rate provider\u0027s own ArgumentNullException for loan."
+                  },
+                  {
+                      "key":  "0e99f03637",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "file":  "CarLoan.Presentation/CalculatorScreen.cs",
+                      "comment":  "// Stryker disable once Statement: equivalent, because with a null engine the very next statement, new CalculatorSliders(engine), throws the same ArgumentNullException with the same parameter name \"engine\" before any state is set, so a caller sees the same exception.",
+                      "lineHash":  "bdcace7872de41dd264d111aa4ae6b92508d69a1",
+                      "mutant":  "CarLoan.Presentation/CalculatorScreen.cs:17  Statement mutation:  ArgumentNullException.ThrowIfNull(engine);  -\u003e  ;",
+                      "reason":  "with a null engine the very next statement, new CalculatorSliders(engine), throws the same ArgumentNullException with the same parameter name \"engine\" before any state is set, so a caller sees the same exception."
+                  },
+                  {
+                      "key":  "31814ae320",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "file":  "CarLoan.Presentation/TypedNumber.cs",
+                      "comment":  "// Stryker disable once String: equivalent, because the fallback only applies when text is null, and \"Stryker was here!\" has no ASCII digits, so both versions filter down to an empty digit string and Parse returns null either way.",
+                      "lineHash":  "5962cff47cce40f22254b6d4cce4d1abbf44d237",
+                      "mutant":  "CarLoan.Presentation/TypedNumber.cs:10  String mutation:  string.Empty  -\u003e  \"Stryker was here!\"",
+                      "reason":  "the fallback only applies when text is null, and \"Stryker was here!\" has no ASCII digits, so both versions filter down to an empty digit string and Parse returns null either way."
+                  },
+                  {
+                      "key":  "46242f913a",
+                      "date":  "2026-12-10",
+                      "project":  "CarLoan.Presentation",
+                      "file":  "CarLoan.Presentation/Messages.cs",
+                      "comment":  "// Stryker disable once String: equivalent, because the placeholder Text is never read, since LoanText.Rule uses only Kind, Limit, Basis, Threshold, TermWithinThreshold and LimitWithinThreshold, and line 114 replaces Text before the message is returned.",
+                      "lineHash":  "b9252012847ac6e938f315a7121f64b9d0635281",
+                      "mutant":  "CarLoan.Presentation/Messages.cs:107  String mutation:  string.Empty  -\u003e  \"Stryker was here!\"",
+                      "reason":  "the placeholder Text is never read, since LoanText.Rule uses only Kind, Limit, Basis, Threshold, TermWithinThreshold and LimitWithinThreshold, and line 114 replaces Text before the message is returned."
                   }
               ]
 }

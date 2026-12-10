@@ -4,7 +4,7 @@ using Params = System.Collections.Generic.Dictionary<CarLoan.Domain.Models.LoanR
 
 namespace CarLoan.Domain.Validators;
 
-public class MinimumLoanAmountValidator(decimal minimumLoanAmount) : ILoanRule
+public sealed class MinimumLoanAmountValidator(decimal minimumLoanAmount) : ILoanRule, IBoundingRule
 {
     private readonly decimal _minimumLoanAmount = Guard.Positive(minimumLoanAmount, nameof(minimumLoanAmount));
 
@@ -12,11 +12,16 @@ public class MinimumLoanAmountValidator(decimal minimumLoanAmount) : ILoanRule
     {
         ArgumentNullException.ThrowIfNull(loan);
 
-        bool isValid = loan.Terms.LoanAmount >= _minimumLoanAmount;
         return LoanRuleResult.Create(
             LoanRuleCode.MinimumLoanAmount,
-            isValid,
-            $"Loan amount must be at least {_minimumLoanAmount:N0}.",
+            loan.Terms.LoanAmount >= _minimumLoanAmount,
             new Params { [LoanRuleParameter.Minimum] = _minimumLoanAmount });
+    }
+
+    public LenderBounds Narrow(LenderBounds bounds)
+    {
+        ArgumentNullException.ThrowIfNull(bounds);
+
+        return bounds with { MinimumLoanAmount = Math.Max(bounds.MinimumLoanAmount ?? 0, _minimumLoanAmount) };
     }
 }

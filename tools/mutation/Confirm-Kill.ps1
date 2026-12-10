@@ -12,7 +12,7 @@ param([Parameter(Mandatory)][string]$Key)
 
 function Stop-Attempt([string]$message) {
     # Back to the last accepted state: index first (in case it was touched), then the files.
-    $acceptedTree = (Get-Content (Join-Path $PassDir 'accepted-tree.txt') -Raw).Trim()
+    $acceptedTree = (Get-Content (Join-Path $PassDir 'accepted-tree.txt') -Raw -Encoding UTF8).Trim()
     Invoke-Git read-tree $acceptedTree | Out-Null
     Undo-Pending
     Write-Output $message
@@ -48,7 +48,7 @@ $pending = @(Get-PendingPaths)
 if ($pending.Count -eq 0) { Stop-Attempt 'NOTHING WRITTEN: the working tree has no new test.' }
 
 $addedTests = @(foreach ($path in $pending) {
-        $lines = if (@(Invoke-Git ls-files -- $path).Count -eq 0) { Get-Content (Join-Path $RepoRoot $path) }
+        $lines = if (@(Invoke-Git ls-files -- $path).Count -eq 0) { Get-Content (Join-Path $RepoRoot $path) -Encoding UTF8 }
         else { Invoke-Git diff --unified=0 -- $path | Where-Object { $_ -match '^\+' } }
         $lines | ForEach-Object { if ($_ -match 'public\s+(?:async\s+)?[\w<>]+\s+(\w+)\s*\(') { $Matches[1] } }
     })

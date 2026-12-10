@@ -8,7 +8,10 @@ $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $PassDir = Join-Path $RepoRoot 'StrykerOutput\mutation'   # gitignored: the working state of one pass
 $StateDir = Join-Path $PSScriptRoot 'state'               # tracked: what outlives a pass
 $DocsDir = Join-Path $RepoRoot 'docs\mutation'            # tracked: what a human reads
-$Settings = Get-Content (Join-Path $PSScriptRoot 'settings.json') -Raw | ConvertFrom-Json
+# Windows PowerShell 5.1 reads a file without a BOM as ANSI. Every file these scripts read is
+# UTF-8 without one, so every Get-Content names its encoding: a misread non-ASCII character
+# is written back larger on each round trip.
+$Settings = Get-Content (Join-Path $PSScriptRoot 'settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 
 # The only place an agent may write. Everything else in the repo is off limits to it.
 $TestPathPattern = '^CarLoan\.\w+\.Tests/.+\.cs$'
@@ -53,7 +56,7 @@ function Read-State([string]$name) {
     # State files are { "items": [...] } so a single entry stays a list through PowerShell's JSON round trip.
     $path = Join-Path $StateDir "$name.json"
     if (-not (Test-Path $path)) { return @() }
-    return @((Get-Content $path -Raw | ConvertFrom-Json).items)
+    return @((Get-Content $path -Raw -Encoding UTF8 | ConvertFrom-Json).items)
 }
 
 function Write-State([string]$name, $items) {
@@ -63,7 +66,7 @@ function Write-State([string]$name, $items) {
 function Read-Pass([string]$name) {
     $path = Join-Path $PassDir "$name.json"
     if (-not (Test-Path $path)) { return @() }
-    return @((Get-Content $path -Raw | ConvertFrom-Json).items)
+    return @((Get-Content $path -Raw -Encoding UTF8 | ConvertFrom-Json).items)
 }
 
 function Write-Pass([string]$name, $items) {
@@ -96,7 +99,7 @@ function Read-Mutants([string]$reportPath) {
     # Flattens Stryker's JSON report into one object per mutant, each with a key that survives
     # line shifts: it is built from the code under the mutant, not from the line number. When
     # that code changes the key changes with it, so an old verdict never covers new code.
-    $report = Get-Content $reportPath -Raw | ConvertFrom-Json
+    $report = Get-Content $reportPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $testNames = @{}
     if ($report.PSObject.Properties.Name -contains 'testFiles' -and $report.testFiles) {
         foreach ($testFile in $report.testFiles.PSObject.Properties) {

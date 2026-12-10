@@ -11,6 +11,224 @@
                       "tests":  [
                                     "Constructor_ThrowsArgumentNullExceptionNamingRules_WhenRulesIsNull"
                                 ]
+                  },
+                  {
+                      "key":  "cf434b9081",
+                      "date":  "2026-11-22",
+                      "project":  "CarLoan.Application",
+                      "mutant":  "CarLoan.Application/Lenders/LenderSettingsReader.cs:41  Equality mutation:  index \u003e= 0  -\u003e  index \u003e 0",
+                      "files":  [
+                                    "CarLoan.Application.Tests/Lenders/LenderSettingsReaderTests.cs"
+                                ],
+                      "tests":  [
+                                    "Read_ThrowsJsonException_WhenFirstSettingIsMissing"
+                                ]
+                  },
+                  {
+                      "key":  "31ea001704",
+                      "date":  "2026-11-22",
+                      "project":  "CarLoan.Application",
+                      "mutant":  "CarLoan.Application/Lenders/LenderSettingsReader.cs:53  CoalesceAssignmentExpression to SimpleAssignmentExpression mutation:  property.Set ??= (_, _) =\u003e { }  -\u003e  property.Set = (_, _) =\u003e { }",
+                      "files":  [
+                                    "CarLoan.Application.Tests/Lenders/LenderSettingsReaderTests.cs"
+                                ],
+                      "tests":  [
+                                    "Read_ReturnsSettingFromFile_WhenSetterFillsIt"
+                                ]
+                  },
+                  {
+                      "key":  "249eb7e76d",
+                      "date":  "2026-11-22",
+                      "project":  "CarLoan.Application",
+                      "mutant":  "CarLoan.Application/Lenders/LenderSettingsReader.cs:27  Statement mutation:  return;  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Application.Tests/Lenders/LenderSettingsReaderTests.cs"
+                                ],
+                      "tests":  [
+                                    "Read_ReturnsEveryFeeTier_WhenBandsAreHeldInList"
+                                ]
+                  },
+                  {
+                      "key":  "855b06f01a",
+                      "date":  "2026-12-06",
+                      "project":  "CarLoan.Domain",
+                      "mutant":  "CarLoan.Domain/Validators/MaximumLoanPeriodValidator.cs:41  Statement mutation:  ArgumentNullException.ThrowIfNull(bounds);  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Domain.Tests/LoanValidatorTests/MaximumLoanPeriodTests.cs"
+                                ],
+                      "tests":  [
+                                    "Narrow_ThrowsArgumentNullException_WhenBoundsIsNull"
+                                ]
+                  },
+                  {
+                      "key":  "85399d0b7f",
+                      "date":  "2026-12-06",
+                      "project":  "CarLoan.Domain",
+                      "mutant":  "CarLoan.Domain/Validators/MinimumDownPaymentValidator.cs:23  Statement mutation:  ArgumentNullException.ThrowIfNull(bounds);  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Domain.Tests/LoanValidatorTests/MinimumDownPaymentTests.cs"
+                                ],
+                      "tests":  [
+                                    "Narrow_ThrowsArgumentNullException_WhenBoundsIsNull"
+                                ]
+                  },
+                  {
+                      "key":  "36f0e1e2df",
+                      "date":  "2026-12-06",
+                      "project":  "CarLoan.Domain",
+                      "mutant":  "CarLoan.Domain/Validators/MinimumLoanAmountValidator.cs:23  Statement mutation:  ArgumentNullException.ThrowIfNull(bounds);  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Domain.Tests/LoanValidatorTests/MinimumLoanAmountTests.cs"
+                                ],
+                      "tests":  [
+                                    "Narrow_ThrowsArgumentNullException_WhenBoundsIsNull"
+                                ]
+                  },
+                  {
+                      "key":  "af819d4180",
+                      "date":  "2026-12-06",
+                      "project":  "CarLoan.Domain",
+                      "mutant":  "CarLoan.Domain/Validators/MinimumLoanPeriodValidator.cs:23  Statement mutation:  ArgumentNullException.ThrowIfNull(bounds);  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Domain.Tests/LoanValidatorTests/MinimumLoanPeriodTests.cs"
+                                ],
+                      "tests":  [
+                                    "Narrow_ThrowsArgumentNullException_WhenBoundsIsNull"
+                                ]
+                  },
+                  {
+                      "key":  "f9103111c6",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Domain",
+                      "mutant":  "CarLoan.Domain/Fees/OriginationFeeCalculator.cs:45  Linq method mutation (Any() to All()):  _settings.Tiers.Any  -\u003e  _settings.Tiers.All",
+                      "files":  [
+                                    "CarLoan.Application.Tests/FeeDiscountTests.cs"
+                                ],
+                      "tests":  [
+                                    "OffersFeeDiscount_ReturnsTrue_WhenDiscountLowersOnlySomeFeeTiers"
+                                ]
+                  },
+                  {
+                      "key":  "206325d07c",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/CalculatorScreen.cs:79  Statement mutation:  Evaluate();  -\u003e  ;",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/CalculatorScreenTests.cs"
+                                ],
+                      "tests":  [
+                                    "CommitCarAge_UpdatesResults_WhenCarAgeCrossesUsedCarLimit"
+                                ]
+                  },
+                  {
+                      "key":  "2d405fa7c0",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/FieldEditor.cs:28  String mutation:  string.Empty  -\u003e  \"Stryker was here!\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/FieldEditorTests.cs"
+                                ],
+                      "tests":  [
+                                    "Type_LeavesFieldEmpty_WhenInputSentNoValue"
+                                ]
+                  },
+                  {
+                      "key":  "5056c3eaae",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/FieldEditor.cs:10  String mutation:  string.Empty  -\u003e  \"Stryker was here!\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/FieldEditorTests.cs"
+                                ],
+                      "tests":  [
+                                    "Text_IsEmpty_WhenNoValueShownYet",
+                                    "Slide_LeavesFieldEmpty_WhenSliderSentNoNumberBeforeAnyValue"
+                                ]
+                  },
+                  {
+                      "key":  "88f4706cc2",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/IcelandicFormat.cs:20  String mutation:  \"0.##\"  -\u003e  \"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/IcelandicFormatTests.cs"
+                                ],
+                      "tests":  [
+                                    "Limit_ShowsNoTrailingZeros_WhenLimitCarriesDecimalPlaces"
+                                ]
+                  },
+                  {
+                      "key":  "8b0383d43a",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:44  String mutation:  $\"{CarAgeLimit(limit)} Styttu lánstímann.\"  -\u003e  $\"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/ResultViewTests.cs"
+                                ],
+                      "tests":  [
+                                    "For_StatesCombinedAgeLimitInMessage_WhenCarAgeFailsAndNoRuleLimitsTerm"
+                                ]
+                  },
+                  {
+                      "key":  "3903681a95",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:70  String mutation:  $\"Með greiðslugjaldi, {paymentFee} á hverjum gjalddaga (beingreiðsla).\"  -\u003e  $\"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/CalculatorScreenTests.cs"
+                                ],
+                      "tests":  [
+                                    "Results_NotesPaymentFeeAmount_WhenPaymentShown"
+                                ]
+                  },
+                  {
+                      "key":  "ce380958f1",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/LoanText.cs:76  String mutation:  $\"{share} af kaupverði\"  -\u003e  $\"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/CalculatorScreenTests.cs"
+                                ],
+                      "tests":  [
+                                    "DownPaymentShareHint_ShowsShareOfPrice_WhenShareShown",
+                                    "DownPaymentShareHint_ShowsShareRoundedDown_WhenShareHasMoreDecimals"
+                                ]
+                  },
+                  {
+                      "key":  "ef392ee3b6",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:8  String mutation:  \"Aðeins heilar tölur, án kommu.\"  -\u003e  \"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/TypingRulesTests.cs"
+                                ],
+                      "tests":  [
+                                    "Refusals_AreNeverSilent_WhenKeystrokeRefused"
+                                ]
+                  },
+                  {
+                      "key":  "69191c8f24",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:13  String mutation:  \"Útborgunin var lækkuð niður í kaupverðið.\"  -\u003e  \"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/CalculatorScreenTests.cs"
+                                ],
+                      "tests":  [
+                                    "CommitPrice_ShowsNonBlankNotice_WhenPriceLowersDownPayment"
+                                ]
+                  },
+                  {
+                      "key":  "cf11fe8b0e",
+                      "date":  "2026-12-09",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:15  String mutation:  \"Útborgunin var hækkuð með kaupverðinu.\"  -\u003e  \"\"",
+                      "files":  [
+                                    "CarLoan.Presentation.Tests/CalculatorScreenTests.cs"
+                                ],
+                      "tests":  [
+                                    "CommitPrice_ShowsNonBlankNotice_WhenPriceRaisesDownPaymentBelowChosen"
+                                ]
                   }
               ]
 }

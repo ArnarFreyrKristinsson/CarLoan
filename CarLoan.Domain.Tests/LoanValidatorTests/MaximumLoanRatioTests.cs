@@ -1,7 +1,6 @@
 using CarLoan.Domain.Models;
 using CarLoan.Domain.Validators;
 using FluentAssertions;
-using Xunit;
 
 namespace CarLoan.Domain.Tests.LoanValidatorTests;
 
@@ -10,7 +9,7 @@ public class MaximumLoanRatioTests
     private readonly MaximumLoanRatioValidator _validator = new(90m);
 
     private static Loan CreateLoan(decimal downPayment, CarCondition condition = CarCondition.New) =>
-        new(new LoanTerms(2_000_000m, downPayment, 60, 10.35m), new Car(condition, VehicleCategory.PetrolOrDiesel, 0));
+        Loans.Create(downPayment: downPayment, loanPeriodInMonths: 60, condition: condition);
 
     [Fact]
     public void Evaluate_ThrowsArgumentNullException_WhenLoanIsNull()
@@ -36,7 +35,6 @@ public class MaximumLoanRatioTests
 
         Assert.True(result.IsValid);
         Assert.Equal(LoanRuleCode.MaximumLoanRatio, result.Code);
-        Assert.Null(result.ErrorMessage);
         Assert.Null(result.Parameters);
     }
 
@@ -50,7 +48,6 @@ public class MaximumLoanRatioTests
 
         Assert.False(result.IsValid);
         Assert.Equal(LoanRuleCode.MaximumLoanRatio, result.Code);
-        Assert.False(string.IsNullOrWhiteSpace(result.ErrorMessage));
     }
 
     [Fact]
@@ -67,9 +64,7 @@ public class MaximumLoanRatioTests
     [Fact]
     public void Evaluate_IsNotValid_WhenLoanRatioExceedsConfiguredLimit()
     {
-        var validator = new MaximumLoanRatioValidator(80m);
-
-        var result = validator.Evaluate(CreateLoan(300_000m));
+        var result = new MaximumLoanRatioValidator(80m).Evaluate(CreateLoan(300_000m));
 
         Assert.False(result.IsValid);
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>

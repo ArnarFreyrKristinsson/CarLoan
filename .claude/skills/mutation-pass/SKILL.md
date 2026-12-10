@@ -1,6 +1,6 @@
 ---
 name: mutation-pass
-description: Runs a mutation-testing pass over the CarLoan engine after an engine change is finished and committed. Use when the engine part of a story is done, or when asked to run Stryker or a mutation pass.
+description: Runs a mutation-testing pass over the CarLoan engine and the UI's display logic after a change to either is finished and committed. Use when the engine part or the display logic of a story is done, or when asked to run Stryker or a mutation pass.
 ---
 
 # Mutation pass
@@ -11,14 +11,27 @@ the work yourself. Two subagents make the judgment calls, and the scripts in
 
 **There is no score to reach.** Nobody in this process is asked to raise the mutation
 score, and the scripts do not print it. Every surviving mutant ends in one of four places:
-killed by a test the lender's terms justify, excused with a checked reason, parked, or
+killed by a test its spec justifies, excused with a checked reason, parked, or
 flagged as a possible bug. A pass where everything ends up parked is a finished pass.
 
 Why it is built this way, and what is manual: `docs/mutation/README.md`.
 
+## What a pass covers
+
+Every pass covers the engine and the UI's display logic alike, whichever of them changed.
+Each is judged against its own spec:
+
+| Code | Its spec |
+|---|---|
+| Engine (`CarLoan.Domain`, `CarLoan.Application`) | `docs/rules/` and `docs/api-contract.md` |
+| Display logic | the story's Given/When/Then, `docs/api-contract.md`, `docs/ux-rules.md` and `docs/ux-findings.md` |
+
+Rendering — components, markup, CSS and JS — has no tests, so it is never mutated.
+
 ## Before you start
 
-The engine change is finished: reviewed by `engine-reviewer` and committed. A pass starts
+The change is finished and committed: an engine change reviewed by `engine-reviewer`,
+display logic reviewed by `display-logic-reviewer`. A pass starts
 from a clean working tree and the first script stops if it is not.
 
 Run every script as

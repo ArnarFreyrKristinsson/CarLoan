@@ -4,32 +4,43 @@ using Params = System.Collections.Generic.Dictionary<CarLoan.Domain.Models.LoanR
 
 namespace CarLoan.Domain.Validators;
 
-public class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanRule
+public sealed class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanRule, ILoanPeriodCap, IBoundingRule
 {
     private readonly LoanPeriodLimits _limits = Guard.NotNull(limits, nameof(limits));
+
+    public int? MaximumLoanPeriodInMonths(Loan loan)
+    {
+        ArgumentNullException.ThrowIfNull(loan);
+
+        return _limits.MaximumLoanPeriodFor(loan.Terms.LoanRatio, loan.Car.Condition);
+    }
 
     public LoanRuleResult Evaluate(Loan loan)
     {
         ArgumentNullException.ThrowIfNull(loan);
 
-        int period = loan.Terms.LoanPeriodInMonths;
-        decimal ratio = loan.Terms.LoanRatio;
-        var condition = loan.Car.Condition;
+        int limit = _limits.MaximumLoanPeriodFor(loan.Terms.LoanRatio, loan.Car.Condition);
 
-        if (_limits.ExceedsGeneralLimit(period))
-            return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, false,
-                $"Loan period must not exceed {_limits.MaximumLoanPeriodMonths} months.",
-                new Params { [LoanRuleParameter.MaximumLoanPeriodMonths] = _limits.MaximumLoanPeriodMonths });
+        if (loan.Terms.LoanPeriodInMonths <= limit)
+            return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, true);
 
-        if (_limits.ExceedsUsedCarLimits(ratio, condition, period))
+        // A limit below the general one can only be the used-car band's, and it is the one this loan is held to.
+        if (limit < _limits.MaximumLoanPeriodMonths)
             return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, false,
-                $"Used cars with a loan ratio above {_limits.UsedCarLoanRatioThreshold}% must not exceed {_limits.UsedCarMaximumLoanPeriodMonths} months.",
                 new Params
                 {
                     [LoanRuleParameter.LoanRatioThreshold] = _limits.UsedCarLoanRatioThreshold,
-                    [LoanRuleParameter.MaximumLoanPeriodMonths] = _limits.UsedCarMaximumLoanPeriodMonths
+                    [LoanRuleParameter.MaximumLoanPeriodMonths] = limit
                 });
 
-        return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, true);
+        return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, false,
+            new Params { [LoanRuleParameter.MaximumLoanPeriodMonths] = limit });
+    }
+
+    public LenderBounds Narrow(LenderBounds bounds)
+    {
+        ArgumentNullException.ThrowIfNull(bounds);
+
+        return bounds with { MaximumLoanPeriodInMonths = Math.Min(bounds.MaximumLoanPeriodInMonths ?? int.MaxValue, _limits.MaximumLoanPeriodMonths) };
     }
 }

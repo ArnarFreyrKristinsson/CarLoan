@@ -1,15 +1,12 @@
 ﻿using CarLoan.Domain.Models;
 using CarLoan.Domain.Validators;
 using FluentAssertions;
-using Xunit;
 
 namespace CarLoan.Domain.Tests.LoanValidatorTests;
 
 public class MinimumDownPaymentTests
 {
-    private readonly LoanTerms _defaultLoanTerms = new(2000000m, 1000000m, 84, 10.35m);
-    private readonly Car _defaultCar = new(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0);
-    private readonly MinimumDownPaymentValidator _validator = new(150000m);
+    private readonly MinimumDownPaymentValidator _validator = new(150_000m);
 
     [Fact]
     public void Evaluate_ThrowsArgumentNullException_WhenLoanIsNull()
@@ -19,71 +16,54 @@ public class MinimumDownPaymentTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(-150000)]
-    public void Constructor_ThrowsArgumentOutOfRangeException_WhenMinimumDownPaymentIsZeroOrNegative(decimal configuredMinimumDownPayment)
+    [InlineData(-150_000)]
+    public void Constructor_ThrowsArgumentOutOfRangeException_WhenMinimumDownPaymentIsZeroOrNegative(decimal minimumDownPayment)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => new MinimumDownPaymentValidator(configuredMinimumDownPayment));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MinimumDownPaymentValidator(minimumDownPayment));
     }
 
     [Fact]
-    public void Evaluate_IsNotValid_WhenDownPaymentLessThan150k()
+    public void Evaluate_IsNotValid_WhenDownPaymentBelowMinimum()
     {
-        var loanTerms = _defaultLoanTerms with { DownPayment = 100000m };
-        var loan = new Loan(loanTerms, _defaultCar);
-
-        var result = _validator.Evaluate(loan);
+        var result = _validator.Evaluate(Loans.Create(downPayment: 100_000m));
 
         Assert.False(result.IsValid);
         Assert.Equal(LoanRuleCode.MinimumDownPayment, result.Code);
-        Assert.False(string.IsNullOrWhiteSpace(result.ErrorMessage));
     }
 
     [Fact]
-    public void Evaluate_IsValid_WhenDownPaymentMoreThan150k()
+    public void Evaluate_IsValid_WhenDownPaymentAboveMinimum()
     {
-        var loan = new Loan(_defaultLoanTerms, _defaultCar);
-
-        var result = _validator.Evaluate(loan);
+        var result = _validator.Evaluate(Loans.Create());
 
         Assert.True(result.IsValid);
         Assert.Equal(LoanRuleCode.MinimumDownPayment, result.Code);
-        Assert.Null(result.ErrorMessage);
     }
 
     [Fact]
-    public void Evaluate_IsValid_WhenDownPaymentExactly150k()
+    public void Evaluate_IsValid_WhenDownPaymentEqualsMinimum()
     {
-        var loanTerms = _defaultLoanTerms with { DownPayment = 150000m };
-        var loan = new Loan(loanTerms, _defaultCar);
-
-        var result = _validator.Evaluate(loan);
+        var result = _validator.Evaluate(Loans.Create(downPayment: 150_000m));
 
         Assert.True(result.IsValid);
         Assert.Equal(LoanRuleCode.MinimumDownPayment, result.Code);
-        Assert.Null(result.ErrorMessage);
     }
 
     [Fact]
-    public void Evaluate_ReturnsParametersWithMinimum_WhenDownPaymentLessThan150k()
+    public void Evaluate_ReturnsParametersWithMinimum_WhenDownPaymentBelowMinimum()
     {
-        var loanTerms = _defaultLoanTerms with { DownPayment = 100000m };
-        var loan = new Loan(loanTerms, _defaultCar);
+        var result = _validator.Evaluate(Loans.Create(downPayment: 100_000m));
 
-        var result = _validator.Evaluate(loan);
-
-        Assert.NotNull(result.Parameters);
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
         {
-            [LoanRuleParameter.Minimum] = 150000m
+            [LoanRuleParameter.Minimum] = 150_000m
         });
     }
 
     [Fact]
     public void Evaluate_ReturnsNullParameters_WhenDownPaymentIsValid()
     {
-        var loan = new Loan(_defaultLoanTerms, _defaultCar);
-
-        var result = _validator.Evaluate(loan);
+        var result = _validator.Evaluate(Loans.Create());
 
         Assert.Null(result.Parameters);
     }
@@ -91,17 +71,32 @@ public class MinimumDownPaymentTests
     [Fact]
     public void Evaluate_IsNotValid_WhenDownPaymentBelowConfiguredMinimum()
     {
-        var validator = new MinimumDownPaymentValidator(300000m);
-        var loanTerms = _defaultLoanTerms with { DownPayment = 200000m };
-        var loan = new Loan(loanTerms, _defaultCar);
-
-        var result = validator.Evaluate(loan);
+        var result = new MinimumDownPaymentValidator(300_000m).Evaluate(Loans.Create(downPayment: 200_000m));
 
         Assert.False(result.IsValid);
-        Assert.NotNull(result.Parameters);
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
         {
-            [LoanRuleParameter.Minimum] = 300000m
+            [LoanRuleParameter.Minimum] = 300_000m
         });
+    }
+
+    [Theory]
+    [InlineData(0, 150_000)]
+    [InlineData(100_000, 150_000)]
+    [InlineData(300_000, 300_000)]
+    public void Narrow_KeepsTheHigherMinimumDownPayment_WhenBoundsAlreadyHaveOne(decimal existing, decimal expected)
+    {
+        _validator.Narrow(LenderBounds.None with { MinimumDownPayment = existing })
+            .Should().Be(LenderBounds.None with { MinimumDownPayment = expected });
+    }
+
+    [Fact]
+    public void Narrow_ThrowsArgumentNullException_WhenBoundsIsNull()
+    {
+        // api-contract.md: a null input is a programming error and throws; like Evaluate,
+        // Narrow rejects it up front as ArgumentNullException naming the parameter.
+        var act = () => _validator.Narrow(null!);
+
+        act.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("bounds");
     }
 }

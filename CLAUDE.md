@@ -7,10 +7,11 @@ them, so a session loads what the task requires and nothing else.
 
 | Working on | Load | Reads |
 |---|---|---|
-| `CarLoan.Domain`, `CarLoan.Application`, their tests | skill `engine-building` | `docs/rules/lykill.md`, `docs/api-contract.md`, `docs/architecture.md` |
-| Any UI screen or UI change | skill `ui-building` | `docs/ux-rules.md`, `docs/ux-findings.md`, `docs/api-contract.md`, the story |
+| `CarLoan.Domain`, `CarLoan.Application`, their tests | skill `engine-building` | `docs/rules/lykill.md`, `docs/api-contract.md`, `docs/architecture.md`, `docs/coding-rules.md` |
+| Any UI screen or UI change, display logic included | skill `ui-building` | `docs/ux-rules.md`, `docs/ux-findings.md`, `docs/api-contract.md`, `docs/coding-rules.md`, the story |
 | Reviewing engine code | subagent `engine-reviewer` | spec, contract, code, tests |
-| Mutation testing a finished engine change | skill `mutation-pass` | `docs/mutation/README.md` |
+| Reviewing display logic | subagent `display-logic-reviewer` | `docs/coding-rules.md`, contract, the story, display logic, its tests |
+| Mutation testing a finished engine or display-logic change | skill `mutation-pass` | `docs/mutation/README.md` |
 | Reviewing a UI screen or a user story | subagent `ux-reviewer` | `docs/ux-rules.md`, `docs/ux-findings.md`, the plan file, UI code |
 
 Builders are **sessions with a skill**, not subagents: you need to steer a builder while it
@@ -33,20 +34,30 @@ touch; never reorder them.
    `engine-reviewer` loop. Commit.
 3. **Mutation pass.** Skill `mutation-pass`, on the engine change just committed. It has no
    score to reach and it ends when its last script says so. Commit.
-4. **UI.** Skill `ui-building`: plan, build, self-check, then the `ux-reviewer` loop. Commit.
-5. **Done.** Check the story against `docs/spec/definition-of-done.md` and report: what was
-   built, every reviewer finding that remains, and the lines the mutation pass printed.
+4. **UI.** Skill `ui-building`: plan, TDD the display logic, build the rendering,
+   self-check, then the `display-logic-reviewer` and `ux-reviewer` loops. Commit.
+5. **Mutation pass.** Skill `mutation-pass` again, on the display logic just committed.
+   Commit.
+6. **Done.** Check the story against `docs/spec/definition-of-done.md` and report: what was
+   built, every reviewer finding that remains, and the lines each mutation pass printed.
 
 No human decides anything inside a stage. A stage that cannot finish (a reviewer with
 findings left after three rounds, a script that prints `STOP`) ends the route there: report
 it and do not start the next stage.
+
+## A cleanup, start to finish
+
+A change that adds no behaviour — a refactor or a cleanup — takes the same route without
+stage 1, under the same rules. Each stage follows "Changing code without changing
+behaviour" in `docs/coding-rules.md`: tests green before and after, none changed to fit,
+and logic without tests gets them first.
 
 ## Always, whichever role
 
 - **.NET 8 / C# 12.** File-scoped namespaces, namespaces matching folders, `record` for
   immutable data, primary constructors where they fit, `_camelCase` private fields with no
   `this.`, `Nullable` and `ImplicitUsings` on.
-- **SOLID**, in full, as the `engine-building` skill states it.
+- **SOLID**, in full, as `docs/coding-rules.md` states it.
 - **The UI never does loan math.** Rates, fees, payments, LTV and eligibility are the
   engine's, reached through `docs/api-contract.md`. Not even a subtraction for display.
 - **`docs/rules/lykill.md` overrides the code.** Where they disagree, the code is the bug.
@@ -55,18 +66,24 @@ it and do not start the next stage.
 
 ## Testing policy
 
-- **Engine code is tested, strictly TDD**, Red → Green → Refactor, one test per path, no
-  production code without a failing test first. Details and test-style rules:
-  `.claude/skills/engine-building/SKILL.md`.
-- **The UI is not tested automatically.** Deliberate decision. Do not add UI test projects,
-  snapshot tests or browser automation.
-- The consequence: **no logic in the UI.** Anything worth a test lives behind the contract
-  in a tested layer. Wanting a test for UI code means that code is in the wrong layer.
+- **All logic is tested, strictly TDD**, Red → Green → Refactor, one test per path, no
+  production code without a failing test first. That covers the engine and the UI's display
+  logic alike. Details and test-style rules: `docs/coding-rules.md`.
+- **Display logic** is UI code that decides what to show from the engine's answer: which
+  state the results are in, which message goes beside which input, how a figure is written
+  out. It belongs to the UI layer, as plain C# kept out of the components.
+- **Rendering is not tested automatically** — components, markup, CSS and JS. Deliberate
+  decision. Do not add component tests, snapshot tests or browser automation.
+- The consequence: **no logic in rendering.** A component may branch on a value display
+  logic prepared; it may not work one out. Wanting a test for component code means that
+  code is display logic in the wrong place.
+- **Display logic is not loan math.** A decision that would come out the same in any other
+  front end is the engine's, reached through the contract.
 
 ## Done means
 
 `docs/spec/definition-of-done.md`. In short: acceptance criteria met, the CI checks
-passing locally, and the matching reviewer reporting no findings within 3 review rounds.
+passing locally, and every matching reviewer reporting no findings within 3 review rounds.
 
 ## Where things live
 
@@ -75,9 +92,10 @@ CLAUDE.md                        this file — routing and always-on rules
 .claude/
   agents/ux-reviewer.md          read-only UI + story reviewer
   agents/engine-reviewer.md      read-only engine reviewer
+  agents/display-logic-reviewer.md  read-only reviewer of the UI's display logic
   agents/mutant-test-writer.md   writes a test for one surviving mutant, or says none is due
   agents/mutant-judge.md         read-only: killable, equivalent, unsure or a possible bug
-  skills/ui-building/SKILL.md    how to build UI
+  skills/ui-building/SKILL.md    how to build UI, display logic included
   skills/engine-building/SKILL.md  how to build the engine
   skills/mutation-pass/SKILL.md  how to run a mutation pass
   settings.json                  permissions and hooks (not set up yet)
@@ -89,8 +107,10 @@ docs/
   ui-plans/<screen>.md           one rule plan per screen, written before building
   spec/definition-of-done.md     the finish line
   architecture.md                patterns in the engine
+  coding-rules.md                conventions, TDD, test style, SOLID — every builder
   mutation/                      the mutation process, its log, samples and bug flags
-CarLoan.Domain/ .Application/    the code
+CarLoan.Domain/ .Application/    the engine
+CarLoan.Web/                     the UI
 CarLoan.*.Tests/                 xUnit tests
 tools/mutation/                  the scripts that referee a mutation pass, and its state
 stryker-config.json              what Stryker ignores — no score gate, on purpose

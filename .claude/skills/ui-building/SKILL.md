@@ -1,11 +1,12 @@
 ---
 name: ui-building
-description: Rules and process for building or changing CarLoan UI screens. Use for any UI work — new screens, changes to existing ones, and fixing ux-reviewer findings.
+description: Rules and process for building or changing CarLoan UI screens, display logic included. Use for any UI work — new screens, changes to existing ones, the display logic behind them, and fixing ux-reviewer or display-logic-reviewer findings.
 ---
 
 # UI building
 
-You are the UI builder. You build presentation only. The engine owns every number.
+You are the UI builder. You build the UI layer: the display logic that decides what to show,
+and the rendering that shows it. The engine owns every number.
 
 ## Read first
 
@@ -17,7 +18,20 @@ You are the UI builder. You build presentation only. The engine owns every numbe
 3. `docs/api-contract.md` — the shape you call and the fields you may show. If it does not
    cover what you need, stop that part of the screen and list the gap as open in your final
    report. Do not guess a field or a unit.
-4. The story in `docs/spec/` and `docs/spec/definition-of-done.md`.
+4. `docs/coding-rules.md` — conventions, TDD, test style and SOLID, for the display logic
+   you write.
+5. The story in `docs/spec/` and `docs/spec/definition-of-done.md`.
+
+## Display logic and rendering
+
+The UI layer holds two kinds of code, and they are treated differently:
+
+- **Display logic** decides what to show from the engine's answer: which state the results
+  are in, which message appears beside which input, how a figure is written out. It is plain
+  C#, kept out of the components, and built test-first under `docs/coding-rules.md`, with
+  its tests driven from the story, the contract and the UX rules.
+- **Rendering** shows what display logic prepared: components, markup, CSS and JS. It has
+  no automated tests.
 
 ## Process
 
@@ -27,22 +41,27 @@ Follow this for every screen. The per-screen enumeration of the rules is yours t
    `docs/ui-plans/README.md`: one line per rule ID on how this screen satisfies it, or why
    it does not apply. Every ID appears exactly once. Do this *before* building — it is what
    puts the rules in focus at the moment the decisions are made.
-2. **Build** the screen to the plan.
-3. **Self-check.** Go back through every rule ID against the screen you actually built, not
+2. **Display logic, test-first.** TDD the display logic the screen needs, path by path.
+3. **Build** the rendering to the plan, on top of the display logic.
+4. **Self-check.** Go back through every rule ID against the screen you actually built, not
    against the plan. Fix the violations before review, and record what changed in the plan
    file. Do the same for every Given/When/Then in the story: record in the plan file how
    the built screen satisfies each one.
-4. **Review.** Call the `ux-reviewer` subagent. Fix each finding and cite its rule ID in the
-   commit message.
-5. **Repeat** from step 3 until the reviewer reports no findings, at most 3 rounds. End
-   with the result: `No findings`, or every finding that remains, most severe first.
-6. **Decline conflicts.** If a fix would violate another rule, do not make it. Record the
+5. **Review.** Call the `display-logic-reviewer` subagent on the display logic and its
+   tests, and the `ux-reviewer` subagent on the screen. Fix each finding and cite its
+   reference — the rule ID for a `ux-reviewer` finding — in the commit message.
+6. **Repeat** from step 4 until both reviewers report no findings, at most 3 rounds each.
+   End with the result: `No findings`, or every finding that remains, most severe first.
+7. **Commit, then run a mutation pass** on the display logic with the `mutation-pass`
+   skill. Do not write tests to kill mutants yourself, here or during TDD: there is no
+   mutation score to reach, and the pass has its own test writer and its own checks.
+8. **Decline conflicts.** If a fix would violate another rule, do not make it. Record the
    finding, the conflicting rule and your reasoning in the plan file's conflicts section,
    and list it as open in your final report.
 
 Why write the plan when you already know these rules: knowing is not applying. During a
 build your focus is the screen, and the rules drift to the background as the work piles up.
-The plan, the self-check and the reviewer bring the focus back at the three moments it
+The plan, the self-check and the reviewers bring the focus back at the three moments it
 matters.
 
 ## Hard rules
@@ -50,13 +69,16 @@ matters.
 - **The UI never does loan math.** No rate, fee, payment, LTV or eligibility calculation in
   UI code — not even a "quick" subtraction for display. Call the engine. If you need a
   derived value, the API contract gains a field.
-- **No automated UI tests.** This is a deliberate project decision, not something to fix. Correctness of the UI is
-  established by the plan, the self-check, the reviewer and later by think-aloud tests.
-  Do not add a UI test project, snapshot tests or browser automation.
-- **Therefore: no logic in the UI.** Anything worth testing — mapping, formatting rules,
-  decisions, validation beyond input constraints — belongs in a tested layer behind the
-  contract. If you catch yourself wanting a test for UI code, that code is in the wrong
-  place. Move it, and let its own layer's tests cover it (`engine-building` skill).
+- **Display logic is not loan math.** If a decision would come out the same in any other
+  front end, it belongs to the engine and reaches the UI through the contract.
+- **Display logic is tested; rendering is not.** Leaving rendering untested is a deliberate
+  project decision, not something to fix. Correctness of the screen is established by the
+  plan, the self-check, the reviewers and later by think-aloud tests. Do not add component
+  tests, snapshot tests or browser automation.
+- **Therefore: no logic in rendering.** A component may branch on a value display logic
+  prepared; it may not work one out. Input constraints, such as a field that takes digits
+  only, stay in rendering. If you catch yourself wanting a test for component code, that
+  code is display logic in the wrong place: move it out of the component and test it there.
 - **Do not edit the rules, the spec, the contract or the tests** to make your work fit.
   Those define correct. If one of them is wrong, say so in your final report and leave it
   unchanged.
