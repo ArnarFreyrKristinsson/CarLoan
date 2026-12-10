@@ -437,12 +437,10 @@ the right, sticky while the inputs scroll" in Layout and tone; the 2026-11-26 ch
 
 | ID | How the change satisfies it |
 |---|---|
-| N1 / S3 | From 600 px up the payment is at the top of the results column, beside the inputs, and scrolls with the page. It stays in view while an input is worked only as long as that input and the top of the card fit in the window together. Not checked yet on a short window with the car-age row shown: see **Open for the owner** below. |
+| N1 / S3 | From 600 px up the payment is at the top of the results column, beside the inputs, and scrolls with the page. It stays in view while an input is worked only as long as that input and the top of the card fit in the window together. With the car-age row shown on a 1366 × 657 window, the owner checked by eye that the payment stays in view while the term slider is worked (2026-12-10). |
 
-**Open for the owner, to check by eye:** on a 1366 × 657 viewport with a used car (the car-age row
-shown), does the monthly payment stay in view while the term slider is worked? If not, the term
-slider's effect is out of sight on a common laptop window (N1 / S3), and the choice is the owner's:
-sticky results again, a shorter input column, or accepting it.
+**Checked by the owner (2026-12-10):** on a 1366 × 657 viewport with a used car (the car-age row
+shown), the monthly payment stays in view while the term slider is worked (N1 / S3).
 
 ## Acceptance criteria
 
@@ -967,7 +965,8 @@ docs/api-contract.md). Three `ux-reviewer` findings, fixed test first with the r
 Findings of the `display-logic-reviewer`'s first round and the `ux-reviewer`'s second round on
 the term and car-age messages, fixed test first with the real engine. Three existing tests pinned
 the placement these findings change (a car too old for any term, beside the term); their
-expectations were changed to the new requirement, and the rest are new tests.
+expectations were changed to the new requirement, and the rest are new tests. The owner accepted
+these changed expectations, and the one below, on 2026-12-10.
 
 - **A car too old at any ratio, above 80% (UX, severity 2, N9, US-5 AC3).** Used, 20 years,
   5.000.000 kr., 750.000 kr. down: the 12 years are now tied to their band, and the message says
