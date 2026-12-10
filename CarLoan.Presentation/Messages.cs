@@ -104,6 +104,7 @@ internal static class Messages
         var figures = new ScreenMessage(
             kind,
             field,
+            // Stryker disable once String: equivalent, because the placeholder Text is never read, since LoanText.Rule uses only Kind, Limit, Basis, Threshold, TermWithinThreshold and LimitWithinThreshold, and line 114 replaces Text before the message is returned.
             Text: string.Empty,
             Limit: limit,
             Basis: basis,
