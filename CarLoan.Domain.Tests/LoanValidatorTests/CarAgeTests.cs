@@ -96,7 +96,7 @@ public class CarAgeTests
     [Fact]
     public void Evaluate_ReturnsHighRatioLimitParameters_WhenHighRatioLimitExceeded()
     {
-        // C1: 6 + 7 = 13 > 12. At 80% or below, C2 allows (20 − 6) × 12 = 168 months and T2 caps that at 84.
+        // C1: 6 + 7 = 13 > 12. At 80% or below, C2's limit is 20 years: it allows (20 − 6) × 12 = 168 months and T2 caps that at 84.
         var result = _validator.Evaluate(Loans.AtRatio(85m, 84, 6));
 
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
@@ -104,7 +104,8 @@ public class CarAgeTests
             [LoanRuleParameter.MaximumCombinedYears] = 12m,
             [LoanRuleParameter.LoanRatioThreshold] = 80m,
             [LoanRuleParameter.CombinedYears] = 13m,
-            [LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold] = 84m
+            [LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold] = 84m,
+            [LoanRuleParameter.MaximumCombinedYearsWithinThreshold] = 20m
         });
     }
 
@@ -144,9 +145,20 @@ public class CarAgeTests
     }
 
     [Fact]
+    public void Evaluate_ReturnsLendersCombinedYearsWithinThreshold_WhenRatioAboveThreshold()
+    {
+        // A lender whose limit at or below 80% is 15 years: a car 20 years old at 85% is told 15, not Lykill's 20.
+        var validator = new CarAgeValidator(new CarAgeLimits(80m, 12, 15), _defaultPeriodLimits);
+
+        var result = validator.Evaluate(Loans.AtRatio(85m, 12, 20));
+
+        result.Parameters![LoanRuleParameter.MaximumCombinedYearsWithinThreshold].Should().Be(15m);
+    }
+
+    [Fact]
     public void Evaluate_ReturnsStandardLimitParameters_WhenStandardLimitExceededAtThreshold()
     {
-        // C2 at exactly 80%: 14 + 7 = 21 > 20; at the threshold the set stays without the within-threshold term.
+        // C2 at exactly 80%: 14 + 7 = 21 > 20; at the threshold the set stays without either within-threshold value.
         var result = _validator.Evaluate(Loans.AtRatio(80m, 84, 14));
 
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>

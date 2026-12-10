@@ -17,7 +17,8 @@ decision: `CalculateDownPaymentSliderEnds`, the down payment slider's ends and s
 never checked, and a limit no lender sets falls back to the widest well-formed value; and,
 by owner decision the same day, `OffersFeeDiscount` in place of `DiscountApplies`; and, by
 owner decision the same day, `MaximumLoanPeriod` reports the limit that applies to the loan,
-and `CarAge` reports the longest term within the financing threshold).
+and `CarAge` reports the longest term within the financing threshold; amended 2026-12-10 by
+owner decision: `CarAge` also reports the combined-years limit within the threshold).
 
 ## Transport
 
@@ -229,7 +230,7 @@ to the spec instead.
 | `MinimumLoanAmount`, `MinimumDownPayment`, `MinimumLoanPeriod` | `Minimum` |
 | `MaximumLoanAmount`, `MaximumLoanRatio` | `Maximum` (`MaximumLoanRatio`'s is a percent, e.g. `90`) |
 | `MaximumLoanPeriod` | `LoanRatioThreshold` + `MaximumLoanPeriodMonths` (used-car band) when the loan is in that band and the band's limit is the tighter one, even if the term also breaks the general limit; otherwise `MaximumLoanPeriodMonths` (general limit) |
-| `CarAge` | `MaximumCombinedYears`, `LoanRatioThreshold`, `CombinedYears` (unrounded, e.g. `11.5833…`; the UI formats it); plus `MaximumLoanPeriodMonthsWithinThreshold` when the financing ratio is above `LoanRatioThreshold` |
+| `CarAge` | `MaximumCombinedYears`, `LoanRatioThreshold`, `CombinedYears` (unrounded, e.g. `11.5833…`; the UI formats it); plus `MaximumLoanPeriodMonthsWithinThreshold` and `MaximumCombinedYearsWithinThreshold` when the financing ratio is above `LoanRatioThreshold` |
 
 Each code reports one broken limit, so the UI never has to work out which of two limits
 the user crossed. Where two limits are broken at once, it is the one that applies to this
@@ -240,7 +241,9 @@ both the ratio cap and the term fails both codes.
 `MaximumLoanPeriodMonthsWithinThreshold` is the longest term the lender's term and car-age
 rules allow this car at a financing ratio of `LoanRatioThreshold` or below (Lykill: C2 and T2,
 `0` when none is). It tells the user what lowering the financing would allow (US-5 AC3), so
-the UI never works out a band itself. The parameter sets above are exact — the engine tests
+the UI never works out a band itself. `MaximumCombinedYearsWithinThreshold` is the car-age limit
+that applies at a financing ratio of `LoanRatioThreshold` or below (Lykill: C2's 20 years), so a
+car too old for any term at either ratio is told both limits (US-5 AC3). The parameter sets above are exact — the engine tests
 assert the full key set.
 
 A declined loan still returns a result. The UI decides how to present a declined lender; it
