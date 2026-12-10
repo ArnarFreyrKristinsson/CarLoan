@@ -16,3 +16,4 @@ climbing means the judge is excusing more than this kind of code should produce.
 | 2026-12-06 | full | 5 | 4 | 1 | 0 | 0 | CarLoan.Application: 1 excused, 0 parked; CarLoan.Domain: 1 excused, 0 parked |
 | 2026-12-09 | since | 1 | 1 | 0 | 0 | 0 | CarLoan.Application: 1 excused, 0 parked; CarLoan.Domain: 1 excused, 0 parked |
 | 2026-12-09 | since | 31 | 10 | 2 | 19 | 0 | CarLoan.Application: 1 excused, 0 parked; CarLoan.Domain: 1 excused, 0 parked; CarLoan.Presentation: 2 excused, 19 parked |
+| 2026-12-10 | since | 3 | 0 | 0 | 3 | 0 | CarLoan.Application: 1 excused, 0 parked; CarLoan.Domain: 1 excused, 0 parked; CarLoan.Presentation: 2 excused, 22 parked |

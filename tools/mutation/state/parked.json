@@ -132,6 +132,27 @@
                       "project":  "CarLoan.Presentation",
                       "mutant":  "CarLoan.Presentation/CalculatorScreen.cs:131  Equality mutation:  fitted \u003c current  -\u003e  fitted \u003c= current",
                       "reason":  "judged equivalent, but the comment covered 3 mutant(s) instead of this one alone, so it was removed: the guard `fitted == DownPayment` two lines above returns early whenever fitted equals current, so `fitted == current` can never hold at this point and `\u003c` and `\u003c=` always agree."
+                  },
+                  {
+                      "key":  "ef392ee3b6",
+                      "date":  "2026-12-10",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:8  String mutation:  \"Aðeins heilar tölur, án kommu.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. The only visible effect is that the WholeNumbersOnly notice text becomes empty, which is wording. Nothing branches on the text, and the notice\u0027s kind is still raised. Wording mutants are never Killable, so this one is parked."
+                  },
+                  {
+                      "key":  "69191c8f24",
+                      "date":  "2026-12-10",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:13  String mutation:  \"Útborgunin var lækkuð niður í kaupverðið.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. The mutant only empties the text of the DownPaymentLoweredToPrice notice. Its NoticeKind and every other output stay the same, so the only visible difference is wording, which no test may assert on, so it is parked."
+                  },
+                  {
+                      "key":  "cf11fe8b0e",
+                      "date":  "2026-12-10",
+                      "project":  "CarLoan.Presentation",
+                      "mutant":  "CarLoan.Presentation/Notices.cs:15  String mutation:  \"Útborgunin var hækkuð með kaupverðinu.\"  -\u003e  \"\"",
+                      "reason":  "the judge was unsure. The mutant only changes the Text of the DownPaymentRaisedWithPrice notice to \"\". Its Kind and every other result stay the same, so it is wording a caller can see but no test may assert, and it is parked."
                   }
               ]
 }
