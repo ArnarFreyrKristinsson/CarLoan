@@ -8,8 +8,9 @@ requirements so individual stories can stay short.
 - Builds with zero warnings. A warning may stay only as a deliberate exception: suppressed
   at the line it applies to (`#pragma warning disable` or `[SuppressMessage]`) with a
   written justification.
-- The CI checks pass locally: `dotnet format --verify-no-changes`,
-  `dotnet build --configuration Release` and `dotnet test --configuration Release`.
+- The CI checks pass locally: `dotnet build --configuration Release` and
+  `dotnet test --configuration Release`. Formatting is not a check: CI runs `dotnet format`
+  and pushes the result to the branch.
 - Nothing was merged by loosening a test, a threshold or a spec to make it pass.
 
 ## Engine story (Domain, Application)

@@ -108,7 +108,7 @@ docs/
   spec/definition-of-done.md     the finish line
   architecture.md                patterns in the engine
   coding-rules.md                conventions, TDD, test style, SOLID — every builder
-  mutation/                      the mutation process, its log, samples and bug flags
+  mutation/                      the mutation process, its log and bug flags
 CarLoan.Domain/ .Application/    the engine
 CarLoan.Web/                     the UI
 CarLoan.*.Tests/                 xUnit tests

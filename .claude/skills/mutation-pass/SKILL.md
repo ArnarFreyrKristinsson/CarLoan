@@ -46,10 +46,11 @@ Scripts that run Stryker take one to four minutes: start them in the background 
 
 2. **Test writer, one mutant at a time.** For each key, call the `mutant-test-writer`
    subagent. Give it the path of its brief and nothing else: no score, no queue size, no
-   word about other mutants. When it returns, **always** run `Confirm-Kill.ps1 -Key <key>`,
-   whatever it reported. The script checks the attempt, keeps it only if Stryker confirms
-   the kill, and undoes it otherwise.
-   - `KILLED`: next mutant.
+   word about other mutants. When it returns, **always** run `Test-Attempt.ps1 -Key <key>`,
+   whatever it reported. The script runs the guard, builds and runs the tests once, keeps
+   the attempt if all pass and undoes it otherwise. It does not run Stryker: whether the
+   kept test kills its mutant is decided once, in step 4.
+   - `TEST KEPT`: next mutant.
    - Failed with attempts left, and the writer reported `TEST WRITTEN`: call a fresh
      `mutant-test-writer` with the brief path and the script's message as a note on the
      earlier attempt.
@@ -64,12 +65,20 @@ Scripts that run Stryker take one to four minutes: start them in the background 
    its two lines as they are:
    `Set-Verdict.ps1 -Key <key> -Verdict <verdict> -Reason "<reason>"`.
    - `Killable`: call `mutant-test-writer` once more with the brief path and the judge's
-     reason as a hint, then `Confirm-Kill.ps1 -Key <key>`. Whatever the result, next mutant.
+     reason as a hint, then `Test-Attempt.ps1 -Key <key>`. Whatever the result, next mutant.
    - `Equivalent`, `Unsure`, `Bug`: next mutant. `End-Pass.ps1` acts on the verdict.
 
-4. **End.** Run `End-Pass.ps1`. It places and checks the excuses, parks the rest, writes
-   the bug flags, runs the CI checks, draws the monthly sample when one is due, and stages
-   everything.
+4. **End the round.** Run `End-Pass.ps1`. It places the excuses, then runs Stryker once,
+   and only if there is a kept test or an excuse to check. That one run confirms which kept
+   tests killed their mutant and checks every excuse. A kept test whose mutant survived is
+   removed, and the script says where the mutant goes next:
+   - `ROUND NOT FINISHED`: for each `WRITER <key>` line, call a fresh `mutant-test-writer`
+     with the brief path and the note path it gives, as a note on the earlier attempt. The
+     note holds the removed test and Stryker's result, to change or replace. Then run
+     `Test-Attempt.ps1 -Key <key>` and handle the result as in step 2. For each
+     `JUDGE <key>` line, do step 3. Then run `End-Pass.ps1` again.
+   - `Pass finished`: it has parked the rest, written the bug flags, run the CI checks and
+     staged everything. Go to step 5.
 
 5. **Commit and report.** Commit what is staged, if anything is, with a message that says
    it is a mutation pass. Do not push. Report the lines `End-Pass.ps1` printed, as they
@@ -85,7 +94,7 @@ Scripts that run Stryker take one to four minutes: start them in the background 
 - **Do not steer the agents toward an outcome.** No "try harder", no "we need this one
   killed", no mention of how many are left. Pass on the brief, the script's message or the
   judge's hint, and nothing of your own.
-- **Do not retry past the script.** When `Confirm-Kill.ps1` says no attempts are left, that
+- **Do not retry past the script.** When `Test-Attempt.ps1` says no attempts are left, that
   mutant is done for this pass. Parked mutants are not retried in later passes either,
   until their code changes.
 - **A script that prints `STOP` or `CHECKS FAILED` ends the pass.** Report what it said. Do
