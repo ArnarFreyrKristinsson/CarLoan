@@ -3,6 +3,15 @@
 This file routes work to the right role. The detailed rules live with the role that needs
 them, so a session loads what the task requires and nothing else.
 
+IMPORTANT: Prefer retrieval-led reasoning over pretraining for any .NET work.
+Workflow: skim repo patterns -> consult dotnet-skills by name -> implement smallest-change -> note conflicts.
+
+## Quality gates (use when applicable)
+- dotnet-slopwatch: after substantial new/refactor/LLM-authored code
+
+## Routing (invoke by name)
+- C# / code quality: modern-csharp-coding-standards, csharp-unsafe-code, type-design-performance, csharp-nullable-reference-types
+
 ## Pick a role first
 
 | Working on | Load | Reads |
@@ -55,6 +64,8 @@ stage 1, under the same rules. Each stage follows "Changing code without changin
 behaviour" in `docs/coding-rules.md`: tests green before and after, none changed to fit,
 and logic without tests gets them first.
 
+- Skills to load: crap-analysis, to pick what to clean up from its risk hotspots.
+
 ## Always, whichever role
 
 - **.NET 8 / C# 12.** File-scoped namespaces, namespaces matching folders, `record` for
@@ -69,6 +80,7 @@ and logic without tests gets them first.
 
 ## Testing policy
 
+- Skills to load: cscheck
 - **All logic is tested, strictly TDD**, Red → Green → Refactor, one test per path, no
   production code without a failing test first. That covers the engine and the UI's display
   logic alike. Details and test-style rules: `docs/coding-rules.md`.
