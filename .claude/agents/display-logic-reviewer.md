@@ -65,5 +65,5 @@ End with a one-line verdict: `No findings` or `N findings remain`.
 ## Suggest promotions
 
 When a finding is one you would have to make again on the next change, say which guardrail
-would catch it instead — a NetArchTest rule or a test. The reviewer should be shrinking over
+would catch it instead — a test. The reviewer should be shrinking over
 time.

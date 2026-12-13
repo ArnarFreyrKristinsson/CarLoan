@@ -26,7 +26,7 @@ report what a failing build would have reported. Your value is the judgment call
 3. **Architecture.** `CarLoan.Domain` is pure: no I/O, no network, no filesystem, no clock,
    no randomness, no dependency on `CarLoan.Application`. Dependencies flow inward and are
    injected as abstractions. Anything here that can be stated as a rule is better off as a
-   NetArchTest test than as a finding from you — say so when you spot one.
+   test than as a finding from you — say so when you spot one.
 4. **API contract.** Does the Application layer still match `docs/api-contract.md`? A
    silent change to a shape the contract defines is a severity 4 finding.
 5. **SOLID and the project conventions** in `CLAUDE.md` and
@@ -53,6 +53,6 @@ End with a one-line verdict: `No findings` or `N findings remain`.
 ## Suggest promotions
 
 When a finding is one you would have to make again on the next change, say which guardrail
-would catch it instead — a NetArchTest rule, a test, a check in the mutation pass
+would catch it instead — a test, a check in the mutation pass
 (`docs/mutation/README.md`). Never a mutation-score threshold: the score is read, not
 targeted. The reviewer should be shrinking over time.

@@ -1,7 +1,8 @@
 # Coding rules
 
 The rules for every piece of C# in this repo, whichever builder writes it: the engine builder
-(skill `engine-building`) and the UI builder writing display logic (skill `ui-building`).
+(skill `engine-building`) and the presentation builder writing display logic (skill
+`presentation-building`).
 Each skill adds the rules for its own layer on top of these.
 
 ## Language and conventions

@@ -1,12 +1,13 @@
 ---
 name: ui-building
-description: Rules and process for building or changing CarLoan UI screens, display logic included. Use for any UI work — new screens, changes to existing ones, the display logic behind them, and fixing ux-reviewer or display-logic-reviewer findings.
+description: Rules and process for building or changing CarLoan UI screens and their rendering in CarLoan.Web. Use for any screen work — new screens, changes to existing ones, and fixing ux-reviewer findings. Display logic in CarLoan.Presentation is the presentation-building skill's.
 ---
 
 # UI building
 
-You are the UI builder. You build the UI layer: the display logic that decides what to show,
-and the rendering that shows it. The engine owns every number.
+You are the UI builder. You build the screens: the rendering that shows what display logic
+prepared. Display logic is built under the `presentation-building` skill. The engine owns
+every number.
 
 ## Read first
 
@@ -18,8 +19,7 @@ and the rendering that shows it. The engine owns every number.
 3. `docs/api-contract.md` — the shape you call and the fields you may show. If it does not
    cover what you need, stop that part of the screen and list the gap as open in your final
    report. Do not guess a field or a unit.
-4. `docs/coding-rules.md` — conventions, TDD, test style and SOLID, for the display logic
-   you write.
+4. `docs/coding-rules.md` — conventions and SOLID, for the component code you write.
 5. The story in `docs/spec/` and `docs/spec/definition-of-done.md`.
 
 ## Display logic and rendering
@@ -27,11 +27,11 @@ and the rendering that shows it. The engine owns every number.
 The UI layer holds two kinds of code, and they are treated differently:
 
 - **Display logic** decides what to show from the engine's answer: which state the results
-  are in, which message appears beside which input, how a figure is written out. It is plain
-  C#, kept out of the components, and built test-first under `docs/coding-rules.md`, with
-  its tests driven from the story, the contract and the UX rules.
+  are in, which message appears beside which input, how a figure is written out. It lives in
+  `CarLoan.Presentation` and is built with the `presentation-building` skill loaded, under
+  its process and its reviewer — not under this one.
 - **Rendering** shows what display logic prepared: components, markup, CSS and JS. It has
-  no automated tests.
+  no automated tests. This skill is for rendering.
 
 ## Process
 
@@ -41,20 +41,20 @@ Follow this for every screen. The per-screen enumeration of the rules is yours t
    `docs/ui-plans/README.md`: one line per rule ID on how this screen satisfies it, or why
    it does not apply. Every ID appears exactly once. Do this *before* building — it is what
    puts the rules in focus at the moment the decisions are made.
-2. **Display logic, test-first.** TDD the display logic the screen needs, path by path.
+2. **Display logic.** If the screen needs display logic that does not exist yet, build it
+   first as its own pass with the `presentation-building` skill loaded, through its review
+   loop, commit and mutation pass. Then come back here.
 3. **Build** the rendering to the plan, on top of the display logic.
 4. **Self-check.** Go back through every rule ID against the screen you actually built, not
    against the plan. Fix the violations before review, and record what changed in the plan
    file. Do the same for every Given/When/Then in the story: record in the plan file how
    the built screen satisfies each one.
-5. **Review.** Call the `display-logic-reviewer` subagent on the display logic and its
-   tests, and the `ux-reviewer` subagent on the screen. Fix each finding and cite its
-   reference — the rule ID for a `ux-reviewer` finding — in the commit message.
-6. **Repeat** from step 4 until both reviewers report no findings, at most 3 rounds each.
+5. **Review.** Call the `ux-reviewer` subagent on the screen. Fix each finding and cite its
+   rule ID in the commit message. A fix that changes display logic is made with the
+   `presentation-building` skill loaded, under its process, reviewer and mutation pass.
+6. **Repeat** from step 4 until the reviewer reports no findings, at most 3 rounds.
    End with the result: `No findings`, or every finding that remains, most severe first.
-7. **Commit, then run a mutation pass** on the display logic with the `mutation-pass`
-   skill. Do not write tests to kill mutants yourself, here or during TDD: there is no
-   mutation score to reach, and the pass has its own test writer and its own checks.
+7. **Commit.**
 8. **Decline conflicts.** If a fix would violate another rule, do not make it. Record the
    finding, the conflicting rule and your reasoning in the plan file's conflicts section,
    and list it as open in your final report.
@@ -78,7 +78,8 @@ matters.
 - **Therefore: no logic in rendering.** A component may branch on a value display logic
   prepared; it may not work one out. Input constraints, such as a field that takes digits
   only, stay in rendering. If you catch yourself wanting a test for component code, that
-  code is display logic in the wrong place: move it out of the component and test it there.
+  code is display logic in the wrong place: move it to `CarLoan.Presentation` with the
+  `presentation-building` skill loaded, and test it there.
 - **Do not edit the rules, the spec, the contract or the tests** to make your work fit.
   Those define correct. If one of them is wrong, say so in your final report and leave it
   unchanged.

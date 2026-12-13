@@ -8,4 +8,4 @@ a test would lock the wrong behaviour in.
 Reading these is optional and unscheduled. For each one: compare the real code with
 its spec — `docs/rules/` for the engine; the story, the API contract and the UX rules for
 display logic. If the flag is right, fix the code through the `engine-building` skill for the
-engine or the `ui-building` skill for display logic. Tick the box either way.
+engine or the `presentation-building` skill for display logic. Tick the box either way.

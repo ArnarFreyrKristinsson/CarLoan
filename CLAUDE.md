@@ -8,7 +8,8 @@ them, so a session loads what the task requires and nothing else.
 | Working on | Load | Reads |
 |---|---|---|
 | `CarLoan.Domain`, `CarLoan.Application`, their tests | skill `engine-building` | `docs/rules/lykill.md`, `docs/api-contract.md`, `docs/architecture.md`, `docs/coding-rules.md` |
-| Any UI screen or UI change, display logic included | skill `ui-building` | `docs/ux-rules.md`, `docs/ux-findings.md`, `docs/api-contract.md`, `docs/coding-rules.md`, the story |
+| `CarLoan.Presentation` (display logic), its tests | skill `presentation-building` | the story, `docs/api-contract.md`, `docs/ux-rules.md`, `docs/ux-findings.md`, `docs/coding-rules.md` |
+| Any UI screen or UI change, rendering | skill `ui-building` | `docs/ux-rules.md`, `docs/ux-findings.md`, `docs/api-contract.md`, `docs/coding-rules.md`, the story |
 | Reviewing engine code | subagent `engine-reviewer` | spec, contract, code, tests |
 | Reviewing display logic | subagent `display-logic-reviewer` | `docs/coding-rules.md`, contract, the story, display logic, its tests |
 | Mutation testing a finished engine or display-logic change | skill `mutation-pass` | `docs/mutation/README.md` |
@@ -34,11 +35,13 @@ touch; never reorder them.
    `engine-reviewer` loop. Commit.
 3. **Mutation pass.** Skill `mutation-pass`, on the engine change just committed. It has no
    score to reach and it ends when its last script says so. Commit.
-4. **UI.** Skill `ui-building`: plan, TDD the display logic, build the rendering,
-   self-check, then the `display-logic-reviewer` and `ux-reviewer` loops. Commit.
+4. **Presentation.** Skill `presentation-building`: TDD the display logic from the story,
+   the contract and the UX rules, then the `display-logic-reviewer` loop. Commit.
 5. **Mutation pass.** Skill `mutation-pass` again, on the display logic just committed.
    Commit.
-6. **Done.** Check the story against `docs/spec/definition-of-done.md` and report: what was
+6. **UI.** Skill `ui-building`: plan, build the rendering, self-check, then the
+   `ux-reviewer` loop. Commit.
+7. **Done.** Check the story against `docs/spec/definition-of-done.md` and report: what was
    built, every reviewer finding that remains, and the lines each mutation pass printed.
 
 No human decides anything inside a stage. A stage that cannot finish (a reviewer with
@@ -95,9 +98,11 @@ CLAUDE.md                        this file — routing and always-on rules
   agents/display-logic-reviewer.md  read-only reviewer of the UI's display logic
   agents/mutant-test-writer.md   writes a test for one surviving mutant, or says none is due
   agents/mutant-judge.md         read-only: killable, equivalent, unsure or a possible bug
-  skills/ui-building/SKILL.md    how to build UI, display logic included
+  skills/ui-building/SKILL.md    how to build UI screens and their rendering
+  skills/presentation-building/SKILL.md  how to build the display logic
   skills/engine-building/SKILL.md  how to build the engine
   skills/mutation-pass/SKILL.md  how to run a mutation pass
+  build-process.md               process and hard rules shared by the engine and presentation skills
   settings.json                  permissions and hooks (not set up yet)
 docs/
   rules/lykill.md                the lender spec — defines correct
@@ -110,7 +115,8 @@ docs/
   coding-rules.md                conventions, TDD, test style, SOLID — every builder
   mutation/                      the mutation process, its log and bug flags
 CarLoan.Domain/ .Application/    the engine
-CarLoan.Web/                     the UI
+CarLoan.Presentation/            the UI's display logic
+CarLoan.Web/                     the UI's rendering
 CarLoan.*.Tests/                 xUnit tests
 tools/mutation/                  the scripts that referee a mutation pass, and its state
 stryker-config.json              what Stryker ignores — no score gate, on purpose
@@ -124,6 +130,6 @@ The split is by who the file is for: `.claude/` is how the AI may work, `docs/` 
 
 Guidance lives in these instruction files, which is the layer that drifts. The rules worth
 enforcing harder belong further from the AI's reach — tool access in the agent files,
-permissions and hooks in `.claude/settings.json`, NetArchTest rules in the test projects, the
+permissions and hooks in `.claude/settings.json`, the
 referee scripts in `tools/mutation/`, branch protection on GitHub. One principle holds across all of them: the AI
 does not edit its own guardrails, and does not push or deploy.
