@@ -1,5 +1,5 @@
 using CarLoan.Application;
-using CarLoan.Presentation;
+using CarLoan.Presentation.Screen;
 using CarLoan.Web.Components;
 
 var builder = WebApplication.CreateBuilder(args);

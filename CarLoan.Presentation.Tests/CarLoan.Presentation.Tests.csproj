@@ -19,6 +19,12 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="CarLoan.Presentation.Input" />
+    <Using Include="CarLoan.Presentation.Messages" />
+    <Using Include="CarLoan.Presentation.Notices" />
+    <Using Include="CarLoan.Presentation.Results" />
+    <Using Include="CarLoan.Presentation.Screen" />
+    <Using Include="CarLoan.Presentation.Wording" />
   </ItemGroup>
 
   <ItemGroup>
