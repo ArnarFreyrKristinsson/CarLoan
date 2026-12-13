@@ -1,5 +1,4 @@
 using CarLoan.Application;
-using CarLoan.Domain.Fees;
 using static CarLoan.Presentation.IcelandicFormat;
 
 namespace CarLoan.Presentation;
@@ -7,8 +6,6 @@ namespace CarLoan.Presentation;
 // Read off the engine's answer: no figure is worked out here.
 public sealed class ResultView
 {
-    private const string NoValue = "—";
-
     private readonly IReadOnlyList<ScreenMessage> _inputErrors;
 
     private ResultView(
@@ -29,7 +26,7 @@ public sealed class ResultView
 
     public string? MonthlyPayment { get; private init; }
 
-    public string TotalInterest { get; private init; } = NoValue;
+    public string TotalInterest { get; private init; } = NoFigure;
 
     public string? PaymentFee { get; private init; }
 
@@ -54,7 +51,7 @@ public sealed class ResultView
         _inputErrors.FirstOrDefault(error => error.Field == field);
 
     public static ResultView AwaitingInput(InputField missing, bool feeDiscountOffered) =>
-        new(PaymentState.AwaitingInput, Rows(null, null, feeDiscountOffered)) { Prompt = Messages.ForMissing(missing) };
+        new(PaymentState.AwaitingInput, FigureRows.For(null, null, feeDiscountOffered)) { Prompt = MissingInputMessages.For(missing) };
 
     public static ResultView For(LoanEvaluationOutcome outcome, bool feeDiscountOffered)
     {
@@ -70,12 +67,12 @@ public sealed class ResultView
 
     private static ResultView Invalid(LoanEvaluationOutcome.InvalidRequest invalid, bool feeDiscountOffered)
     {
-        var errors = invalid.Errors.Select(Messages.ForInputError).ToList();
+        var errors = invalid.Errors.Select(InputErrorMessages.For).ToList();
 
         return new(
             PaymentState.CannotBeCalculated,
-            Rows(null, null, feeDiscountOffered),
-            reasons: [.. errors.Select(Messages.AsReason).Distinct()],
+            FigureRows.For(null, null, feeDiscountOffered),
+            reasons: [.. errors.Select(InputErrorMessages.AsReason).Distinct()],
             inputErrors: [.. errors.Where(error => error.Kind != MessageKind.NoLoan)]);
     }
 
@@ -84,23 +81,15 @@ public sealed class ResultView
         // The calculator is for one lender, so the engine's answer has one lender result
         // (ConfiguredEngineTests). A second lender needs a story before this changes.
         var lender = evaluated.Lenders.Single();
-        var figures = Rows(evaluated.Loan, lender, feeDiscountOffered);
-        var failedRules = lender.ValidationResults.Where(rule => !rule.IsValid).ToList();
-        var outlook = Messages.TermOutlookFor(failedRules, lender.MaximumLoanPeriodInMonths);
-        List<ScreenMessage> ruleMessages =
-        [
-            .. failedRules
-                .Select(rule => Messages.ForRule(rule, lender.MaximumLoanPeriodInMonths, outlook, lender.LenderName))
-                // Codes the screen does not know read the same, and each message is shown once.
-                .Distinct()
-        ];
+        var figures = FigureRows.For(evaluated.Loan, lender, feeDiscountOffered);
+        var ruleMessages = RuleResultMessages.For(lender);
 
         if (lender.MonthlyPayment is not decimal payment || lender.TotalInterest is not decimal totalInterest)
         {
             return new(
                 PaymentState.CannotBeCalculated,
                 figures,
-                reasons: [.. lender.PricingGaps.Select(gap => Messages.ForPricingGap(gap, lender.LenderName))],
+                reasons: [.. lender.PricingGaps.Select(gap => PricingGapMessages.For(gap, lender.LenderName))],
                 ruleMessages: ruleMessages)
             {
                 LongestTerm = lender.MaximumLoanPeriodInMonths
@@ -121,29 +110,4 @@ public sealed class ResultView
             LongestTerm = lender.MaximumLoanPeriodInMonths
         };
     }
-
-    private static List<FigureRow> Rows(LoanFigures? loan, LenderLoanEvaluationResult? lender, bool feeDiscountOffered)
-    {
-        OriginationFee? fee = lender?.OriginationFee;
-
-        List<FigureRow> rows =
-        [
-            new(FigureKind.LoanAmount, Labels.LoanAmount, Text(loan?.LoanAmount, Krona)),
-            new(FigureKind.FinancingRatio, Labels.FinancingRatio, Text(loan is null ? null : ShownShare.FinancingRatio(loan), Ratio)),
-            new(FigureKind.InterestRate, Labels.InterestRate, Text(lender?.InterestRate, Rate)),
-            new(FigureKind.OriginationFeeRate, Labels.OriginationFeeRate, Text(fee?.EffectiveRate, Rate)),
-            new(FigureKind.OriginationFee, Labels.OriginationFee, Text(fee?.Amount, Krona), fee?.MinimumFeeApplied == true ? Labels.MinimumFee : null)
-        ];
-
-        if (feeDiscountOffered)
-            rows.Add(new(FigureKind.AmountSaved, Labels.AmountSaved, Text(fee?.AmountSaved, Krona)));
-
-        rows.Add(new(FigureKind.RegistrationFee, Labels.RegistrationFee, Text(lender?.RegistrationFee, Krona)));
-        rows.Add(new(FigureKind.Principal, Labels.Principal, Text(lender?.Principal, Krona)));
-
-        return rows;
-    }
-
-    private static string Text(decimal? value, Func<decimal, string> format) =>
-        value is decimal number ? format(number) : NoValue;
 }

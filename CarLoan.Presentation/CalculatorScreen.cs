@@ -7,10 +7,7 @@ public sealed class CalculatorScreen
 {
     private readonly IMultiLenderLoanApplicationService _engine;
     private readonly CalculatorSliders _sliders;
-
-    // The down payment the user set. A lower price cuts the down payment to the price; this is what
-    // comes back when the price rises again (human decision).
-    private decimal? _chosenDownPayment;
+    private readonly DownPaymentChoice _downPayment = new(1_000_000m);
 
     public CalculatorScreen(IMultiLenderLoanApplicationService engine)
     {
@@ -18,7 +15,6 @@ public sealed class CalculatorScreen
         ArgumentNullException.ThrowIfNull(engine);
         _engine = engine;
         _sliders = new CalculatorSliders(engine);
-        _chosenDownPayment = DownPayment;
         Evaluate();
     }
 
@@ -31,7 +27,7 @@ public sealed class CalculatorScreen
 
     public decimal? Price { get; private set; } = 5_000_000m;
 
-    public decimal? DownPayment { get; private set; } = 1_000_000m;
+    public decimal? DownPayment => _downPayment.Value;
 
     public decimal? Term { get; private set; } = 60m;
 
@@ -87,28 +83,16 @@ public sealed class CalculatorScreen
 
         // A typed price only cuts the down payment once the user leaves the field, so a half-typed
         // price never takes their down payment with it.
-        var notice = commit.Source == CommitSource.TypingPause ? null : FitDownPaymentToPrice();
+        var change = commit.Source == CommitSource.TypingPause ? NoticeChange.Keep : _downPayment.FollowPrice(Price);
 
         Evaluate();
-        return notice is null ? NoticeChange.Keep : NoticeChange.Show(notice);
+        return change;
     }
 
-    // The user has set the down payment now, so a note about a change the screen made to it no
-    // longer applies.
     public NoticeChange CommitDownPayment(FieldCommit commit)
     {
         ArgumentNullException.ThrowIfNull(commit);
-        DownPayment = commit.Value;
-        _chosenDownPayment = commit.Value;
-        var change = NoticeChange.Clear;
-
-        if (commit.Source == CommitSource.LeftField && Price is decimal price && commit.Value > price)
-        {
-            DownPayment = price;
-            _chosenDownPayment = price;
-            change = NoticeChange.Show(Notices.Of(NoticeKind.DownPaymentLoweredToPrice));
-        }
-
+        var change = _downPayment.Choose(commit, Price);
         Evaluate();
         return change;
     }
@@ -120,29 +104,12 @@ public sealed class CalculatorScreen
         Evaluate();
     }
 
-    private Notice? FitDownPaymentToPrice()
-    {
-        if (Price is not decimal price || _chosenDownPayment is not decimal chosen)
-            return null;
-
-        decimal fitted = Math.Min(chosen, price);
-        if (fitted == DownPayment)
-            return null;
-
-        bool lowered = DownPayment is decimal current && fitted < current;
-        DownPayment = fitted;
-
-        return Notices.Of(
-            lowered ? NoticeKind.DownPaymentLoweredToPrice
-            : fitted == chosen ? NoticeKind.DownPaymentBackToChosen
-            : NoticeKind.DownPaymentRaisedWithPrice);
-    }
-
     private void Evaluate()
     {
+        bool feeDiscountOffered = _engine.OffersFeeDiscount(Category);
         Results = MissingInput() is InputField missing
-            ? ResultView.AwaitingInput(missing, _engine.OffersFeeDiscount(Category))
-            : ResultView.For(_engine.EvaluateLoanRequest(Request()), _engine.OffersFeeDiscount(Category));
+            ? ResultView.AwaitingInput(missing, feeDiscountOffered)
+            : ResultView.For(_engine.EvaluateLoanRequest(Request()), feeDiscountOffered);
 
         // Asked apart from the request, so the down payment's share stays while another field is
         // empty or has an error. An empty down payment shows the share of none, as a typed 0 does

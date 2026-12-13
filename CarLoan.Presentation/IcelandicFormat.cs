@@ -31,4 +31,10 @@ public static class IcelandicFormat
     public static string MonthsShort(decimal months) => $"{Number(months)} mán.";
 
     public static string Years(decimal years) => $"{Number(years)} ár";
+
+    // How a figure the engine has none for is written out.
+    internal const string NoFigure = "—";
+
+    internal static string OrNoFigure(decimal? value, Func<decimal, string> format) =>
+        value is decimal number ? format(number) : NoFigure;
 }
