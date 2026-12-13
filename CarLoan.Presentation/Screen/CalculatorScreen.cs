@@ -16,7 +16,7 @@ public sealed class CalculatorScreen
 
     public CalculatorScreen(IMultiLenderLoanApplicationService engine)
     {
-        // Stryker disable once Statement: equivalent, because with a null engine the very next statement, new CalculatorSliders(engine), throws the same ArgumentNullException with the same parameter name "engine" before any state is set, so a caller sees the same exception.
+        // Stryker disable once Statement: equivalent, because with a null engine, the CalculatorSliders constructor on the next line throws the same ArgumentNullException with ParamName "engine" and the default message, so a caller sees the same exception either way.
         ArgumentNullException.ThrowIfNull(engine);
         _engine = engine;
         _sliders = new CalculatorSliders(engine);

@@ -83,6 +83,7 @@ public sealed class ResultView
     {
         // The calculator is for one lender, so the engine's answer has one lender result
         // (ConfiguredEngineTests). A second lender needs a story before this changes.
+        // Stryker disable once Linq: equivalent, because the UI's engine from LoanEngine.Create() always answers with exactly one lender, so Single and SingleOrDefault return the same result; they differ only on an empty list, which is outside the contract, and both versions throw there anyway.
         var lender = evaluated.Lenders.Single();
         var figures = FigureRows.For(evaluated.Loan, lender, feeDiscountOffered);
         var ruleMessages = RuleResultMessages.For(lender);
