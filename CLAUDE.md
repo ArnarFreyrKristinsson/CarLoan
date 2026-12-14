@@ -29,6 +29,10 @@ works and see its reasoning. Reviewers are **subagents** because fresh eyes are 
 a reviewer that watched the screen get built inherits its assumptions, which is why
 heuristic evaluation is never done by the designer.
 
+A reviewer runs before a commit, on everything the commit will hold — not after each change
+made while building. Its loop stays as it is: fix each finding, review again, at most three
+rounds, then commit.
+
 Load the skill before writing code, not after. If a task spans both layers, do the engine
 part and the UI part as separate passes with the matching skill loaded.
 

@@ -49,7 +49,8 @@ Follow this for every screen. The per-screen enumeration of the rules is yours t
    against the plan. Fix the violations before review, and record what changed in the plan
    file. Do the same for every Given/When/Then in the story: record in the plan file how
    the built screen satisfies each one.
-5. **Review.** Call the `ux-reviewer` subagent on the screen. Fix each finding and cite its
+5. **Review.** Before you commit, call the `ux-reviewer` subagent on the screen, not after
+   each edit. Fix each finding and cite its
    rule ID in the commit message. A fix that changes display logic is made with the
    `presentation-building` skill loaded, under its process and reviewer.
 6. **Repeat** from step 4 until the reviewer reports no findings, at most 3 rounds.

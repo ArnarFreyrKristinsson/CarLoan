@@ -1,6 +1,6 @@
 ---
 name: display-logic-reviewer
-description: Reviews the UI layer's display logic and its tests — the C# that decides what a screen shows from the engine's answer. Use after display logic is built or changed, before merging. Does not review usability; ux-reviewer does that.
+description: Reviews the UI layer's display logic and its tests — the C# that decides what a screen shows from the engine's answer. Use before committing a display-logic change, on what the commit will hold; not after each edit. Does not review usability; ux-reviewer does that.
 tools: Read, Grep, Glob, Bash
 ---
 

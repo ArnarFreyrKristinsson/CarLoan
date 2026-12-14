@@ -1,6 +1,6 @@
 ---
 name: engine-reviewer
-description: Reviews Domain and Application code against the lender spec, the API contract and the architecture rules. Use after an engine feature or fix, before merging. Does not repeat what CI already checks.
+description: Reviews Domain and Application code against the lender spec, the API contract and the architecture rules. Use before committing an engine change, on what the commit will hold; not after each edit. Does not repeat what CI already checks.
 tools: Read, Grep, Glob, Bash
 ---
 

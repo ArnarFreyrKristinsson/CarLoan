@@ -1,6 +1,6 @@
 ---
 name: ux-reviewer
-description: Reviews UI screens and user stories against the usability rules in docs/ux-rules.md. Use after building or changing a screen, and when writing or checking new user stories.
+description: Reviews UI screens and user stories against the usability rules in docs/ux-rules.md. Use before committing a new or changed screen, on what the commit will hold, not after each edit; and when writing or checking new user stories.
 tools: Read, Grep, Glob
 ---
 

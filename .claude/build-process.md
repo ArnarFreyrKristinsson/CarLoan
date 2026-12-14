@@ -23,7 +23,8 @@ in the skill.
 2. TDD the change, path by path.
 3. Run the full suite and the build. No warnings, except a justified suppression (see
    `docs/spec/definition-of-done.md`).
-4. Call your reviewer. Fix each finding, citing its reference.
+4. Before you commit, call your reviewer on everything the commit will hold, not after
+   each TDD cycle or edit. Fix each finding, citing its reference.
 5. Repeat until the reviewer reports no findings, at most 3 rounds. End with the result:
    `No findings`, or every finding that remains, most severe first.
 6. Commit. Do not run a mutation pass here: it runs once, before the branch is pushed
