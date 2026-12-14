@@ -1,6 +1,6 @@
 ---
 name: mutation-pass
-description: Runs a mutation-testing pass over the CarLoan engine and the UI's display logic after a change to either is finished and committed. Use when the engine part or the display logic of a story is done, or when asked to run Stryker or a mutation pass.
+description: Runs a mutation-testing pass over the CarLoan engine and the UI's display logic, once, before a branch with changes to either is pushed. Use when the branch is about to be pushed or a pull request opened, or when asked to run Stryker or a mutation pass.
 ---
 
 # Mutation pass
@@ -30,9 +30,11 @@ Rendering — components, markup, CSS and JS — has no tests, so it is never mu
 
 ## Before you start
 
-The change is finished and committed: an engine change reviewed by `engine-reviewer`,
-display logic reviewed by `display-logic-reviewer`. A pass starts
-from a clean working tree and the first script stops if it is not.
+A pass runs once, before the branch is pushed, and covers every engine and display-logic
+change on it since `master`. Skip it if no engine or display-logic code has changed since
+the branch's last pass. The work to be pushed is finished and committed: engine changes
+reviewed by `engine-reviewer`, display logic reviewed by `display-logic-reviewer`. A pass
+starts from a clean working tree and the first script stops if it is not.
 
 Run every script as
 `powershell -NoProfile -ExecutionPolicy Bypass -File tools/mutation/<script>.ps1 <arguments>`.

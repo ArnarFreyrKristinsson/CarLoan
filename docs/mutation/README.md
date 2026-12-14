@@ -49,8 +49,10 @@ it would be with no mutation testing, and honest about what is left.
 
 ## How a pass runs
 
-The `mutation-pass` skill runs it, after an engine change or a display-logic change is
-finished and committed.
+The `mutation-pass` skill runs it once, before the branch is pushed, not after each change.
+One pass covers every engine and display-logic change on the branch since `master`, so a
+story that touches both gets one pass, not one per layer. It is skipped when no engine or
+display-logic code has changed since the branch's last pass.
 
 1. `Start-Pass.ps1` runs Stryker on what changed since `master` (everything, if the last
    full run is more than a week old) and lists the survivors.

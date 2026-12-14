@@ -21,7 +21,7 @@ Workflow: skim repo patterns -> consult dotnet-skills by name -> implement small
 | Any UI screen or UI change, rendering | skill `ui-building` | `docs/ux-rules.md`, `docs/ux-findings.md`, `docs/api-contract.md`, `docs/coding-rules.md`, the story |
 | Reviewing engine code | subagent `engine-reviewer` | spec, contract, code, tests |
 | Reviewing display logic | subagent `display-logic-reviewer` | `docs/coding-rules.md`, contract, the story, display logic, its tests |
-| Mutation testing a finished engine or display-logic change | skill `mutation-pass` | `docs/mutation/README.md` |
+| Mutation testing the branch before a push | skill `mutation-pass` | `docs/mutation/README.md` |
 | Reviewing a UI screen or a user story | subagent `ux-reviewer` | `docs/ux-rules.md`, `docs/ux-findings.md`, the plan file, UI code |
 
 Builders are **sessions with a skill**, not subagents: you need to steer a builder while it
@@ -42,20 +42,19 @@ touch; never reorder them.
    it and settle its findings before anything is built.
 2. **Engine.** Skill `engine-building`: TDD the behaviour from `docs/rules/`, then the
    `engine-reviewer` loop. Commit.
-3. **Mutation pass.** Skill `mutation-pass`, on the engine change just committed. It has no
-   score to reach and it ends when its last script says so. Commit.
-4. **Presentation.** Skill `presentation-building`: TDD the display logic from the story,
+3. **Presentation.** Skill `presentation-building`: TDD the display logic from the story,
    the contract and the UX rules, then the `display-logic-reviewer` loop. Commit.
-5. **Mutation pass.** Skill `mutation-pass` again, on the display logic just committed.
-   Commit.
-6. **UI.** Skill `ui-building`: plan, build the rendering, self-check, then the
+4. **UI.** Skill `ui-building`: plan, build the rendering, self-check, then the
    `ux-reviewer` loop. Commit.
-7. **Done.** Check the story against `docs/spec/definition-of-done.md` and report: what was
-   built, every reviewer finding that remains, and the lines each mutation pass printed.
+5. **Done.** Check the story against `docs/spec/definition-of-done.md` and report: what was
+   built and every reviewer finding that remains.
 
 No human decides anything inside a stage. A stage that cannot finish (a reviewer with
-findings left after three rounds, a script that prints `STOP`) ends the route there: report
-it and do not start the next stage.
+findings left after three rounds) ends the route there: report it and do not start the next
+stage.
+
+The mutation pass is not a stage. It runs once, before the branch is pushed: see "Before a
+push" below.
 
 ## A cleanup, start to finish
 
@@ -65,6 +64,18 @@ behaviour" in `docs/coding-rules.md`: tests green before and after, none changed
 and logic without tests gets them first.
 
 - Skills to load: crap-analysis, to pick what to clean up from its risk hotspots.
+
+## Before a push
+
+Mutation testing runs once per push, not after each change. When the branch is about to be
+pushed — the user says it is ready to push, or asks for a push or a pull request — and
+engine or display-logic code has changed since the branch's last mutation pass, run the
+skill `mutation-pass` first, on the committed work. One pass covers every engine and
+display-logic change on the branch since `master`. It has no score to reach, it ends when
+its last script says so, and it commits its own result. Report the lines it printed.
+
+A script that prints `STOP` or `CHECKS FAILED` means the branch is not ready to push: report
+it and stop there.
 
 ## Always, whichever role
 

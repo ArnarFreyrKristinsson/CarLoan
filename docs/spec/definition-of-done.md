@@ -23,9 +23,6 @@ Done when:
    `lykill.md`), including the edge cases each spec states. Where code and spec disagree,
    the spec wins.
 4. `engine-reviewer` reports no findings (see **Stop rule for review loops**).
-5. A mutation pass has run on the change (`mutation-pass` skill) and its last script
-   finished without `STOP` or `CHECKS FAILED`. The pass has no mutation score to reach:
-   surviving mutants that ended up parked do not keep a story from being done.
 
 ## UI story
 
@@ -42,9 +39,13 @@ Done when:
 5. `display-logic-reviewer` reports no findings on the display logic (see **Stop rule for
    review loops**).
 6. `ux-reviewer` reports no findings (see **Stop rule for review loops**).
-7. A mutation pass has run on the display-logic change (`mutation-pass` skill) and its last
-   script finished without `STOP` or `CHECKS FAILED`. As for the engine, there is no
-   mutation score to reach.
+
+## Before a push
+
+A branch with engine or display-logic changes is ready to push when a mutation pass
+(`mutation-pass` skill) has run on it since its last such change, and the pass's last script
+finished without `STOP` or `CHECKS FAILED`. The pass has no mutation score to reach:
+surviving mutants that ended up parked do not hold back a push.
 
 ## Stop rule for review loops
 

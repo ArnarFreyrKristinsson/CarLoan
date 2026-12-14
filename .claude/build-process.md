@@ -26,9 +26,10 @@ in the skill.
 4. Call your reviewer. Fix each finding, citing its reference.
 5. Repeat until the reviewer reports no findings, at most 3 rounds. End with the result:
    `No findings`, or every finding that remains, most severe first.
-6. Commit, then run a mutation pass on the change with the `mutation-pass` skill. Do not
-   write tests to kill mutants yourself, here or during TDD: there is no mutation score to
-   reach, and the pass has its own test writer and its own checks.
+6. Commit. Do not run a mutation pass here: it runs once, before the branch is pushed
+   (`CLAUDE.md`, "Before a push"). Do not write tests to kill mutants yourself, here or
+   during TDD: there is no mutation score to reach, and the pass has its own test writer and
+   its own checks.
 
 ## Hard rules
 

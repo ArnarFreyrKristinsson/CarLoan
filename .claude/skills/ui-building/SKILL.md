@@ -43,7 +43,7 @@ Follow this for every screen. The per-screen enumeration of the rules is yours t
    puts the rules in focus at the moment the decisions are made.
 2. **Display logic.** If the screen needs display logic that does not exist yet, build it
    first as its own pass with the `presentation-building` skill loaded, through its review
-   loop, commit and mutation pass. Then come back here.
+   loop and commit. Then come back here.
 3. **Build** the rendering to the plan, on top of the display logic.
 4. **Self-check.** Go back through every rule ID against the screen you actually built, not
    against the plan. Fix the violations before review, and record what changed in the plan
@@ -51,7 +51,7 @@ Follow this for every screen. The per-screen enumeration of the rules is yours t
    the built screen satisfies each one.
 5. **Review.** Call the `ux-reviewer` subagent on the screen. Fix each finding and cite its
    rule ID in the commit message. A fix that changes display logic is made with the
-   `presentation-building` skill loaded, under its process, reviewer and mutation pass.
+   `presentation-building` skill loaded, under its process and reviewer.
 6. **Repeat** from step 4 until the reviewer reports no findings, at most 3 rounds.
    End with the result: `No findings`, or every finding that remains, most severe first.
 7. **Commit.**
