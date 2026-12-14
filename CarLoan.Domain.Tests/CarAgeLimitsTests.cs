@@ -1,5 +1,4 @@
 using CarLoan.Domain.Validators;
-using Xunit;
 
 namespace CarLoan.Domain.Tests;
 

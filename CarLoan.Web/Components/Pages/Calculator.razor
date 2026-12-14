@@ -1,0 +1,136 @@
+@page "/"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject CalculatorScreen Screen
+
+<PageTitle>Reiknivél fyrir bílalán · Lykill</PageTitle>
+
+<div class="page-intro">
+    <h1 tabindex="-1">Hvað kostar bílalánið á mánuði?</h1>
+</div>
+
+<div class="vehicle-choices">
+    <SegmentedChoice TValue="RequestedVehicleCategory" Name="vehicle-category" Legend="Tegund bíls"
+                     Options="_vehicleCategories" Value="Screen.Category" ValueChanged="Screen.ChooseCategory" />
+
+    <SegmentedChoice TValue="RequestedCarCondition" Name="car-condition" Legend="Nýr eða notaður"
+                     Options="_conditions" Value="Screen.Condition" ValueChanged="Screen.ChooseCondition" />
+</div>
+
+<div class="calculator">
+    <section class="inputs" aria-labelledby="inputs-title">
+        <h2 id="inputs-title" class="visually-hidden">Forsendur</h2>
+
+        <div class="group">
+            @if (Screen.ShowsCarAge)
+            {
+                <SliderField Id="car-age" Label="@Labels.CarAge" Unit="ár" FormatValue="IcelandicFormat.Years"
+                             Typing="TypingRules.For(InputField.CarAge)" Value="Screen.CarAge" OnCommit="Screen.CommitCarAge"
+                             Hint="Í heilum árum." ReservesHintSpace="true"
+                             Message="@Screen.Results.InputErrorFor(InputField.CarAge)?.Text"
+                             RuleNotes="Screen.Results.MessagesFor(InputField.CarAge)" />
+            }
+
+            <SliderField Id="purchase-price" Label="@Labels.PurchasePrice" Unit="kr." FormatValue="IcelandicFormat.Krona"
+                         Typing="TypingRules.For(InputField.PurchasePrice)" Range="Screen.PriceSlider"
+                         Value="Screen.Price" OnCommit="OnPriceCommitted"
+                         Message="@Screen.Results.InputErrorFor(InputField.PurchasePrice)?.Text" />
+        </div>
+
+        <div class="group">
+            <SliderField Id="down-payment" Label="@Labels.DownPayment" Unit="kr." FormatValue="IcelandicFormat.Krona"
+                         Typing="TypingRules.For(InputField.DownPayment)" Range="Screen.DownPaymentSlider"
+                         Value="Screen.DownPayment" OnCommit="OnDownPaymentCommitted"
+                         Hint="@Screen.DownPaymentShareHint" ReservesHintSpace="true" Notice="@_downPaymentNotice" Highlighted="_downPaymentHighlighted"
+                         Message="@Screen.Results.InputErrorFor(InputField.DownPayment)?.Text"
+                         RuleNotes="Screen.Results.MessagesFor(InputField.DownPayment)" />
+
+            <SliderField Id="term" Label="@Labels.Term" Unit="mán." FormatValue="IcelandicFormat.MonthsShort"
+                         Typing="TypingRules.For(InputField.Term)" Range="Screen.TermSlider"
+                         Value="Screen.Term" OnCommit="Screen.CommitTerm"
+                         Message="@Screen.Results.InputErrorFor(InputField.Term)?.Text"
+                         Marker="Screen.TermMarker" ReservesMarkerSpace="true"
+                         RuleNotes="Screen.Results.MessagesFor(InputField.Term)" />
+        </div>
+    </section>
+
+    <ResultsPanel View="Screen.Results" />
+</div>
+
+@code {
+    private static readonly TimeSpan _highlightTime = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan _noticeTime = TimeSpan.FromSeconds(5);
+
+    private static readonly IReadOnlyList<ChoiceOption<RequestedVehicleCategory>> _vehicleCategories =
+    [
+        new(RequestedVehicleCategory.PetrolOrDiesel, "Bensín eða dísil"),
+        new(RequestedVehicleCategory.PlugInHybrid, "Tengiltvinnbíll"),
+        new(RequestedVehicleCategory.ElectricOrHydrogen, "Rafmagn eða vetni")
+    ];
+
+    private static readonly IReadOnlyList<ChoiceOption<RequestedCarCondition>> _conditions =
+    [
+        new(RequestedCarCondition.New, "Nýr"),
+        new(RequestedCarCondition.Used, "Notaður")
+    ];
+
+    private bool _downPaymentHighlighted;
+    private string? _downPaymentNotice;
+    private CancellationTokenSource? _highlight;
+
+    private void OnPriceCommitted(FieldCommit commit) => Apply(Screen.CommitPrice(commit));
+
+    private void OnDownPaymentCommitted(FieldCommit commit) => Apply(Screen.CommitDownPayment(commit));
+
+    private void Apply(NoticeChange change)
+    {
+        switch (change.Action)
+        {
+            case NoticeAction.Show:
+                ShowDownPaymentChange(change.Notice!);
+                break;
+            case NoticeAction.Clear:
+                ClearDownPaymentChange();
+                break;
+        }
+    }
+
+    private void ShowDownPaymentChange(Notice notice)
+    {
+        ClearDownPaymentChange();
+        var highlight = _highlight = new CancellationTokenSource();
+
+        _downPaymentNotice = notice.Text;
+        _downPaymentHighlighted = true;
+        _ = ClearDownPaymentChangeAsync(highlight.Token);
+    }
+
+    private async Task ClearDownPaymentChangeAsync(CancellationToken cancellation)
+    {
+        try
+        {
+            await Task.Delay(_highlightTime, cancellation);
+            _downPaymentHighlighted = false;
+            await InvokeAsync(StateHasChanged);
+
+            await Task.Delay(_noticeTime - _highlightTime, cancellation);
+            _downPaymentNotice = null;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (TaskCanceledException)
+        {
+            // A newer change took over the highlight.
+        }
+    }
+
+    private void ClearDownPaymentChange()
+    {
+        _highlight?.Cancel();
+        _highlight?.Dispose();
+        _highlight = null;
+        _downPaymentHighlighted = false;
+        _downPaymentNotice = null;
+    }
+
+    public void Dispose() => ClearDownPaymentChange();
+}

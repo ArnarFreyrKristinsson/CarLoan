@@ -1,5 +1,4 @@
 using CarLoan.Application.Requests;
-using CarLoan.Domain.Calculators;
 using CarLoan.Domain.Models;
 using FluentAssertions;
 
@@ -15,8 +14,7 @@ public class LykillBoundaryTests
     private const RequestedCarCondition New = RequestedCarCondition.New;
     private const RequestedCarCondition Used = RequestedCarCondition.Used;
 
-    private readonly MultiLenderLoanApplicationService _service =
-        new(new LoanCalculator(), LenderProfiles.Build());
+    private readonly IMultiLenderLoanApplicationService _service = Engines.Lykill();
 
     private static LoanRequest Request(
         decimal purchasePrice, decimal downPayment, int months, RequestedCarCondition condition = New, int carAge = 0) =>
@@ -73,11 +71,6 @@ public class LykillBoundaryTests
     public void EvaluateLoanRequest_FailsExactlyTheExpectedRules_WhenLoanSitsOnLykillBoundary(
         string boundary, LoanRequest request, LoanRuleCode[] expectedFailures)
     {
-        var lykill = _service.EvaluateLoanRequest(request)
-            .Should().BeOfType<LoanEvaluationOutcome.Evaluated>().Subject
-            .Lenders.Single(result => result.LenderName == "Lykill");
-
-        lykill.ValidationResults.Where(rule => !rule.IsValid).Select(rule => rule.Code)
-            .Should().BeEquivalentTo(expectedFailures, boundary);
+        _service.EvaluateLoanRequest(request).Lykill().FailedCodes().Should().BeEquivalentTo(expectedFailures, boundary);
     }
 }

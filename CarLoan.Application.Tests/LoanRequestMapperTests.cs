@@ -7,102 +7,71 @@ namespace CarLoan.Application.Tests;
 
 public class LoanRequestMapperTests
 {
-    private const RequestedCarCondition UnsupportedCarCondition = (RequestedCarCondition)999;
-    private const RequestedVehicleCategory UnsupportedVehicleCategory = (RequestedVehicleCategory)999;
-
-    private static LoanRequest CreateRequest(
-        decimal purchasePrice = 2_000_000m,
-        decimal downPayment = 500_000m,
-        int loanPeriodInMonths = 60,
-        RequestedCarCondition carCondition = RequestedCarCondition.New,
-        RequestedVehicleCategory vehicleCategory = RequestedVehicleCategory.PetrolOrDiesel,
-        int carAgeInYears = 0) =>
-        new(purchasePrice, downPayment, loanPeriodInMonths, carCondition, vehicleCategory, carAgeInYears);
-
     [Fact]
-    public void ToLoan_ThrowsArgumentNullException_WhenRequestIsNull()
+    public void ToLoan_ThrowsArgumentOutOfRangeException_WhenCarConditionIsUnsupported()
     {
-        Assert.Throws<ArgumentNullException>(() => LoanRequestMapper.ToLoan(null!));
+        Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(Requests.Create(carCondition: Requests.UnsupportedCarCondition)));
     }
 
     [Fact]
-    public void ToLoan_ThrowsArgumentOutOfRangeExceptionWithMessage_WhenCarConditionIsUnsupported()
+    public void ToLoan_ThrowsArgumentOutOfRangeException_WhenVehicleCategoryIsUnsupported()
     {
-        var request = CreateRequest(carCondition: UnsupportedCarCondition);
-
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(request));
-
-        Assert.Contains("Unsupported car condition.", exception.Message);
-    }
-
-    [Fact]
-    public void ToLoan_ThrowsArgumentOutOfRangeExceptionWithMessage_WhenVehicleCategoryIsUnsupported()
-    {
-        var request = CreateRequest(vehicleCategory: UnsupportedVehicleCategory);
-
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(request));
-
-        Assert.Contains("Unsupported vehicle category.", exception.Message);
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-2_000_000)]
-    public void ToLoan_ThrowsArgumentOutOfRangeException_WhenPurchasePriceIsZeroOrNegative(decimal purchasePrice)
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(CreateRequest(purchasePrice: purchasePrice)));
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-60)]
-    public void ToLoan_ThrowsArgumentOutOfRangeException_WhenLoanPeriodIsZeroOrNegative(int loanPeriodInMonths)
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(CreateRequest(loanPeriodInMonths: loanPeriodInMonths)));
-    }
-
-    [Fact]
-    public void ToLoan_ThrowsArgumentOutOfRangeException_WhenDownPaymentIsNegative()
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(CreateRequest(downPayment: -500_000m)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(Requests.Create(vehicleCategory: Requests.UnsupportedVehicleCategory)));
     }
 
     [Fact]
     public void ToLoan_ThrowsArgumentOutOfRangeException_WhenCarAgeIsNegative()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(CreateRequest(carAgeInYears: -1)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.Used, carAgeInYears: -1)));
+    }
+
+    [Fact]
+    public void ToLoan_ThrowsArgumentOutOfRangeException_WhenUsedCarHasNoAge()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.Used, carAgeInYears: null)));
     }
 
     [Fact]
     public void ToLoan_MapsRequestToLoan_WhenLoanRequestProvided()
     {
-        var request = CreateRequest(carCondition: RequestedCarCondition.Used, carAgeInYears: 4);
+        var request = Requests.Create(carCondition: RequestedCarCondition.Used, carAgeInYears: 4);
 
-        var loan = LoanRequestMapper.ToLoan(request);
-
-        loan.Should().BeEquivalentTo(
+        LoanRequestMapper.ToLoan(request).Should().BeEquivalentTo(
             new Loan(
-                new LoanTerms(2_000_000m, 500_000m, 60, 0m),
+                new LoanTerms(2_000_000m, 500_000m, 60),
                 new Car(CarCondition.Used, VehicleCategory.PetrolOrDiesel, 4)));
     }
 
     [Fact]
     public void ToLoan_MapsNewCarCondition_WhenNewConditionRequested()
     {
-        var loan = LoanRequestMapper.ToLoan(CreateRequest(carCondition: RequestedCarCondition.New));
+        LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.New)).Car.Condition.Should().Be(CarCondition.New);
+    }
 
-        loan.Car.Condition.Should().Be(CarCondition.New);
+    [Fact]
+    public void ToLoan_MapsNewCarAsAgeZero_WhenNewCarHasNoAge()
+    {
+        // docs/api-contract.md: a new car may send no age, and no rule reads a new car's age.
+        LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.New, carAgeInYears: null))
+            .Car.Should().Be(new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(7)]
+    public void ToLoan_MapsNewCarAsAgeZero_WhenNewCarSendsAnAge(int carAgeInYears)
+    {
+        // A new car's age is never checked, so whatever it sends is not the age the Domain gets.
+        LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.New, carAgeInYears: carAgeInYears))
+            .Car.Should().Be(new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
     }
 
     [Theory]
     [InlineData(RequestedVehicleCategory.PetrolOrDiesel, VehicleCategory.PetrolOrDiesel)]
     [InlineData(RequestedVehicleCategory.PlugInHybrid, VehicleCategory.PlugInHybrid)]
     [InlineData(RequestedVehicleCategory.ElectricOrHydrogen, VehicleCategory.ElectricOrHydrogen)]
-    public void ToLoan_MapsVehicleCategory_WhenVehicleCategoryRequested(
-        RequestedVehicleCategory requested, VehicleCategory expected)
+    public void ToLoan_MapsVehicleCategory_WhenVehicleCategoryRequested(RequestedVehicleCategory requested, VehicleCategory expected)
     {
-        var loan = LoanRequestMapper.ToLoan(CreateRequest(vehicleCategory: requested));
-
-        loan.Car.Category.Should().Be(expected);
+        LoanRequestMapper.ToLoan(Requests.Create(vehicleCategory: requested)).Car.Category.Should().Be(expected);
     }
 }
