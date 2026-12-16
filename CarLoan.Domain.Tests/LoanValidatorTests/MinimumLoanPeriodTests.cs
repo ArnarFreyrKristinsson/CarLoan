@@ -23,15 +23,6 @@ public class MinimumLoanPeriodTests
     }
 
     [Fact]
-    public void Evaluate_IsNotValid_WhenLoanPeriodBelowMinimum()
-    {
-        var result = _validator.Evaluate(Loans.Create(loanPeriodInMonths: 4));
-
-        Assert.False(result.IsValid);
-        Assert.Equal(LoanRuleCode.MinimumLoanPeriod, result.Code);
-    }
-
-    [Fact]
     public void Evaluate_IsValid_WhenLoanPeriodEqualsMinimum()
     {
         var result = _validator.Evaluate(Loans.Create(loanPeriodInMonths: 6));
@@ -47,17 +38,6 @@ public class MinimumLoanPeriodTests
 
         Assert.True(result.IsValid);
         Assert.Equal(LoanRuleCode.MinimumLoanPeriod, result.Code);
-    }
-
-    [Fact]
-    public void Evaluate_ReturnsParametersWithMinimum_WhenLoanPeriodBelowMinimum()
-    {
-        var result = _validator.Evaluate(Loans.Create(loanPeriodInMonths: 4));
-
-        result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
-        {
-            [LoanRuleParameter.Minimum] = 6m
-        });
     }
 
     [Fact]

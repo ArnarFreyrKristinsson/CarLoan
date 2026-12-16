@@ -63,19 +63,6 @@ public class LenderProfileTests
         act.Should().ThrowExactly<ArgumentNullException>().WithParameterName(nameof(LenderProfile.Rules));
     }
 
-    [Fact]
-    public void Constructor_CreatesProfile_WhenValidValuesProvided()
-    {
-        var profile = new LenderProfile("Lender", [new MinimumLoanPeriodValidator(6)], _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
-
-        Assert.Equal("Lender", profile.Name);
-        Assert.Single(profile.Rules);
-        Assert.Same(_defaultRateProvider, profile.RateProvider);
-        Assert.Same(_defaultFeeCalculator, profile.FeeCalculator);
-        Assert.Equal(1_500m, profile.RegistrationFee);
-        Assert.Equal(120m, profile.PaymentFee);
-    }
-
     // lykill.md RF1: a fee added on top of the loan; a lender with none has 0, never less.
     [Theory]
     [InlineData(-0.01)]

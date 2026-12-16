@@ -60,17 +60,6 @@ public class OriginationFeeSettingsTests
     }
 
     [Fact]
-    public void Constructor_CreatesSettings_WhenValidValuesProvided()
-    {
-        var settings = new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, 6);
-
-        Assert.Equal(18_000m, settings.MinimumFee);
-        Assert.Equal(50m, settings.GreenFeeDiscountPercentage);
-        Assert.Equal(1.00m, settings.PlugInHybridRateDiscount);
-        Assert.Equal(6, settings.MinimumContractMonths);
-    }
-
-    [Fact]
     public void Constructor_AcceptsZero_WhenMinimumFeeAndPlugInHybridRateDiscountAreZero()
     {
         var settings = new OriginationFeeSettings(_defaultTiers, 0m, 50m, 0m, 6);

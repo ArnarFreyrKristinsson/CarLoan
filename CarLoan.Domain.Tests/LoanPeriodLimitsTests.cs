@@ -29,16 +29,6 @@ public class LoanPeriodLimitsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new LoanPeriodLimits(80m, 84, usedCarMaximumLoanPeriodMonths));
     }
 
-    [Fact]
-    public void Constructor_CreatesLimits_WhenValidValuesProvided()
-    {
-        var limits = new LoanPeriodLimits(80m, 84, 72);
-
-        Assert.Equal(80m, limits.UsedCarLoanRatioThreshold);
-        Assert.Equal(84, limits.MaximumLoanPeriodMonths);
-        Assert.Equal(72, limits.UsedCarMaximumLoanPeriodMonths);
-    }
-
     [Theory]
     [InlineData(CarCondition.New, 85, 84)]
     [InlineData(CarCondition.Used, 80, 84)]

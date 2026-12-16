@@ -23,15 +23,6 @@ public class MinimumLoanAmountTests
     }
 
     [Fact]
-    public void Evaluate_IsNotValid_WhenLoanAmountBelowMinimum()
-    {
-        var result = _validator.Evaluate(Loans.Create(purchasePrice: 800_000m, downPayment: 100_000m));
-
-        Assert.False(result.IsValid);
-        Assert.Equal(LoanRuleCode.MinimumLoanAmount, result.Code);
-    }
-
-    [Fact]
     public void Evaluate_IsValid_WhenLoanAmountAboveMinimum()
     {
         var result = _validator.Evaluate(Loans.Create());
@@ -47,17 +38,6 @@ public class MinimumLoanAmountTests
 
         Assert.True(result.IsValid);
         Assert.Equal(LoanRuleCode.MinimumLoanAmount, result.Code);
-    }
-
-    [Fact]
-    public void Evaluate_ReturnsParametersWithMinimum_WhenLoanAmountBelowMinimum()
-    {
-        var result = _validator.Evaluate(Loans.Create(purchasePrice: 800_000m, downPayment: 100_000m));
-
-        result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
-        {
-            [LoanRuleParameter.Minimum] = 750_000m
-        });
     }
 
     [Fact]

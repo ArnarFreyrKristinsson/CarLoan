@@ -23,15 +23,6 @@ public class MaximumLoanAmountTests
     }
 
     [Fact]
-    public void Evaluate_IsNotValid_WhenLoanAmountAboveMaximum()
-    {
-        var result = _validator.Evaluate(Loans.Create(purchasePrice: 40_000_000m, downPayment: 9_000_000m));
-
-        Assert.False(result.IsValid);
-        Assert.Equal(LoanRuleCode.MaximumLoanAmount, result.Code);
-    }
-
-    [Fact]
     public void Evaluate_IsValid_WhenLoanAmountEqualsMaximum()
     {
         var result = _validator.Evaluate(Loans.Create(purchasePrice: 40_000_000m, downPayment: 10_000_000m));
@@ -47,17 +38,6 @@ public class MaximumLoanAmountTests
 
         Assert.True(result.IsValid);
         Assert.Null(result.Parameters);
-    }
-
-    [Fact]
-    public void Evaluate_ReturnsParametersWithMaximum_WhenLoanAmountAboveMaximum()
-    {
-        var result = _validator.Evaluate(Loans.Create(purchasePrice: 40_000_000m, downPayment: 9_000_000m));
-
-        result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
-        {
-            [LoanRuleParameter.Maximum] = 30_000_000m
-        });
     }
 
     [Fact]

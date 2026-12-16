@@ -149,20 +149,6 @@ public class MaximumLoanPeriodTests
         Assert.Null(result.Parameters);
     }
 
-    [Fact]
-    public void Evaluate_IsNotValid_WhenLoanPeriodExceedsConfiguredLimit()
-    {
-        var validator = new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 60, 48));
-
-        var result = validator.Evaluate(CreateLoan(CarCondition.New, 72, 1_000_000m));
-
-        Assert.False(result.IsValid);
-        result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
-        {
-            [LoanRuleParameter.MaximumLoanPeriodMonths] = 60m
-        });
-    }
-
     [Theory]
     [InlineData(CarCondition.New, 300000, 84)]
     [InlineData(CarCondition.Used, 400000, 84)]

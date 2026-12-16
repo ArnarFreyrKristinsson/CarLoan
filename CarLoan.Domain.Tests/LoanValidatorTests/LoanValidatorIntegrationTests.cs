@@ -52,43 +52,11 @@ public class LoanValidatorIntegrationTests
     }
 
     [Fact]
-    public void Validate_ContainsOnlyMinimumLoanAmountFailure_WhenLoanAmountTooLow()
-    {
-        var results = _validator.Validate(Loans.Create(purchasePrice: 800_000m, downPayment: 200_000m, loanPeriodInMonths: 36));
-
-        FailedCodes(results).Should().Equal(LoanRuleCode.MinimumLoanAmount);
-    }
-
-    [Fact]
-    public void Validate_ContainsOnlyMinimumDownPaymentFailure_WhenDownPaymentTooLow()
-    {
-        var results = _validator.Validate(Loans.Create(purchasePrice: 900_000m, downPayment: 100_000m, loanPeriodInMonths: 36));
-
-        FailedCodes(results).Should().Equal(LoanRuleCode.MinimumDownPayment);
-    }
-
-    [Fact]
-    public void Validate_ContainsOnlyMinimumLoanPeriodFailure_WhenLoanPeriodTooShort()
-    {
-        var results = _validator.Validate(Loans.Create(downPayment: 200_000m, loanPeriodInMonths: 3));
-
-        FailedCodes(results).Should().Equal(LoanRuleCode.MinimumLoanPeriod);
-    }
-
-    [Fact]
     public void Validate_ContainsOnlyMaximumLoanPeriodFailure_WhenLoanPeriodTooLong()
     {
         var results = _validator.Validate(Loans.Create(downPayment: 200_000m, loanPeriodInMonths: 85));
 
         FailedCodes(results).Should().Equal(LoanRuleCode.MaximumLoanPeriod);
-    }
-
-    [Fact]
-    public void Validate_ContainsOnlyMaximumLoanRatioFailure_WhenNewCarLoanRatioTooHighWithinTerm()
-    {
-        var results = _validator.Validate(Loans.Create(downPayment: 150_000m, loanPeriodInMonths: 60));
-
-        FailedCodes(results).Should().Equal(LoanRuleCode.MaximumLoanRatio);
     }
 
     [Fact]

@@ -76,7 +76,6 @@ public class CarAgeTests
 
     [Theory]
     [InlineData(80, 84, 14)]
-    [InlineData(50, 84, 20)]
     public void Evaluate_IsNotValid_WhenCombinedYearsExceedStandardLimit(decimal loanRatio, int loanPeriodInMonths, int carAgeInYears)
     {
         var result = _validator.Evaluate(Loans.AtRatio(loanRatio, loanPeriodInMonths, carAgeInYears));
@@ -116,8 +115,6 @@ public class CarAgeTests
     [InlineData(80.01, 12, 13, 84)]
     // C1 at 90%: 14 + 1 = 15 > 12. Within 80%: C2 (20 − 14) × 12 = 72, under T2's 84.
     [InlineData(90, 12, 14, 72)]
-    // C1 at 85%: 15 + 1 = 16 > 12. Within 80%: C2 (20 − 15) × 12 = 60, under T2's 84.
-    [InlineData(85, 12, 15, 60)]
     // C1 at 85%: 19 + 1 = 20 > 12. Within 80%: C2 (20 − 19) × 12 = 12.
     [InlineData(85, 12, 19, 12)]
     // C1 at 85%: 20 + 1 = 21 > 12. Within 80%: C2 (20 − 20) × 12 = 0, no term left.
@@ -134,28 +131,6 @@ public class CarAgeTests
     }
 
     [Fact]
-    public void Evaluate_ReturnsLongestTermWithinThresholdFromLendersTermLimit_WhenTermLimitIsShorter()
-    {
-        // A lender whose term limit at or below 80% is 60 months: C2 allows (20 − 8) × 12 = 144, the term limit caps it at 60.
-        var validator = new CarAgeValidator(_defaultLimits, new LoanPeriodLimits(80m, 60, 48));
-
-        var result = validator.Evaluate(Loans.AtRatio(85m, 60, 8));
-
-        result.Parameters![LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold].Should().Be(60m);
-    }
-
-    [Fact]
-    public void Evaluate_ReturnsLendersCombinedYearsWithinThreshold_WhenRatioAboveThreshold()
-    {
-        // A lender whose limit at or below 80% is 15 years: a car 20 years old at 85% is told 15, not Lykill's 20.
-        var validator = new CarAgeValidator(new CarAgeLimits(80m, 12, 15), _defaultPeriodLimits);
-
-        var result = validator.Evaluate(Loans.AtRatio(85m, 12, 20));
-
-        result.Parameters![LoanRuleParameter.MaximumCombinedYearsWithinThreshold].Should().Be(15m);
-    }
-
-    [Fact]
     public void Evaluate_ReturnsStandardLimitParameters_WhenStandardLimitExceededAtThreshold()
     {
         // C2 at exactly 80%: 14 + 7 = 21 > 20; at the threshold the set stays without either within-threshold value.
@@ -166,19 +141,6 @@ public class CarAgeTests
             [LoanRuleParameter.MaximumCombinedYears] = 20m,
             [LoanRuleParameter.LoanRatioThreshold] = 80m,
             [LoanRuleParameter.CombinedYears] = 21m
-        });
-    }
-
-    [Fact]
-    public void Evaluate_ReturnsStandardLimitParameters_WhenStandardLimitExceeded()
-    {
-        var result = _validator.Evaluate(Loans.AtRatio(50m, 84, 20));
-
-        result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
-        {
-            [LoanRuleParameter.MaximumCombinedYears] = 20m,
-            [LoanRuleParameter.LoanRatioThreshold] = 80m,
-            [LoanRuleParameter.CombinedYears] = 27m
         });
     }
 

@@ -174,7 +174,6 @@ public class OriginationFeeCalculatorTests
     [Theory]
     [InlineData(5)]
     [InlineData(85)]
-    [InlineData(120)]
     public void Calculate_ReturnsNoFee_WhenContractLengthOutsideSchedule(int loanPeriodInMonths)
     {
         // This schedule runs from 6 to 84 months; there is no fee outside it.

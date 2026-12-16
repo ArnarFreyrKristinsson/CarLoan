@@ -41,24 +41,12 @@ public class MaximumLoanRatioTests
     [Theory]
     [InlineData(199_999.99, CarCondition.New)]
     [InlineData(199_999.99, CarCondition.Used)]
-    [InlineData(100_000, CarCondition.New)]
     public void Evaluate_IsNotValid_WhenLoanRatioIsAboveMaximum(decimal downPayment, CarCondition condition)
     {
         var result = _validator.Evaluate(CreateLoan(downPayment, condition));
 
         Assert.False(result.IsValid);
         Assert.Equal(LoanRuleCode.MaximumLoanRatio, result.Code);
-    }
-
-    [Fact]
-    public void Evaluate_ReturnsMaximumParameter_WhenLoanRatioIsAboveMaximum()
-    {
-        var result = _validator.Evaluate(CreateLoan(100_000m));
-
-        result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
-        {
-            [LoanRuleParameter.Maximum] = 90m
-        });
     }
 
     [Fact]

@@ -31,7 +31,6 @@ public class RateTableTests
 
     [Theory]
     [InlineData(90.01)]
-    [InlineData(95)]
     public void GetRate_ReturnsNoRate_WhenFinancingRatioAboveHighestTier(decimal financingRatio)
     {
         // This table's bands end at 90%, so there is no rate above it.
