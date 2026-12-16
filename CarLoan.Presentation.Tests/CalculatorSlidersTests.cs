@@ -35,14 +35,11 @@ public class CalculatorSlidersTests
         _sliders.DownPaymentFor(price).Should().Be(Disabled);
 
     [Theory]
-    [InlineData(0)]
+    [InlineData(null)]
+    [InlineData(0L)]
     [InlineData(1_000_000_000_001)]
-    public void DownPayment_IsDisabledAtMinimum_WhenPriceIsInputError(decimal price) =>
+    public void DownPayment_IsDisabledAtMinimum_WhenNoTopEnd(long? price) =>
         _sliders.DownPaymentFor(price).Should().Be(Disabled);
-
-    [Fact]
-    public void DownPayment_IsDisabledAtMinimum_WhenNoPrice() =>
-        _sliders.DownPaymentFor(null).Should().Be(Disabled);
 
     [Fact]
     public void Constructor_Throws_WhenNoEngine() =>

@@ -141,13 +141,17 @@ public class CalculatorScreenTests
     // Story review settlement 4: an empty field is asked for, with no rule message, in the
     // order the inputs are on screen.
 
-    [Fact]
-    public void Results_AsksForPrice_WhenPriceEmpty() =>
-        AwaitingPrompt(With(price: null)).Should().Be(MessageKind.EnterPrice);
+    [Theory]
+    [InlineData(1_000_000, 60)]
+    [InlineData(null, null)]
+    public void Results_AsksForPrice_WhenPriceEmpty(int? downPayment, int? term) =>
+        AwaitingPrompt(With(price: null, downPayment: downPayment, term: term)).Should().Be(MessageKind.EnterPrice);
 
-    [Fact]
-    public void Results_AsksForDownPayment_WhenDownPaymentEmpty() =>
-        AwaitingPrompt(With(downPayment: null)).Should().Be(MessageKind.EnterDownPayment);
+    [Theory]
+    [InlineData(60)]
+    [InlineData(null)]
+    public void Results_AsksForDownPayment_WhenDownPaymentEmpty(int? term) =>
+        AwaitingPrompt(With(downPayment: null, term: term)).Should().Be(MessageKind.EnterDownPayment);
 
     [Fact]
     public void Results_AsksForTerm_WhenTermEmpty() =>
@@ -157,14 +161,6 @@ public class CalculatorScreenTests
     public void Results_AsksForCarAgeFirst_WhenSeveralFieldsEmpty() =>
         AwaitingPrompt(With(condition: RequestedCarCondition.Used, carAge: null, price: null, downPayment: null, term: null))
             .Should().Be(MessageKind.EnterCarAge);
-
-    [Fact]
-    public void Results_AsksForPriceBeforeLaterFields_WhenPriceAndLaterFieldsEmpty() =>
-        AwaitingPrompt(With(price: null, downPayment: null, term: null)).Should().Be(MessageKind.EnterPrice);
-
-    [Fact]
-    public void Results_AsksForDownPaymentBeforeTerm_WhenBothEmpty() =>
-        AwaitingPrompt(With(downPayment: null, term: null)).Should().Be(MessageKind.EnterDownPayment);
 
     // US-5 AC1–AC2, with the message beside the input whose change fixes it (S8)
 
@@ -791,10 +787,6 @@ public class CalculatorScreenTests
         screen.DownPaymentSlider.Should().Be(new SliderRange(150_000m, 4_890_000m, 10_000m, IsDisabled: false));
     }
 
-    [Fact]
-    public void DownPaymentSlider_IsDisabled_WhenPriceEmpty() =>
-        With(price: null).DownPaymentSlider.IsDisabled.Should().BeTrue();
-
     // US-6 AC6: a price change that leaves the down payment above the slider's top end but not
     // above the price keeps it, with no new notice.
 
@@ -840,13 +832,11 @@ public class CalculatorScreenTests
     public void TermMarker_SitsNearSliderStart_WhenLongestTermIsOneYear() =>
         With(condition: RequestedCarCondition.Used, carAge: 11, price: 5_000_000, downPayment: 750_000, term: 6).TermMarker!.Value.Should().Be(12m);
 
-    [Fact]
-    public void TermMarker_IsNotShown_WhenLongestTermIsSliderEnd() =>
-        With(condition: RequestedCarCondition.Used, carAge: 8, price: 5_000_000, downPayment: 1_000_000).TermMarker.Should().BeNull();
-
-    [Fact]
-    public void TermMarker_IsNotShown_WhenNewCar() =>
-        Starting().TermMarker.Should().BeNull();
+    [Theory]
+    [InlineData(RequestedCarCondition.Used, 8)]
+    [InlineData(RequestedCarCondition.New, null)]
+    public void TermMarker_IsNotShown_WhenLongestTermIsSliderEnd(RequestedCarCondition condition, int? carAge) =>
+        With(condition: condition, carAge: carAge, price: 5_000_000, downPayment: 1_000_000).TermMarker.Should().BeNull();
 
     [Fact]
     public void TermMarker_IsNotShown_WhenNoTermIsAllowed() =>
