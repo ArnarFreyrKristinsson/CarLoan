@@ -12,24 +12,19 @@ public class LoanRequestValidatorTests
         Assert.Throws<ArgumentNullException>(() => LoanRequestValidator.Validate(null!));
     }
 
-    [Fact]
-    public void Validate_ReturnsNoErrors_WhenEveryFieldIsWellFormed()
+    [Theory]
+    [InlineData(500_000, RequestedCarCondition.New, 0)]
+    // At the edges: down payment not negative, below the price, used car age not negative.
+    [InlineData(0, RequestedCarCondition.New, 0)]
+    [InlineData(1_999_999.99, RequestedCarCondition.New, 0)]
+    [InlineData(500_000, RequestedCarCondition.Used, 0)]
+    // Owner decision: a new car's age is never checked, so no age it sends is an input error.
+    [InlineData(500_000, RequestedCarCondition.New, -1)]
+    [InlineData(500_000, RequestedCarCondition.New, int.MinValue)]
+    [InlineData(500_000, RequestedCarCondition.New, null)]
+    public void Validate_ReturnsNoErrors_WhenRequestIsWellFormed(decimal downPayment, RequestedCarCondition carCondition, int? carAgeInYears)
     {
-        LoanRequestValidator.Validate(Requests.Create()).Should().BeEmpty();
-    }
-
-    [Fact]
-    public void Validate_ReturnsNoErrors_WhenOptionalAmountsAreZero()
-    {
-        var request = Requests.Create(downPayment: 0m, carAgeInYears: 0);
-
-        LoanRequestValidator.Validate(request).Should().BeEmpty();
-    }
-
-    [Fact]
-    public void Validate_ReturnsNoErrors_WhenUsedCarAgeIsZero()
-    {
-        var request = Requests.Create(carCondition: RequestedCarCondition.Used, carAgeInYears: 0);
+        var request = Requests.Create(purchasePrice: 2_000_000m, downPayment: downPayment, carCondition: carCondition, carAgeInYears: carAgeInYears);
 
         LoanRequestValidator.Validate(request).Should().BeEmpty();
     }
@@ -119,21 +114,6 @@ public class LoanRequestValidatorTests
         errors.Should().BeEquivalentTo([new InputError(nameof(LoanRequest.CarAgeInYears), InputErrorKind.Required)]);
     }
 
-    [Theory]
-    [InlineData(-1)]
-    [InlineData(int.MinValue)]
-    public void Validate_ReturnsNoErrors_WhenNewCarHasNegativeAge(int carAgeInYears)
-    {
-        // Owner decision: a new car's age is never checked, so no age it sends is an input error.
-        LoanRequestValidator.Validate(Requests.Create(carCondition: RequestedCarCondition.New, carAgeInYears: carAgeInYears)).Should().BeEmpty();
-    }
-
-    [Fact]
-    public void Validate_ReturnsNoErrors_WhenNewCarHasNoAge()
-    {
-        LoanRequestValidator.Validate(Requests.Create(carCondition: RequestedCarCondition.New, carAgeInYears: null)).Should().BeEmpty();
-    }
-
     [Fact]
     public void Validate_ReportsOnlyCarConditionUnsupported_WhenUnsupportedCarConditionHasNoAge()
     {
@@ -175,14 +155,6 @@ public class LoanRequestValidatorTests
 
         errors.Should().BeEquivalentTo(
             [new InputError(nameof(LoanRequest.DownPayment), InputErrorKind.MustBeLessThanPurchasePrice)]);
-    }
-
-    [Fact]
-    public void Validate_ReturnsNoErrors_WhenDownPaymentIsJustBelowPurchasePrice()
-    {
-        var request = Requests.Create(purchasePrice: 2_000_000m, downPayment: 1_999_999.99m);
-
-        LoanRequestValidator.Validate(request).Should().BeEmpty();
     }
 
     [Fact]

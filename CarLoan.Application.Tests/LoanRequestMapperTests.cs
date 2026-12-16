@@ -48,20 +48,13 @@ public class LoanRequestMapperTests
         LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.New)).Car.Condition.Should().Be(CarCondition.New);
     }
 
-    [Fact]
-    public void ToLoan_MapsNewCarAsAgeZero_WhenNewCarHasNoAge()
-    {
-        // docs/api-contract.md: a new car may send no age, and no rule reads a new car's age.
-        LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.New, carAgeInYears: null))
-            .Car.Should().Be(new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
-    }
-
     [Theory]
+    [InlineData(null)]
     [InlineData(-1)]
     [InlineData(7)]
-    public void ToLoan_MapsNewCarAsAgeZero_WhenNewCarSendsAnAge(int carAgeInYears)
+    public void ToLoan_MapsNewCarAsAgeZero_WhenCarIsNew(int? carAgeInYears)
     {
-        // A new car's age is never checked, so whatever it sends is not the age the Domain gets.
+        // docs/api-contract.md: a new car may send no age, and no rule reads a new car's age.
         LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.New, carAgeInYears: carAgeInYears))
             .Car.Should().Be(new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
     }
