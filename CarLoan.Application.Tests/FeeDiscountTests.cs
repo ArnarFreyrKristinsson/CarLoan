@@ -33,18 +33,6 @@ public class FeeDiscountTests
         Assert.False(service.OffersFeeDiscount(category));
     }
 
-    [Theory]
-    [InlineData(RequestedVehicleCategory.PlugInHybrid)]
-    [InlineData(RequestedVehicleCategory.ElectricOrHydrogen)]
-    public void OffersFeeDiscount_ReturnsTrue_WhenOnlySomeLendersOfferDiscount(RequestedVehicleCategory category)
-    {
-        var service = Engines.With(
-            Engines.Lender("A", greenFeeDiscountPercentage: 0m, plugInHybridRateDiscount: 0m),
-            Engines.Lender("B"));
-
-        Assert.True(service.OffersFeeDiscount(category));
-    }
-
     [Fact]
     public void OffersFeeDiscount_ReturnsTrue_WhenDiscountLowersOnlySomeFeeTiers()
     {

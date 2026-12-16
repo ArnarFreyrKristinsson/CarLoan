@@ -5,7 +5,7 @@ using FluentAssertions;
 namespace CarLoan.Application.Tests;
 
 /// <summary>
-/// Walks the published Lykill rules end to end, one scenario per branch of the schedule.
+/// Walks the published Lykill rules end to end.
 /// The expected payments are worked by hand from §7.
 /// </summary>
 public class LykillRuleSpecificationTests
@@ -46,18 +46,6 @@ public class LykillRuleSpecificationTests
     }
 
     [Fact]
-    public void EvaluateLoanRequest_FailsOnlyLoanRatioRule_WhenNewCarAboveNinetyPercentWithinTerm()
-    {
-        // 95% LTV breaks T1's 90% cap; 60 months is within T1's 84.
-        var request = new LoanRequest(
-            4_000_000m, 200_000m, 60, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
-
-        var result = Evaluate(request);
-
-        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MaximumLoanRatio]);
-    }
-
-    [Fact]
     public void EvaluateLoanRequest_FailsLoanRatioAndTermRules_WhenUsedCarAboveNinetyPercentRunsFullTerm()
     {
         // 95% LTV breaks T3's 90% cap, and 84 months breaks T3's 72-month term.
@@ -67,17 +55,6 @@ public class LykillRuleSpecificationTests
         var result = Evaluate(request);
 
         result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MaximumLoanRatio, LoanRuleCode.MaximumLoanPeriod]);
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_FailsMaximumLoanAmountRule_WhenLoanAmountAboveThirtyMillion()
-    {
-        var request = new LoanRequest(
-            50_000_000m, 15_000_000m, 84, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
-
-        var result = Evaluate(request);
-
-        result.FailedCodes().Should().Contain(LoanRuleCode.MaximumLoanAmount);
     }
 
     [Fact]

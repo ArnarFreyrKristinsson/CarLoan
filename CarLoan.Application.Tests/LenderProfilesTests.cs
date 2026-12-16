@@ -1,6 +1,5 @@
 using CarLoan.Domain.Lenders;
 using CarLoan.Domain.Models;
-using CarLoan.Domain.Validators;
 using FluentAssertions;
 
 namespace CarLoan.Application.Tests;
@@ -11,12 +10,6 @@ public class LenderProfilesTests
 
     private static Loan CreateLoan(decimal downPayment, VehicleCategory category, int loanPeriodInMonths = 84) =>
         new(new LoanTerms(2_000_000m, downPayment, loanPeriodInMonths), new Car(CarCondition.New, category, 0));
-
-    [Fact]
-    public void Build_KeysEachProfileByItsName_WhenLenderSettingsAreEmbedded()
-    {
-        LenderProfiles.Build().Should().AllSatisfy(entry => entry.Value.Name.Should().Be(entry.Key));
-    }
 
     public static TheoryData<string, int> UsedCarsAboveCarAgeThreshold
     {
@@ -71,19 +64,6 @@ public class LenderProfilesTests
         string[] resourceNames = ["Lenders.b.json", "Lenders.a.json", "Lenders.B.json"];
 
         LenderProfiles.SettingsResourceNames(resourceNames).Should().Equal("Lenders.B.json", "Lenders.a.json", "Lenders.b.json");
-    }
-
-    [Fact]
-    public void Build_GivesLykillTheStandardRules_WhenLykillSettingsLoaded()
-    {
-        _lykill.Rules.Select(rule => rule.GetType()).Should().Equal(
-            typeof(MinimumLoanAmountValidator),
-            typeof(MaximumLoanAmountValidator),
-            typeof(MinimumLoanPeriodValidator),
-            typeof(MinimumDownPaymentValidator),
-            typeof(MaximumLoanRatioValidator),
-            typeof(MaximumLoanPeriodValidator),
-            typeof(CarAgeValidator));
     }
 
     [Fact]

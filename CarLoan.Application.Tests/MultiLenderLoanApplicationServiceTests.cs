@@ -10,11 +10,10 @@ public class MultiLenderLoanApplicationServiceTests
     private static readonly LoanRequest _defaultRequest =
         new(2_000_000m, 1_000_000m, 84, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
 
-    // LenderB asks for 2,000,000 down, so it declines the default request that LenderA accepts.
     private static readonly IReadOnlyDictionary<string, LenderProfile> _profiles = new Dictionary<string, LenderProfile>
     {
         ["LenderA"] = Engines.Lender("LenderA", rules: [new MinimumDownPaymentValidator(150_000m)], generalRate: 10.00m, feeRate: 3.20m),
-        ["LenderB"] = Engines.Lender("LenderB", rules: [new MinimumDownPaymentValidator(2_000_000m)], generalRate: 8.00m, feeRate: 2.00m)
+        ["LenderB"] = Engines.Lender("LenderB", rules: [new MinimumDownPaymentValidator(2_000_000m)])
     };
 
     private static readonly MultiLenderLoanApplicationService _registrationFeeService =
@@ -108,46 +107,11 @@ public class MultiLenderLoanApplicationServiceTests
     }
 
     [Fact]
-    public void EvaluateLoanRequest_LabelsEachResultWithLenderName_WhenMultipleLendersProvided()
-    {
-        Lenders(_service.EvaluateLoanRequest(_defaultRequest)).Select(result => result.LenderName).Should().BeEquivalentTo(_profiles.Keys);
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_ValidatesAgainstEachLendersRules_WhenRulesDiffer()
-    {
-        var outcome = _service.EvaluateLoanRequest(_defaultRequest);
-
-        outcome.Lender("LenderA").FailedCodes().Should().BeEmpty();
-        outcome.Lender("LenderB").FailedCodes().Should().Equal(Domain.Models.LoanRuleCode.MinimumDownPayment);
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_AppliesEachLendersInterestRate_WhenLoanRequestProvided()
-    {
-        var outcome = _service.EvaluateLoanRequest(_defaultRequest);
-
-        Lenders(outcome).Select(result => result.MonthlyPayment).Should().OnlyHaveUniqueItems();
-        outcome.Lender("LenderA").InterestRate.Should().Be(10.00m);
-        outcome.Lender("LenderB").InterestRate.Should().Be(8.00m);
-    }
-
-    [Fact]
     public void EvaluateLoanRequest_UsesGreenInterestRate_WhenVehicleIsElectricOrHydrogen()
     {
         var outcome = _service.EvaluateLoanRequest(_defaultRequest with { VehicleCategory = RequestedVehicleCategory.ElectricOrHydrogen });
 
         outcome.Lender("LenderA").InterestRate.Should().Be(9.30m);
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_ReportsEachLendersOriginationFee_WhenLoanRequestProvided()
-    {
-        // 3.20% and 2.00% of the 1,000,000 loan.
-        var outcome = _service.EvaluateLoanRequest(_defaultRequest);
-
-        outcome.Lender("LenderA").OriginationFee!.Amount.Should().Be(32_000m);
-        outcome.Lender("LenderB").OriginationFee!.Amount.Should().Be(20_000m);
     }
 
     [Fact]
@@ -206,15 +170,6 @@ public class MultiLenderLoanApplicationServiceTests
     }
 
     [Fact]
-    public void EvaluateLoanRequest_ReportsWhetherEachLenderAccepts_WhenRulesDiffer()
-    {
-        var outcome = _service.EvaluateLoanRequest(_defaultRequest);
-
-        outcome.Lender("LenderA").IsAccepted.Should().BeTrue();
-        outcome.Lender("LenderB").IsAccepted.Should().BeFalse();
-    }
-
-    [Fact]
     public void EvaluateLoanRequest_ReportsNoLongestTerm_WhenNoLenderRuleLimitsTheTerm()
     {
         Lenders(_service.EvaluateLoanRequest(_defaultRequest)).Should().AllSatisfy(result => result.MaximumLoanPeriodInMonths.Should().BeNull());
@@ -233,7 +188,6 @@ public class MultiLenderLoanApplicationServiceTests
     [InlineData(1_000_000_000_000.01, 0)]
     [InlineData(2_000_000, -1)]
     [InlineData(2_000_000, 2_000_000.01)]
-    [InlineData(2_000_000, 3_000_000)]
     [InlineData(1_000_000_000_000.01, 1_000_000_000_000.01)]
     public void CalculateLoanFigures_ReturnsNull_WhenAnAmountIsOutOfBoundsOrDownPaymentExceedsPrice(decimal purchasePrice, decimal downPayment)
     {

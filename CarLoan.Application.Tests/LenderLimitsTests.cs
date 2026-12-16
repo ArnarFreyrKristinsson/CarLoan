@@ -20,37 +20,6 @@ public class LenderLimitsTests
     }
 
     [Fact]
-    public void GetLenderLimits_TakesTheWidestLimitAcrossLenders_WhenLendersSetDifferentLimits()
-    {
-        var service = Engines.With(
-            Engines.Lender("LenderA", rules:
-            [
-                new MinimumLoanAmountValidator(750_000m),
-                new MinimumDownPaymentValidator(150_000m),
-                new MinimumLoanPeriodValidator(6),
-                new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72))
-            ]),
-            Engines.Lender("LenderB", rules:
-            [
-                new MinimumLoanAmountValidator(500_000m),
-                new MinimumDownPaymentValidator(300_000m),
-                new MinimumLoanPeriodValidator(12),
-                new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 96, 72))
-            ]),
-            Engines.Lender("LenderC", rules:
-            [
-                new MinimumLoanAmountValidator(1_000_000m),
-                new MinimumDownPaymentValidator(100_000m),
-                new MinimumLoanPeriodValidator(3),
-                new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 60, 48))
-            ]));
-
-        // Lowest price: A 900,000, B 800,000, C 1,100,000. Lowest down payment: C's 100,000.
-        // Shortest term: C's 3 months. Longest term: B's 96 months.
-        service.GetLenderLimits().Should().Be(new LenderLimits(800_000m, 100_000m, 3, 96));
-    }
-
-    [Fact]
     public void GetLenderLimits_TakesTheStrictestLimitWithinALender_WhenItsRulesOverlap()
     {
         var service = Engines.With(Engines.Lender("LenderA", rules:

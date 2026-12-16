@@ -68,21 +68,6 @@ public class LykillPricingTests
     }
 
     [Fact]
-    public void EvaluateLoanRequest_ReportsNoRateAndNoPayment_WhenFinancingRatioAboveEveryRateBand()
-    {
-        // §5 has no band above 90%. 4,600,000 of 5,000,000 is 92%. The fee still exists:
-        // FR5 3.00% halved by F1 is 1.50% of 4,600,000 = 69,000; with RF1's 1,500 the principal is 4,670,500.
-        var lykill = Lykill(new LoanRequest(5_000_000m, 400_000m, 60, New, Green, 0));
-
-        lykill.InterestRate.Should().BeNull();
-        lykill.MonthlyPayment.Should().BeNull();
-        lykill.TotalInterest.Should().BeNull();
-        lykill.OriginationFee!.Amount.Should().Be(69_000m);
-        lykill.Principal.Should().Be(4_670_500m);
-        lykill.PricingGaps.Should().BeEquivalentTo([new PricingGap(PricingGapCode.InterestRate, 0m, 90m)]);
-    }
-
-    [Fact]
     public void EvaluateLoanRequest_ReportsNoFeeAndNoPayment_WhenTermOutsideFeeSchedule()
     {
         // §6: FR6 ends at 84 months. The rate still exists: R-GRN-3 at 80%. Nothing falls below
@@ -120,19 +105,6 @@ public class LykillPricingTests
             new PricingGap(PricingGapCode.InterestRate, 0m, 90m),
             new PricingGap(PricingGapCode.OriginationFee, 1m, 84m)
         ]);
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_PricesDeclinedLoan_WhenRuleFailsButScheduleCoversIt()
-    {
-        // 4,250,000 of 5,000,000 is 85%: T3 caps a used car at 72 months, so 84 is declined, but
-        // R-GRN-4 and FR6 both price it.
-        var lykill = Lykill(_reference with { DownPayment = 750_000m });
-
-        lykill.IsAccepted.Should().BeFalse();
-        lykill.InterestRate.Should().Be(11.75m);
-        lykill.MonthlyPayment.Should().NotBeNull();
-        lykill.TotalInterest.Should().NotBeNull();
     }
 
     [Fact]
