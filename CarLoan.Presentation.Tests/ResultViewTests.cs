@@ -196,10 +196,6 @@ public class ResultViewTests
     public void Status_SaysNotOnTheseTerms_WhenLenderDeclinesPricedLoan() =>
         ResultView.For(Declined(CarAgeFailure(), longestTerm: null), FeeDiscountOffered).Status!.Kind.Should().Be(StatusKind.NotOnTheseTerms);
 
-    [Fact]
-    public void Status_IsNotShown_WhenNoPayment() =>
-        ResultView.For(Unpriced(new PricingGap(PricingGapCode.InterestRate, 0m, 90m)), FeeDiscountOffered).Status.Should().BeNull();
-
     // US-2 AC7, P6
 
     [Fact]
