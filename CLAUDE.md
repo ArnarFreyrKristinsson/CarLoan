@@ -81,6 +81,13 @@ its last script says so, and it commits its own result. Report the lines it prin
 A script that prints `STOP` or `CHECKS FAILED` means the branch is not ready to push: report
 it and stop there.
 
+Coverage has no target. Before every push, collect coverage the way CI does
+(`dotnet test --collect:"XPlat Code Coverage"`) and go over each line the branch changes
+since `master` that no test runs: the lines Codecov's patch report will list as not covered.
+Judge each one. If it should be covered, cover it with a test under the testing policy; if
+not, leave it and let it go into the pull request. Rendering is never covered (see "Testing
+policy"). Report which lines were covered, which were left, and why.
+
 ## Always, whichever role
 
 - **.NET 8 / C# 12.** File-scoped namespaces, namespaces matching folders, `record` for
