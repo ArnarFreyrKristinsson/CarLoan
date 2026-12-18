@@ -7,7 +7,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// The engine is in-process and stateless, so one instance serves every circuit (docs/api-contract.md).
 builder.Services.AddSingleton(LoanEngine.Create());
 builder.Services.AddTransient<CalculatorScreen>();
 

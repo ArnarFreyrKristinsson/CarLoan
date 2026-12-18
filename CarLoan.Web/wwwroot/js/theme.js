@@ -1,7 +1,3 @@
-// Light or dark. A choice made with the header toggle is remembered in this browser; with no
-// choice the system setting decides, and the page follows it if it changes. Choosing the theme
-// the system gives forgets the choice, so the toggle is also the way back to following the
-// system. Loaded in <head> without defer, so the theme is set before the first paint.
 (() => {
     const storageKey = 'carloan-theme';
     const root = document.documentElement;
@@ -37,8 +33,7 @@
         }
     });
 
-    // Blazor's enhanced navigation merges in server HTML that has no theme and an unpressed
-    // toggle, so the current theme is applied again after it.
+    // Enhanced navigation merges in server HTML with no theme, so the theme is applied again.
     document.addEventListener('DOMContentLoaded', () => {
         syncToggles();
         window.Blazor?.addEventListener?.('enhancedload', applyCurrent);

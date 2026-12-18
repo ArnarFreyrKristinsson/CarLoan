@@ -1,17 +1,3 @@
-/* CarLoan — calculator styles.
-   One calm accent, quiet neutrals, and amber rather than alarm red for "not on these terms":
-   the screen informs, it does not scold. Every text colour meets WCAG AA on its background. */
-
-/* Colour roles (both themes):
-   - primary (deep blue): trust, and every control the user works: sliders, inputs, choices, focus.
-   - emphasis (warm teal): the one thing to look at, the monthly payment. Nothing else uses it.
-   - ok / attention / error: meaning only. Muted green "stenst", amber for "not on these terms"
-     and limits, red only for a value that cannot be evaluated.
-   - everything else is neutral: in light, warm paper surfaces and warm charcoal text, soft
-     borders and shadows; never pure white or black.
-   Light is the default. Dark follows the system unless the visitor chooses in the header;
-   js/theme.js sets data-theme on <html> before the first paint. Every text colour is WCAG AA on
-   its background and control edges 3:1, in both themes (the teal payment is large text, 3:1+). */
 :root {
     color-scheme: light;
 
@@ -53,7 +39,6 @@
     --thumb: 24px;
 }
 
-/* Dark: slate, not black, with lighter versions of the same blue and teal, so it is the same app. */
 :root[data-theme="dark"] {
     color-scheme: dark;
 
@@ -128,7 +113,6 @@ a {
     color: var(--primary-strong);
 }
 
-/* Focus is a solid outline in the accent colour, 3:1 or better against every background here (S2). */
 a:focus-visible,
 button:focus-visible {
     outline: 3px solid var(--primary);
@@ -237,9 +221,6 @@ button:focus-visible {
     letter-spacing: -0.01em;
 }
 
-/* The two vehicle choices sit above the cards on one line at every width, since the narrow input
-   column cannot hold the three types: Nýr / Notaður follows the category pills, wrapping only when
-   it must. */
 .vehicle-choices {
     display: flex;
     flex-wrap: wrap;
@@ -251,33 +232,22 @@ button:focus-visible {
     margin: 0;
 }
 
-/* The category pills join the shared line themselves, so when the last of them wraps, Nýr / Notaður
-   can still sit beside it instead of a whole row below. The fieldset keeps its hidden legend and
-   stays the group's name. Nýr / Notaður stays one box, so the pair never splits across lines. */
 .vehicle-choices .choice:first-child,
 .vehicle-choices .choice:first-child .choice-options {
     display: contents;
 }
 
-/* Nýr / Notaður ends flush with the right edge of the results card below. On a shared line it keeps
-   at least twice the gap between pills of one set, so the two sets read apart. */
 .vehicle-choices .choice:last-child {
     margin-left: auto;
     padding-left: 0.5rem;
 }
 
-/* On phones, slimmer pills leave room for Nýr / Notaður beside the last vehicle type. They stay
-   44 px tall and wider than they are tall. */
 @media (max-width: 440px) {
     .vehicle-choices .choice-option {
         padding-inline: 0.75rem;
     }
 }
 
-/* One card holds the inputs and the results. The inputs column is narrow, at most 22rem and at
-   most half the card, so the results stay beside it down to 600 px. 22rem is the narrowest column
-   where a field's label, hint and input box still share one row. A quiet line splits the two, and
-   both columns take the card's height so the line runs from top to bottom. */
 .calculator {
     display: grid;
     grid-template-columns: min(22rem, 50%) minmax(0, 1fr);
@@ -296,7 +266,6 @@ button:focus-visible {
     border-left: 1px solid var(--border);
 }
 
-/* The column's width, not the window's, decides where a field's status line sits. */
 .inputs {
     padding: 1rem 1.5rem 0.75rem;
     container-type: inline-size;
@@ -342,6 +311,7 @@ button:focus-visible {
     flex-direction: column;
 }
 
+/* min-height keeps the hint's line while it is empty, so the slider below never moves. */
 .field-hint {
     min-height: 1.2rem;
     font-size: 0.8125rem;
@@ -396,7 +366,7 @@ button:focus-visible {
     color: var(--text-muted);
 }
 
-/* Below the slider, so nothing here can move a slider while it is dragged (S7). */
+/* This status line keeps a fixed height, empty or not, so a refusal never moves what is below. */
 .field-meta {
     min-height: 1.35rem;
     margin-top: 0.2rem;
@@ -411,7 +381,6 @@ button:focus-visible {
     grid-template-areas: "min status max";
     align-items: baseline;
     gap: 0 0.75rem;
-    /* Up into the lower part of the slider's 44 px touch band, below the thumb and its focus ring. */
     margin-top: -0.55rem;
 }
 
@@ -439,8 +408,6 @@ button:focus-visible {
     white-space: nowrap;
 }
 
-/* Where the middle is too narrow for a notice, the status has its own line under the ends,
-   kept at one line's height while empty so nothing below moves when a notice comes and goes. */
 @container (max-width: 30rem) {
     .field-meta--slider {
         grid-template-columns: auto auto;
@@ -455,7 +422,6 @@ button:focus-visible {
     }
 }
 
-/* On the narrowest cards a notice can need two lines; both are kept. */
 @container (max-width: 17.5rem) {
     .field-meta--slider .field-status,
     .field-meta:not(.field-meta--slider) {
@@ -468,14 +434,12 @@ button:focus-visible {
     color: var(--attention);
 }
 
-/* One message at a time: a refusal, else a notice. The refusal's live region is never hidden,
-   so a screen reader is listening when digits-only.js fills it. */
+/* The refusal's live region is never hidden, so it is listening when digits-only.js fills it. */
 .field-notice:empty,
 .field-refusal:not(:empty) ~ .field-notice {
     display: none;
 }
 
-/* Beside the input only when the cards stack; otherwise the results sit beside the inputs. */
 .field-rules {
     display: none;
 }
@@ -504,7 +468,6 @@ button:focus-visible {
     padding-top: 1.2rem;
 }
 
-/* The input is 44 px tall so the whole band is the touch target (S2), whatever the thumb's size. */
 .slider-input {
     -webkit-appearance: none;
     appearance: none;
@@ -520,14 +483,10 @@ button:focus-visible {
     outline: none;
 }
 
-/* Focus is a solid ring round the thumb, 3:1 or better, so it never crosses the line below. */
 .slider-input:focus-visible {
     outline: none;
 }
 
-/* With a marker, the track past the longest allowed term is shaded, and a term set past it
-   fills amber from the marker on, so the slider shows the limit was crossed. The gradient has hard
-   stops: flat bands of the main colour and the track colour, never a blend. */
 .slider--marked {
     --allowed-at: min(var(--fill-at), var(--limit-at));
     --marked-track: linear-gradient(to right,
@@ -654,9 +613,7 @@ button:focus-visible {
     margin: 0;
 }
 
-/* A column, so the hidden copy below sits under the label and only adds width. Inline, so that a
-   browser which does not apply `display: contents` to the type set's fieldset (narrow screens,
-   below) wraps the pills like words rather than stacking them; as flex items they lay out the same. */
+/* Inline, so pills still wrap where a browser ignores display: contents on the fieldset. */
 .choice-option {
     display: inline-flex;
     flex-direction: column;
@@ -670,15 +627,13 @@ button:focus-visible {
     text-align: center;
     line-height: 1.25;
     color: var(--text-muted);
-    /* Regular at rest: Segoe UI has no 500 and draws it as semibold, which would leave the
-       selected pill no heavier than the rest. */
+    /* Not 500: Segoe UI draws 500 as semibold, so the selected pill would look no heavier. */
     font-weight: 400;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-/* A selected pill's label turns semibold. An invisible semibold copy of the label gives every pill
-   that width from the start, so selecting one never widens it or rewraps the row (S7/N3). */
+/* An invisible semibold copy sets each pill's width, so selecting one never rewraps the row. */
 .choice-option::after {
     content: attr(data-label);
     font-weight: 600;
@@ -1009,17 +964,12 @@ button:focus-visible {
     font-size: 0.875rem;
 }
 
-/* Windows high contrast: shadows and gradients are dropped, so the selected option, the sliders
-   and the marker are drawn with system colours instead (S2). */
 @media (forced-colors: active) {
-    /* High contrast replaces both palettes, so the theme toggle would do nothing. */
     .theme-toggle {
         display: none;
     }
 
-    /* Selection is a thick ring and focus an outline, so a focused choice shows both. The ring is
-       drawn over the pill's own border and takes no space, so selecting never changes the pill's
-       size at any zoom (a thicker border would, as browsers round border widths to pixels). */
+    /* A ring, not a thicker border, so selecting never changes the pill's size. */
     .choice-option {
         position: relative;
     }

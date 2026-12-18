@@ -46,7 +46,6 @@
 
     @if (View.MonthlyPayment is null)
     {
-        @* Total interest keeps its row; with no payment there is no number for it (US-2 AC1, US-5 AC8). *@
         <p class="payment-interest">
             <span>@Labels.TotalInterest</span>
             <span class="payment-interest-amount payment-interest-amount--none">@View.TotalInterest</span>

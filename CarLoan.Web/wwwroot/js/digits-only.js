@@ -1,10 +1,3 @@
-// A refused keystroke or paste is never silent: a short note beside the field says why (N1, N9).
-//
-// A paste is taken only when it reads as a whole Icelandic amount: digits, optionally grouped by
-// dots, optionally followed by a decimal comma (dropped) and "kr.". "5.000.000 kr." gives
-// 5000000 and "4.500.000,50" gives 4500000. Anything else ("4,500,000", "4500000.00") is refused
-// rather than guessed at.
-
 const digitCount = text => (text.match(/[0-9]/g) || []).length;
 const icelandicAmount = /^(\d{1,3}(\.\d{3})+|\d+)(,\d*)?$/;
 const noticeTime = 3000;
@@ -63,11 +56,9 @@ export function attach(input, maxDigits, notices) {
             event.preventDefault();
             refuse(notices.tooManyDigits);
         }
-        // An accepted digit leaves a refusal note up for its full time: typing "7.5" must still
-        // say why the dot went, now that the field reads 75.
+        // An accepted digit leaves a refusal note up: "7.5" must still say why the dot went.
     });
 
-    // The server reads the text with the dots ignored, so grouping never changes the value.
     if (notices.groupThousands) {
         input.addEventListener('input', () => {
             if (input.readOnly) {
@@ -108,7 +99,6 @@ export function attach(input, maxDigits, notices) {
             return;
         }
 
-        // A readable number that is too long for the field is told as that, not as "not a number".
         if (digitsAfterReplacing(input, start, end, digits.length) > maxDigits) {
             refuse(notices.tooManyDigits);
             return;

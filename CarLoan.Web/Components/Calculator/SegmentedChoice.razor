@@ -10,7 +10,7 @@
             <input type="radio" class="choice-input" id="@id" name="@Name" disabled="@(!_isLive)"
                    checked="@IsSelected(option.Value)"
                    @onchange="() => SelectAsync(option.Value)" />
-            @* data-label feeds the hidden semibold copy that keeps the pill's width (app.css). *@
+            @* data-label feeds the hidden semibold copy that fixes the pill's width. *@
             <label class="choice-option" for="@id" data-label="@option.Label">@option.Label</label>
         }
     </div>
@@ -23,7 +23,7 @@
     [Parameter] public TValue? Value { get; set; }
     [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
 
-    // Refuses a choice until the page is live, as SliderField does with typing.
+    // Refuses a choice until the page is live; the live render would overwrite it.
     private bool _isLive;
 
     protected override void OnAfterRender(bool firstRender)

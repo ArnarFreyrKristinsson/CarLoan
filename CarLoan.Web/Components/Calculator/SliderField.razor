@@ -4,9 +4,6 @@
 
 <div class="field @(Highlighted ? "is-highlighted" : null)">
     <div class="field-row">
-        @* The hint sits under the label, in the height the row already has beside the input box, so
-           it never shares a line with a notice (US-6 AC4). A field that can have a hint keeps its
-           line even while the hint is empty, so nothing below moves when it comes and goes (S7). *@
         <div class="field-heading">
             <label class="field-label" for="@Id">@Label</label>
             @if (ReservesHintSpace)
@@ -39,17 +36,13 @@
         </div>
     }
 
-    @* Below the slider, one line of fixed height on every width, so nothing here can move a slider
-       (S7). It shows a refused keystroke if there is one, else the screen's own change notice; on
-       a slider the end labels sit either side of it. *@
     <div class="field-meta @(Range is null ? null : "field-meta--slider")">
         @if (Range is not null)
         {
             <span class="slider-end slider-end--min" aria-hidden="true">@FormatValue(Range.Minimum)</span>
         }
         <p class="field-status">
-            @* Filled by digits-only.js when a keystroke or paste is refused, so the refusal is never
-               silent. Always rendered, so screen readers are listening when the text arrives. *@
+            @* Always rendered, so the live region is listening when digits-only.js fills it. *@
             <span class="field-refusal" role="status"></span>
             <span class="field-notice" aria-hidden="true">@Notice</span>
         </p>
@@ -67,9 +60,6 @@
 
     @if (RuleNotes.Count > 0)
     {
-        @* On a narrow screen the results sit below the inputs, so the messages about this input are
-           repeated beside it (S8). They come after the slider, so one appearing never moves the
-           slider being dragged. Screen readers hear them once, from the results. *@
         <ul class="field-rules" aria-hidden="true">
             @foreach (var note in RuleNotes)
             {
@@ -87,8 +77,7 @@
     private IJSObjectReference? _digitsModule;
     private CancellationTokenSource? _typing;
 
-    // The page is first sent as static HTML and becomes live a moment later. Until then input is
-    // refused rather than taken: the live render would overwrite it with the settled value.
+    // Input is refused until the page is live; the live render would overwrite it.
     private bool _isLive;
 
     [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
@@ -99,7 +88,6 @@
     [Parameter] public decimal? Value { get; set; }
     [Parameter] public EventCallback<FieldCommit> OnCommit { get; set; }
 
-    /// <summary>No range, no slider: the field is typed only.</summary>
     [Parameter] public SliderRange? Range { get; set; }
     [Parameter] public SliderMarker? Marker { get; set; }
     [Parameter] public bool ReservesMarkerSpace { get; set; }
