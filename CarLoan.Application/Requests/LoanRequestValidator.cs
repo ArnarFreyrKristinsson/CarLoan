@@ -2,19 +2,13 @@ namespace CarLoan.Application.Requests;
 
 public static class LoanRequestValidator
 {
-    /// <summary>
-    /// Far above any car loan, so lender rules still decide every real case. Whole kr as a
-    /// <see langword="long"/>, which converts implicitly to <see langword="decimal"/>: a C#
-    /// <see langword="decimal"/> const is not a true constant, it compiles to a static readonly field.
-    /// </summary>
+    // Stays a long: the contract publishes it as one.
     public const long MaximumPurchasePrice = 1_000_000_000_000;
 
-    /// <summary>Far above any car loan, so lender rules still decide every real case.</summary>
     public const int MaximumLoanPeriodInMonths = 1_200;
 
     internal const int ShortestWellFormedLoanPeriodInMonths = 1;
 
-    // A price or a loan only has to be positive, so the smallest well-formed one in whole kr is 1.
     internal const int SmallestWholeAmount = 1;
 
     public static IReadOnlyList<InputError> Validate(LoanRequest request)
@@ -34,7 +28,6 @@ public static class LoanRequestValidator
         if (!Enum.IsDefined(request.VehicleCategory))
             errors.Add(new(nameof(LoanRequest.VehicleCategory), InputErrorKind.Unsupported));
 
-        // Only a used car's age is checked: no rule reads a new car's age, so the mapper ignores it.
         if (request.CarCondition == RequestedCarCondition.Used)
         {
             if (request.CarAgeInYears is null)

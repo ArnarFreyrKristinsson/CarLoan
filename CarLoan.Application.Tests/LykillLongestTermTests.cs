@@ -4,12 +4,6 @@ using FluentAssertions;
 
 namespace CarLoan.Application.Tests;
 
-/// <summary>
-/// The longest term the result reports must be exactly where the lender's term and car-age rules
-/// start failing (T1–T3, C1–C2): the screen puts its marker there and the rule message appears
-/// past it (US-6 AC8–9). Checked over new and used cars, both sides of the 80% threshold, above
-/// the 90% cap, and car ages either side of the 12- and 20-year caps.
-/// </summary>
 public class LykillLongestTermTests
 {
     private const int MinimumTerm = 6;
@@ -22,7 +16,6 @@ public class LykillLongestTermTests
         {
             var cars = new TheoryData<RequestedCarCondition, decimal, int>();
 
-            // 80%, 85% and 95% of a 5,000,000 price.
             foreach (decimal downPayment in new[] { 1_000_000m, 750_000m, 250_000m })
             {
                 cars.Add(RequestedCarCondition.New, downPayment, 0);
@@ -52,7 +45,6 @@ public class LykillLongestTermTests
 
         if (longest < MinimumTerm)
         {
-            // No term is allowed: the car alone reaches its age cap.
             TermRuleFailures(request with { LoanPeriodInMonths = MinimumTerm }).Should().Contain(LoanRuleCode.CarAge);
             return;
         }

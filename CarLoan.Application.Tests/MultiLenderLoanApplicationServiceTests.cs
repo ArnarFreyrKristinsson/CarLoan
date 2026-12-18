@@ -86,7 +86,6 @@ public class MultiLenderLoanApplicationServiceTests
     [Fact]
     public void EvaluateLoanRequest_ReturnsEvaluated_WhenNewCarHasNegativeAge()
     {
-        // Owner decision: a new car's age is never checked.
         _service.EvaluateLoanRequest(_defaultRequest with { CarAgeInYears = -1 })
             .Should().BeOfType<LoanEvaluationOutcome.Evaluated>();
     }
@@ -117,14 +116,12 @@ public class MultiLenderLoanApplicationServiceTests
     [Fact]
     public void EvaluateLoanRequest_AddsOriginationFeeOnTopOfLoan_WhenCalculatingMonthlyPayment()
     {
-        // P2 and §7: 1,000,000 + 32,000 = 1,032,000 at 10.00% (r = 0.10 ÷ 12) over 84 months is 17,132.42.
         _service.EvaluateLoanRequest(_defaultRequest).Lender("LenderA").MonthlyPayment.Should().Be(17_132.42m);
     }
 
     [Fact]
     public void EvaluateLoanRequest_AddsRegistrationFeeToPrincipal_WhenLenderChargesOne()
     {
-        // P2 and §7: 1,000,000 + 32,000 + 2,500 = 1,034,500 at 10.00% over 84 months is 17,173.92.
         var lender = Lenders(_registrationFeeService.EvaluateLoanRequest(_defaultRequest)).Single();
 
         lender.RegistrationFee.Should().Be(2_500m);
@@ -135,7 +132,6 @@ public class MultiLenderLoanApplicationServiceTests
     [Fact]
     public void EvaluateLoanRequest_ReportsRegistrationFee_WhenTermHasNoOriginationFee()
     {
-        // The fee schedule ends at 84 months; the registration fee does not depend on the term.
         var lender = Lenders(_registrationFeeService.EvaluateLoanRequest(_defaultRequest with { LoanPeriodInMonths = 85 })).Single();
 
         lender.OriginationFee.Should().BeNull();
@@ -146,7 +142,6 @@ public class MultiLenderLoanApplicationServiceTests
     [Fact]
     public void EvaluateLoanRequest_AddsPaymentFeeToMonthlyPayment_WhenLenderChargesOne()
     {
-        // P6: the 17,132.42 annuity on 1,032,000 plus 300.
         var lender = Lenders(_paymentFeeService.EvaluateLoanRequest(_defaultRequest)).Single();
 
         lender.PaymentFee.Should().Be(300m);
@@ -156,7 +151,6 @@ public class MultiLenderLoanApplicationServiceTests
     [Fact]
     public void EvaluateLoanRequest_LeavesPaymentFeeOutOfTotalInterest_WhenLenderChargesOne()
     {
-        // P5: 17,132.42 × 84 − 1,032,000 = 407,123.28; the payment fee is not interest.
         Lenders(_paymentFeeService.EvaluateLoanRequest(_defaultRequest)).Single().TotalInterest.Should().Be(407_123.28m);
     }
 
@@ -178,7 +172,6 @@ public class MultiLenderLoanApplicationServiceTests
     [Fact]
     public void CalculateLoanFigures_ReportsLoanFigures_WhenAmountsAreWellFormed()
     {
-        // The stories' reference example: 4,000,000 of 5,000,000 is 80%, leaving 20% as down payment.
         _service.CalculateLoanFigures(5_000_000m, 1_000_000m).Should().Be(new LoanFigures(4_000_000m, 80m, 20m));
     }
 
@@ -191,18 +184,12 @@ public class MultiLenderLoanApplicationServiceTests
     [InlineData(1_000_000_000_000.01, 1_000_000_000_000.01)]
     public void CalculateLoanFigures_ReturnsNull_WhenAnAmountIsOutOfBoundsOrDownPaymentExceedsPrice(decimal purchasePrice, decimal downPayment)
     {
-        // docs/api-contract.md: defined for a price that is not a PurchasePrice input error and a down
-        // payment from 0 up to and including the price.
         _service.CalculateLoanFigures(purchasePrice, downPayment).Should().BeNull();
     }
 
     [Fact]
     public void CalculateLoanFigures_ReportsExactUnroundedShares_WhenRatioDoesNotTerminate()
     {
-        // docs/api-contract.md: FinancingRatio is the loan amount over the price as a percent, exact;
-        // DownPaymentShare is 100 − FinancingRatio.
-        // (3,000,000 − 1,000,000) / 3,000,000 = 0.6666666666666666666666666667 (decimal's last digit
-        // rounds), × 100 = 66.66666666666666666666666667; 100 − that = 33.33333333333333333333333333.
         _service.CalculateLoanFigures(3_000_000m, 1_000_000m)
             .Should().Be(new LoanFigures(2_000_000m, 66.66666666666666666666666667m, 33.33333333333333333333333333m));
     }
@@ -210,7 +197,6 @@ public class MultiLenderLoanApplicationServiceTests
     [Fact]
     public void CalculateLoanFigures_ReportsWholePricePaidDown_WhenDownPaymentEqualsPurchasePrice()
     {
-        // A request needs something left to finance, but the figures exist: nothing financed, 100% down.
         _service.CalculateLoanFigures(2_000_000m, 2_000_000m).Should().Be(new LoanFigures(0m, 0m, 100m));
     }
 
@@ -222,8 +208,6 @@ public class MultiLenderLoanApplicationServiceTests
         decimal purchasePrice, decimal downPayment,
         decimal expectedLoanAmount, decimal expectedRatio, decimal expectedDownPaymentShare)
     {
-        // The smallest and largest well-formed price, and a down payment just short of the price:
-        // 0.01 of 2,000,000 is 0.0000005%, exact, not rounded for display.
         _service.CalculateLoanFigures(purchasePrice, downPayment)
             .Should().Be(new LoanFigures(expectedLoanAmount, expectedRatio, expectedDownPaymentShare));
     }
@@ -235,7 +219,6 @@ public class MultiLenderLoanApplicationServiceTests
     [InlineData(1_002_000)]
     public void CalculateLoanFigures_MatchesEvaluatedLoanFigures_WhenRequestIsWellFormed(decimal downPayment)
     {
-        // One set of figures per price and down payment, whichever call reports them.
         var request = _defaultRequest with { PurchasePrice = 5_000_000m, DownPayment = downPayment };
 
         _service.CalculateLoanFigures(request.PurchasePrice, request.DownPayment)

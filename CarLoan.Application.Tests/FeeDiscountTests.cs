@@ -4,10 +4,6 @@ using CarLoan.Domain.Lenders;
 
 namespace CarLoan.Application.Tests;
 
-/// <summary>
-/// Whether any lender's origination fee schedule discounts a vehicle category (lykill.md F1–F3),
-/// asked before there is a request (US-2 AC2–AC3).
-/// </summary>
 public class FeeDiscountTests
 {
     private static readonly IMultiLenderLoanApplicationService _lykill = Engines.Lykill();
@@ -18,7 +14,6 @@ public class FeeDiscountTests
     [InlineData(RequestedVehicleCategory.ElectricOrHydrogen, true)]
     public void OffersFeeDiscount_ReportsLykillsDiscounts_WhenLykillIsTheLender(RequestedVehicleCategory category, bool expected)
     {
-        // F1 for V3, F2 for V2, nothing for V1.
         Assert.Equal(expected, _lykill.OffersFeeDiscount(category));
     }
 
@@ -36,11 +31,6 @@ public class FeeDiscountTests
     [Fact]
     public void OffersFeeDiscount_ReturnsTrue_WhenDiscountLowersOnlySomeFeeTiers()
     {
-        // Contract, OffersFeeDiscount: true when the lender's fee schedule has a discount for the
-        // category (F2 for V2). One discounted band is enough. With a plug-in hybrid discount of
-        // 0.0000000000000000000000000001 points:
-        //   12-month band, 0.5%: 0.5 - 1e-28 = 0.4999999999999999999999999999 (fits a decimal), below 0.5;
-        //   84-month band, 10%: 10 - 1e-28 needs 29 significant digits and rounds back to 10, so no discount.
         var template = Engines.Lender("A");
         var lender = new LenderProfile(
             "A",
@@ -50,6 +40,7 @@ public class FeeDiscountTests
                 [new FeeTier(12, 0.5m), new FeeTier(84, 10m)],
                 18_000m,
                 0m,
+                // Rounds away on the 10% tier, so only the 0.5% tier is discounted.
                 0.0000000000000000000000000001m,
                 6)),
             template.RegistrationFee,
@@ -70,7 +61,6 @@ public class FeeDiscountTests
     [Fact]
     public void OffersFeeDiscount_ReturnsFalse_WhenVehicleCategoryIsUnsupported()
     {
-        // An unsupported category is an input error in a request, not a programming error, so it does not throw.
         Assert.False(_lykill.OffersFeeDiscount((RequestedVehicleCategory)99));
     }
 }

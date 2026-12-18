@@ -10,7 +10,6 @@ namespace CarLoan.Domain.Tests;
 
 public class LoanPricerTests
 {
-    // Rates and fees up to 90% and 84 months: 10.00%, 3.20%, a 2,500 registration fee and a 300 payment fee.
     private static readonly LenderProfile _lender = new(
         "Lender",
         [],
@@ -42,7 +41,6 @@ public class LoanPricerTests
     [Fact]
     public void Price_AddsOriginationAndRegistrationFeeToLoanAmount_WhenScheduleHasFee()
     {
-        // P2: 1,000,000 + 3.20% (32,000) + 2,500 = 1,034,500.
         var price = _pricer.Price(_lender, Loans.Create());
 
         price.OriginationFee!.Amount.Should().Be(32_000m);
@@ -53,7 +51,6 @@ public class LoanPricerTests
     [Fact]
     public void Price_AddsPaymentFeeToAnnuity_WhenScheduleHasRateAndFee()
     {
-        // §7: 1,034,500 at 10.00% over 84 months is 17,173.92; P6 adds 300.
         var price = _pricer.Price(_lender, Loans.Create());
 
         price.InterestRate.Should().Be(10.00m);
@@ -65,7 +62,6 @@ public class LoanPricerTests
     [Fact]
     public void Price_LeavesPaymentFeeOutOfTotalInterest_WhenLenderChargesOne()
     {
-        // P5: 17,173.92 × 84 − 1,034,500 = 408,109.28; the 300 payment fee is not interest.
         _pricer.Price(_lender, Loans.Create()).TotalInterest.Should().Be(408_109.28m);
     }
 
@@ -81,8 +77,6 @@ public class LoanPricerTests
     [Fact]
     public void Price_ReportsPrincipalButNoPayment_WhenScheduleHasNoRateForRatio()
     {
-        // 1,900,000 of 2,000,000 is 95%, above the 90% band. The fee still exists: 3.20% of 1,900,000 is
-        // 60,800, so the principal is 1,900,000 + 60,800 + 2,500 = 1,963,300.
         var price = _pricer.Price(_lender, Loans.Create(downPayment: 100_000m));
 
         price.InterestRate.Should().BeNull();

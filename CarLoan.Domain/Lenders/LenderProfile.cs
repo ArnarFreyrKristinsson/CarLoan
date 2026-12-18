@@ -22,7 +22,7 @@ public sealed record LenderProfile(
     public decimal RegistrationFee { get; } = Guard.NonNegative(RegistrationFee, nameof(RegistrationFee));
     public decimal PaymentFee { get; } = Guard.NonNegative(PaymentFee, nameof(PaymentFee));
 
-    // Declared after Rules, whose guard has already refused a null or a null entry.
+    // Must stay after Rules, whose guard refuses a null or a null entry first.
     public ILoanValidator Validator { get; } = new LoanValidator(Rules);
 
     public LenderBounds Bounds => Rules.OfType<IBoundingRule>().Aggregate(LenderBounds.None, (bounds, rule) => rule.Narrow(bounds));

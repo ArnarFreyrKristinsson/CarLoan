@@ -24,7 +24,6 @@ public sealed class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanR
         if (loan.Terms.LoanPeriodInMonths <= limit)
             return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, true);
 
-        // A limit below the general one can only be the used-car band's, and it is the one this loan is held to.
         if (limit < _limits.MaximumLoanPeriodMonths)
             return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, false,
                 new Params

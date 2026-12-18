@@ -5,11 +5,6 @@ using FluentAssertions;
 
 namespace CarLoan.Application.Tests;
 
-/// <summary>
-/// The figures the calculator screen shows, priced by the configured Lykill profile. Expected
-/// values come from <c>docs/rules/lykill.md</c> and the reference example in
-/// <c>docs/spec/user-stories.md</c>, worked by hand.
-/// </summary>
 public class LykillPricingTests
 {
     private const RequestedCarCondition New = RequestedCarCondition.New;
@@ -18,7 +13,6 @@ public class LykillPricingTests
 
     private readonly IMultiLenderLoanApplicationService _service = Engines.Lykill();
 
-    // The stories' reference example: a used electric car, 5,000,000 with 1,000,000 down, 84 months.
     private static readonly LoanRequest _reference = new(5_000_000m, 1_000_000m, 84, Used, Green, 5);
 
     private LoanEvaluationOutcome.Evaluated Evaluate(LoanRequest request) => _service.EvaluateLoanRequest(request).Evaluated();
@@ -28,17 +22,12 @@ public class LykillPricingTests
     [Fact]
     public void EvaluateLoanRequest_ReportsLoanFigures_WhenReferenceExampleRequested()
     {
-        // 4,000,000 of 5,000,000 is 80.0%, leaving 20.0% as down payment.
         Evaluate(_reference).Loan.Should().Be(new LoanFigures(4_000_000m, 80.0m, 20.0m));
     }
 
     [Fact]
     public void EvaluateLoanRequest_ReportsEveryFigureBehindThePayment_WhenReferenceExampleRequested()
     {
-        // R-GRN-3 10.95%. FR6 3.20% halved by F1: 1.60%, 64,000, which F6 counts as saved in full.
-        // F5 and RF1: 4,000,000 + 64,000 + 1,500 = 4,065,500 principal. §7: 69,504.43 a month.
-        // P6 adds 120: 69,624.43. P5 counts the annuity only: 69,504.43 × 84 − 4,065,500 = 1,772,872.12.
-        // C2 allows 20 − 5 = 15 years and T2 84 months, so 84 is the longest term.
         var lykill = Lykill(_reference);
 
         lykill.IsAccepted.Should().BeTrue();
@@ -60,7 +49,6 @@ public class LykillPricingTests
     public void EvaluateLoanRequest_ReportsExactFinancingRatioAndDownPaymentShare_WhenRatioHasMoreDecimals(
         decimal downPayment, decimal expectedRatio, decimal expectedDownPaymentShare)
     {
-        // 4,001,500, 4,000,010 and 3,998,000 of 5,000,000; the down payment share is 100 minus the ratio.
         var figures = Evaluate(_reference with { DownPayment = downPayment }).Loan;
 
         figures.FinancingRatio.Should().Be(expectedRatio);
@@ -70,8 +58,6 @@ public class LykillPricingTests
     [Fact]
     public void EvaluateLoanRequest_ReportsNoFeeAndNoPayment_WhenTermOutsideFeeSchedule()
     {
-        // §6: FR6 ends at 84 months. The rate still exists: R-GRN-3 at 80%. Nothing falls below
-        // the schedule: FR1 starts at 1 month, and a 0-month term is not a well-formed request.
         var lykill = Lykill(_reference with { LoanPeriodInMonths = 85 });
 
         lykill.OriginationFee.Should().BeNull();
@@ -110,9 +96,6 @@ public class LykillPricingTests
     [Fact]
     public void EvaluateLoanRequest_PricesDeclinedLoan_WhenTermBelowMinimumButInsideFeeSchedule()
     {
-        // §6: FR1 covers 1–23 months, but T4 declines anything under 6. At 5 months: FR1 1.80%
-        // halved by F1 to 0.90% of 4,000,000 = 36,000; principal with RF1 4,037,500, at R-GRN-3 10.95%
-        // over 5 months an annuity of 829,739.17, plus P6's 120.
         var lykill = Lykill(_reference with { LoanPeriodInMonths = 5 });
 
         lykill.IsAccepted.Should().BeFalse();
@@ -134,9 +117,6 @@ public class LykillPricingTests
     public void EvaluateLoanRequest_ReportsLongestAllowedTerm_WhenTermAndAgeRulesLimitIt(
         RequestedCarCondition condition, int carAge, decimal downPayment, int expectedMonths)
     {
-        // T1 new: 84. At 85% (750,000 down): T3 72, C1 (12 − age) × 12, so 48 for 8 years, T3's 72
-        // for 2 years, 0 for 12. At 80% (1,000,000 down): T2 84, C2 (20 − age) × 12, so 84 for
-        // 8 and 13 years, 72 for 14. The loan's own 84-month term plays no part.
         var lykill = Lykill(_reference with { CarCondition = condition, CarAgeInYears = carAge, DownPayment = downPayment });
 
         lykill.MaximumLoanPeriodInMonths.Should().Be(expectedMonths);

@@ -22,7 +22,6 @@ public class OriginationFeeCalculatorTests
 
     private readonly OriginationFeeCalculator _calculator = new(_defaultSettings);
 
-    // A 2,000,000 car, so the down payment alone sets the loan amount.
     private static Loan CreateLoan(int loanPeriodInMonths, VehicleCategory category, decimal downPayment = 1_000_000m) =>
         Loans.Create(downPayment: downPayment, loanPeriodInMonths: loanPeriodInMonths, category: category);
 
@@ -53,7 +52,6 @@ public class OriginationFeeCalculatorTests
     [InlineData(84, 3.20, 32_000)]
     public void Calculate_AppliesFeeRateForContractLength_WhenVehicleIsPetrolOrDiesel(int loanPeriodInMonths, decimal expectedRate, decimal expectedAmount)
     {
-        // The rate of each band on a 1,000,000 loan: 1.80% is 18,000, 2.00% 20,000, 2.25% 22,500, 2.50% 25,000, 3.00% 30,000, 3.20% 32,000.
         var fee = _calculator.Calculate(CreateLoan(loanPeriodInMonths, VehicleCategory.PetrolOrDiesel))!;
 
         Assert.Equal(expectedRate, fee.EffectiveRate);
@@ -142,7 +140,6 @@ public class OriginationFeeCalculatorTests
     [InlineData(VehicleCategory.ElectricOrHydrogen)]
     public void OffersDiscountFor_ReturnsTrue_WhenScheduleDiscountsVehicleCategory(VehicleCategory category)
     {
-        // F2 for a plug-in hybrid, F1 for a green car.
         Assert.True(_calculator.OffersDiscountFor(category));
     }
 
@@ -158,7 +155,6 @@ public class OriginationFeeCalculatorTests
     public void OffersDiscountFor_ReturnsFalse_WhenLenderSetsNoDiscountForVehicleCategory(
         VehicleCategory category, decimal greenFeeDiscountPercentage, decimal plugInHybridRateDiscount)
     {
-        // Only this category's discount is zero, so the other category's cannot stand in for it.
         var calculator = new OriginationFeeCalculator(
             new OriginationFeeSettings(_defaultSettings.Tiers, 18_000m, greenFeeDiscountPercentage, plugInHybridRateDiscount, 6));
 
@@ -176,7 +172,6 @@ public class OriginationFeeCalculatorTests
     [InlineData(85)]
     public void Calculate_ReturnsNoFee_WhenContractLengthOutsideSchedule(int loanPeriodInMonths)
     {
-        // This schedule runs from 6 to 84 months; there is no fee outside it.
         Assert.Null(_calculator.Calculate(CreateLoan(loanPeriodInMonths, VehicleCategory.PetrolOrDiesel)));
     }
 
@@ -185,7 +180,6 @@ public class OriginationFeeCalculatorTests
     [InlineData(84, VehicleCategory.ElectricOrHydrogen, 1_000_000)]
     public void Calculate_ReportsMinimumFeeApplied_WhenMinimumRaisesFee(int loanPeriodInMonths, VehicleCategory category, decimal downPayment)
     {
-        // F4: 750,000 × 1.80% = 13,500; and the lykill.md §6.1 example, 1,000,000 × 3.20% halved by F1 to 16,000.
         var fee = _calculator.Calculate(CreateLoan(loanPeriodInMonths, category, downPayment))!;
 
         Assert.True(fee.MinimumFeeApplied);
@@ -194,7 +188,6 @@ public class OriginationFeeCalculatorTests
     [Fact]
     public void Calculate_ReportsMinimumFeeNotApplied_WhenFeeAboveMinimum()
     {
-        // 1,000,000 × 3.20% = 32,000, above 18,000.
         var fee = _calculator.Calculate(CreateLoan(84, VehicleCategory.PetrolOrDiesel))!;
 
         Assert.False(fee.MinimumFeeApplied);
@@ -203,7 +196,6 @@ public class OriginationFeeCalculatorTests
     [Fact]
     public void Calculate_ReportsMinimumFeeNotApplied_WhenFeeEqualsMinimum()
     {
-        // 1,000,000 × 1.80% = 18,000 exactly: F4 only raises a fee that came out lower.
         var fee = _calculator.Calculate(CreateLoan(12, VehicleCategory.PetrolOrDiesel))!;
 
         Assert.False(fee.MinimumFeeApplied);

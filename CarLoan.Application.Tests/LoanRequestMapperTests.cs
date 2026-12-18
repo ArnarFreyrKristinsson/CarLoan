@@ -54,7 +54,6 @@ public class LoanRequestMapperTests
     [InlineData(7)]
     public void ToLoan_MapsNewCarAsAgeZero_WhenCarIsNew(int? carAgeInYears)
     {
-        // docs/api-contract.md: a new car may send no age, and no rule reads a new car's age.
         LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.New, carAgeInYears: carAgeInYears))
             .Car.Should().Be(new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
     }

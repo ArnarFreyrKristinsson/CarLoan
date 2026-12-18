@@ -18,7 +18,7 @@ public sealed class LoanCalculator : ILoanCalculator
         return Math.Round(terms.Principal * monthlyRate * compoundFactor / (compoundFactor - 1), 2);
     }
 
-    // P5 counts the payments as charged, so it uses the rounded annuity, not the exact one.
+    // Uses the rounded annuity, as charged, not the exact one.
     public decimal CalculateTotalInterest(AnnuityTerms terms) =>
         CalculateAnnuityPayment(terms) * terms.LoanPeriodInMonths - terms.Principal;
 

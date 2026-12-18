@@ -11,7 +11,6 @@ public static class LenderProfiles
     private const string ResourcePrefix = "Lenders.";
     private const string ResourceSuffix = ".json";
 
-    // docs/architecture.md: a new lender is a new settings file, so every embedded one is read.
     public static IReadOnlyDictionary<string, LenderProfile> Build()
     {
         var assembly = typeof(LenderProfiles).Assembly;

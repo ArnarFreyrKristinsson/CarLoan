@@ -36,7 +36,6 @@ public sealed class CarAgeValidator(CarAgeLimits limits, LoanPeriodLimits period
             [LoanRuleParameter.CombinedYears] = combinedYears
         };
 
-        // Tells the user what lowering the financing to the threshold would allow, and the limit there (api-contract.md, US-5 AC3).
         if (loan.Terms.LoanRatio > _limits.LoanRatioThreshold)
         {
             parameters[LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold] = LongestTermWithinThreshold(loan.Car.AgeInYears);
@@ -46,7 +45,6 @@ public sealed class CarAgeValidator(CarAgeLimits limits, LoanPeriodLimits period
         return LoanRuleResult.Create(LoanRuleCode.CarAge, combinedYears <= maximumCombinedYears, parameters);
     }
 
-    // New cars are exempt from the car-age caps.
     private int? MaximumCombinedYears(Loan loan) =>
         loan.Car.Condition == CarCondition.New ? null : _limits.MaximumCombinedYearsFor(loan.Terms.LoanRatio);
 

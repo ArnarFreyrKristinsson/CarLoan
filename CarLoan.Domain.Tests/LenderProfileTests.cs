@@ -51,10 +51,6 @@ public class LenderProfileTests
             new LenderProfile("Lender", [new MinimumLoanPeriodValidator(6), null!], _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m));
     }
 
-    // docs/api-contract.md, "Engine entry point": a lender profile built with an invalid value is
-    // a programming error, and "the exception a guard throws names the parameter the guard was
-    // given: its ParamName is part of the behaviour". The invalid value here is the Rules
-    // argument, so the exception must name Rules, not a parameter of whatever the guard calls.
     [Fact]
     public void Constructor_ThrowsArgumentNullExceptionNamingRules_WhenRulesIsNull()
     {
@@ -63,7 +59,6 @@ public class LenderProfileTests
         act.Should().ThrowExactly<ArgumentNullException>().WithParameterName(nameof(LenderProfile.Rules));
     }
 
-    // lykill.md RF1: a fee added on top of the loan; a lender with none has 0, never less.
     [Theory]
     [InlineData(-0.01)]
     [InlineData(-1_500)]
@@ -82,7 +77,6 @@ public class LenderProfileTests
         Assert.Equal(0m, profile.RegistrationFee);
     }
 
-    // lykill.md P6: a fee added to each monthly payment; a lender with none has 0, never less.
     [Theory]
     [InlineData(-0.01)]
     [InlineData(-120)]
@@ -104,7 +98,6 @@ public class LenderProfileTests
     [Fact]
     public void Bounds_CombinesTheLimitsOfEveryBoundingRule_WhenRulesBoundTheLoan()
     {
-        // lykill.md A1 750,000, A2 150,000, T4 6 months, T1/T2 84 months; the ratio and car-age rules set none of these.
         var profile = new LenderProfile(
             "Lender",
             [
@@ -136,7 +129,6 @@ public class LenderProfileTests
             [new MinimumLoanPeriodValidator(6), new MinimumDownPaymentValidator(150_000m)],
             _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
 
-        // A 4-month loan with 100,000 down breaks T4 and A2.
         profile.Validator.Validate(Loans.Create(downPayment: 100_000m, loanPeriodInMonths: 4))
             .Select(result => (result.Code, result.IsValid))
             .Should().Equal((LoanRuleCode.MinimumLoanPeriod, false), (LoanRuleCode.MinimumDownPayment, false));
@@ -145,7 +137,6 @@ public class LenderProfileTests
     [Fact]
     public void MaximumLoanPeriodInMonths_ReturnsTightestCap_WhenSeveralRulesCapTheTerm()
     {
-        // A used 8-year-old car at 85%: T3 caps the term at 72 months, C1 at (12 − 8) × 12 = 48.
         var profile = new LenderProfile(
             "Lender",
             [new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72)), new CarAgeValidator(new CarAgeLimits(80m, 12, 20), new LoanPeriodLimits(80m, 84, 72))],
@@ -160,7 +151,6 @@ public class LenderProfileTests
         List<ILoanRule> rules = [new MinimumLoanPeriodValidator(6)];
         var profile = new LenderProfile("Lender", rules, _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
 
-        // lykill.md T1/T2 cap the term at 84 months; added late, it must reach no part of the profile.
         rules.Add(new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72)));
 
         profile.Validator.Validate(Loans.Create()).Should().ContainSingle();

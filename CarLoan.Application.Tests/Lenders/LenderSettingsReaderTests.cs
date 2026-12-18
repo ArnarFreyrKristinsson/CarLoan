@@ -8,10 +8,6 @@ using FluentAssertions;
 
 namespace CarLoan.Application.Tests.Lenders;
 
-/// <summary>
-/// A lender's settings file must state every setting, and nothing else: a misspelled or
-/// missing key must stop the lender loading rather than leave a setting at 0.
-/// </summary>
 public class LenderSettingsReaderTests
 {
     private const string ValidJson = """
@@ -122,14 +118,12 @@ public class LenderSettingsReaderTests
     [Fact]
     public void Read_ReadsEverySetting_WhenTypeHasComputedProperty()
     {
-        // A computed property is not a setting: the file need not, and may not, state it.
         Read<WithComputedProperty>("{ \"months\": 24 }").Should().Be(new WithComputedProperty(24));
     }
 
     [Fact]
     public void Read_ThrowsJsonException_WhenKeyNamesComputedProperty()
     {
-        // Accepting the key would throw its value away without a word.
         Assert.ThrowsAny<JsonException>(() => Read<WithComputedProperty>("{ \"months\": 24, \"years\": 2 }"));
     }
 
@@ -142,9 +136,6 @@ public class LenderSettingsReaderTests
     [Fact]
     public void Read_ReturnsSettingFromFile_WhenSetterFillsIt()
     {
-        // docs/architecture.md: a lender's settings live in its JSON file and reach the engine
-        // through LenderSettingsReader. A setting a setter fills is still a setting: F4's minimum
-        // fee of 18,000 kr. (lykill.md §6.1), stated in the file, must load as 18,000, not as 0.
         Read<WithSettableSetting>("{ \"minimumContractMonths\": 1, \"minimumFee\": 18000 }")
             .Should().Be(new WithSettableSetting(1) { MinimumFee = 18_000m });
     }
@@ -152,20 +143,12 @@ public class LenderSettingsReaderTests
     [Fact]
     public void Read_ThrowsJsonException_WhenFirstSettingIsMissing()
     {
-        // docs/architecture.md: LenderSettingsReader "refuses a file with a missing or unknown key",
-        // wherever the key sits. The first setting of an object is a real one: lykill.json's "name"
-        // (the contract's LenderName) or a fee tier's "maximumContractMonths" (the top edge of
-        // FR1-FR6, lykill.md §6). Loaded without its key it would be 0 or null without a word.
         Assert.ThrowsAny<JsonException>(() => Read<WithOneSetting>("{ }"));
     }
 
     [Fact]
     public void Read_ReturnsEveryFeeTier_WhenBandsAreHeldInList()
     {
-        // docs/architecture.md: LenderSettingsReader reads a lender's settings file and refuses only
-        // a missing or unknown key. A list of bands is not a settings type: it has no keys, so the
-        // one-public-constructor rule for settings types is not one it has to meet.
-        // Bands from lykill.md §6: FR1 runs to 23 months at 1.80%, FR6 to 84 months at 3.20%.
         const string json = """
             {
               "tiers": [
@@ -181,7 +164,6 @@ public class LenderSettingsReaderTests
     [Fact]
     public void Read_ThrowsInvalidOperationException_WhenTypeHasMoreThanOnePublicConstructor()
     {
-        // Which constructor fills the type decides which keys are settings; with two, that is a guess.
         Assert.Throws<InvalidOperationException>(() => Read<WithTwoConstructors>("{ \"months\": 24 }"));
     }
 

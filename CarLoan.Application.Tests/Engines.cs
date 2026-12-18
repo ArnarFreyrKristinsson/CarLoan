@@ -19,8 +19,6 @@ internal static class Engines
     public static MultiLenderLoanApplicationService With(IReadOnlyDictionary<string, LenderProfile> lenders) =>
         new(Pricer, lenders);
 
-    // A made-up lender with one rate band and one fee band up to 90% and 84 months; its green rate
-    // is 0.70 points below its general rate, as at Lykill.
     public static LenderProfile Lender(
         string name,
         IReadOnlyList<ILoanRule>? rules = null,

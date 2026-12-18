@@ -28,7 +28,6 @@ public class CarAgeTests
         Assert.Throws<ArgumentNullException>(() => new CarAgeValidator(_defaultLimits, null!));
     }
 
-    // Both ages break a used-car cap (20 + 7 > 20; 12 + 7 > 12 above 80%), so only the new-car exemption passes them.
     [Theory]
     [InlineData(25, 84, 20)]
     [InlineData(90, 84, 12)]
@@ -86,7 +85,6 @@ public class CarAgeTests
     [Fact]
     public void Evaluate_UsesFractionalTermYears_WhenLoanPeriodIsNotWholeYears()
     {
-        // 30 months is 2.5 years; 9 + 2.5 = 11.5, within the high-ratio limit of 12.
         var result = _validator.Evaluate(Loans.AtRatio(85m, 30, 9));
 
         Assert.True(result.IsValid);
@@ -95,7 +93,6 @@ public class CarAgeTests
     [Fact]
     public void Evaluate_ReturnsHighRatioLimitParameters_WhenHighRatioLimitExceeded()
     {
-        // C1: 6 + 7 = 13 > 12. At 80% or below, C2's limit is 20 years: it allows (20 − 6) × 12 = 168 months and T2 caps that at 84.
         var result = _validator.Evaluate(Loans.AtRatio(85m, 84, 6));
 
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
@@ -109,17 +106,11 @@ public class CarAgeTests
     }
 
     [Theory]
-    // C1 at 85%: 8 + 7 = 15 > 12. Within 80%: C2 (20 − 8) × 12 = 144, T2 caps at 84.
     [InlineData(85, 84, 8, 84)]
-    // C1 at 80.01%: 13 + 1 = 14 > 12. Within 80%: C2 (20 − 13) × 12 = 84, T2 84.
     [InlineData(80.01, 12, 13, 84)]
-    // C1 at 90%: 14 + 1 = 15 > 12. Within 80%: C2 (20 − 14) × 12 = 72, under T2's 84.
     [InlineData(90, 12, 14, 72)]
-    // C1 at 85%: 19 + 1 = 20 > 12. Within 80%: C2 (20 − 19) × 12 = 12.
     [InlineData(85, 12, 19, 12)]
-    // C1 at 85%: 20 + 1 = 21 > 12. Within 80%: C2 (20 − 20) × 12 = 0, no term left.
     [InlineData(85, 12, 20, 0)]
-    // C1 at 85%: 25 + 1 = 26 > 12. Within 80%: C2 is already broken by the age alone, so 0.
     [InlineData(85, 12, 25, 0)]
     public void Evaluate_ReturnsLongestTermWithinThreshold_WhenRatioAboveThreshold(
         decimal loanRatio, int loanPeriodInMonths, int carAgeInYears, int expectedMonths)
@@ -133,7 +124,6 @@ public class CarAgeTests
     [Fact]
     public void Evaluate_ReturnsStandardLimitParameters_WhenStandardLimitExceededAtThreshold()
     {
-        // C2 at exactly 80%: 14 + 7 = 21 > 20; at the threshold the set stays without either within-threshold value.
         var result = _validator.Evaluate(Loans.AtRatio(80m, 84, 14));
 
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
@@ -165,7 +155,6 @@ public class CarAgeTests
     public void MaximumLoanPeriodInMonths_ReturnsYearsLeftUnderCapInMonths_WhenUsedCarYoungerThanCap(
         decimal loanRatio, int carAgeInYears, int expectedMonths)
     {
-        // C1 above 80%: (12 − 8) × 12 = 48 and (12 − 11) × 12 = 12. C2 at 80%: (20 − 8) × 12 = 144.
         Assert.Equal(expectedMonths, _validator.MaximumLoanPeriodInMonths(Loans.AtRatio(loanRatio, 60, carAgeInYears)));
     }
 
@@ -175,7 +164,6 @@ public class CarAgeTests
     [InlineData(80, 20)]
     public void MaximumLoanPeriodInMonths_ReturnsZero_WhenUsedCarAtOrPastCap(decimal loanRatio, int carAgeInYears)
     {
-        // C1: a 12-year-old car leaves no term under the 12-year cap; C2 the same at 20.
         Assert.Equal(0, _validator.MaximumLoanPeriodInMonths(Loans.AtRatio(loanRatio, 60, carAgeInYears)));
     }
 

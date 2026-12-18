@@ -10,8 +10,7 @@ internal static class LenderSettingsReader
         JsonSerializer.Deserialize<TSettings>(json, CreateOptions())
             ?? throw new InvalidOperationException($"Lender settings '{sourceName}' are empty.");
 
-    // Not cached: cached options check each type once per process, so what a test saw hung on
-    // which tests ran before it.
+    // Not cached: a cached options instance makes test results depend on test order.
     private static JsonSerializerOptions CreateOptions() => new()
     {
         PropertyNameCaseInsensitive = true,
@@ -19,16 +18,11 @@ internal static class LenderSettingsReader
         TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { RequireEverySetting } }
     };
 
-    // A setting is a property the constructor or a setter fills; a missing key for one would
-    // otherwise leave it at 0 or null without a word, so each is required. A computed property
-    // is not a setting: it is dropped, so a key naming it is unknown and refused.
     private static void RequireEverySetting(JsonTypeInfo typeInfo)
     {
         if (typeInfo.Kind != JsonTypeInfoKind.Object)
             return;
 
-        // The constructor that fills the type decides which keys are settings; with more than one
-        // public constructor that would be a guess.
         var constructors = typeInfo.Type.GetConstructors();
         if (constructors.Length > 1)
             throw new InvalidOperationException(
@@ -50,8 +44,7 @@ internal static class LenderSettingsReader
                 continue;
             }
 
-            // .NET 8 refuses to mark a get-only property required. The constructor sets the
-            // value; the no-op setter only satisfies that check.
+            // The no-op setter only lets .NET 8 mark this get-only property required.
             property.Set ??= (_, _) => { };
             property.IsRequired = true;
         }

@@ -3,10 +3,6 @@ using FluentAssertions;
 
 namespace CarLoan.Application.Tests;
 
-/// <summary>
-/// The contract promises that a request with no input errors is always evaluated: no exception,
-/// no negative amounts. These are the extremes the input bounds still allow.
-/// </summary>
 public class WellFormedRequestGuaranteeTests
 {
     private readonly IMultiLenderLoanApplicationService _service = Engines.Lykill();
@@ -34,10 +30,6 @@ public class WellFormedRequestGuaranteeTests
         }
     }
 
-    /// <summary>
-    /// The far ends the Lykill schedules still price — a 90% loan on the largest price over the
-    /// longest term, and a 50% loan on the smallest over the shortest — so every amount exists.
-    /// </summary>
     public static TheoryData<LoanRequest> PricedExtremeWellFormedRequests
     {
         get
@@ -80,7 +72,6 @@ public class WellFormedRequestGuaranteeTests
         Amounts(evaluated).Should().NotContainNulls();
     }
 
-    // A price the lender's schedule does not have is absent; every amount present is zero or more.
     private static IEnumerable<decimal?> Amounts(LoanEvaluationOutcome.Evaluated evaluated) =>
     [
         evaluated.Loan.LoanAmount,

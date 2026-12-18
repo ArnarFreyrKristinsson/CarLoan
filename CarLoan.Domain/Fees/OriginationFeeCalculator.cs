@@ -49,9 +49,6 @@ public sealed class OriginationFeeCalculator(OriginationFeeSettings settings) : 
             ? null
             : Bands.Covering(_settings.Tiers, UpperBound, contractMonths)?.FeeRate;
 
-    // A plug-in hybrid has percentage points taken off the rate; a green vehicle has the fee amount
-    // discounted, which is the same as scaling the rate by the same percentage. The two discounts are
-    // never combined: a plug-in hybrid is not green.
     private decimal DiscountedRate(VehicleCategory category, decimal feeRate) =>
         category.IsGreen() ? feeRate * (100m - _settings.GreenFeeDiscountPercentage) / 100m
         : category == VehicleCategory.PlugInHybrid ? Math.Max(0m, feeRate - _settings.PlugInHybridRateDiscount)

@@ -28,17 +28,12 @@ public sealed class MultiLenderLoanApplicationService(
             LoanFigures.From(loan.Terms));
     }
 
-    // A down payment of the whole price is an input error in a request, which needs something left
-    // to finance, but its figures exist: nothing financed, the whole price paid down. No figure
-    // depends on the term, so any well-formed one will do.
+    // The down payment may equal the price here: those figures exist, though a request refuses them.
     public LoanFigures? CalculateLoanFigures(decimal purchasePrice, decimal downPayment) =>
         IsValidPurchasePrice(purchasePrice) && downPayment >= 0 && downPayment <= purchasePrice
             ? LoanFigures.From(new LoanTerms(purchasePrice, downPayment, LoanRequestValidator.ShortestWellFormedLoanPeriodInMonths))
             : null;
 
-    // A lender without a limit lends across the whole range a request may have, so a limit that
-    // leaves it out would cut off loans it makes. A loan needs something left to finance, so a
-    // lender without a loan minimum still needs the smallest whole loan on top of its down payment.
     public LenderLimits GetLenderLimits()
     {
         var bounds = _lenderProfiles.Values.Select(profile => profile.Bounds).DefaultIfEmpty(LenderBounds.None).ToList();
@@ -52,8 +47,6 @@ public sealed class MultiLenderLoanApplicationService(
 
     public bool IsValidPurchasePrice(decimal purchasePrice) => LoanRequestValidator.IsValidPurchasePrice(purchasePrice);
 
-    // An unsupported category is an input error in a request, not a programming error, so it is
-    // answered rather than thrown for: no schedule discounts it.
     public bool OffersFeeDiscount(RequestedVehicleCategory vehicleCategory)
     {
         if (!Enum.IsDefined(vehicleCategory))
@@ -74,8 +67,6 @@ public sealed class MultiLenderLoanApplicationService(
         return new Dictionary<string, LenderProfile>(lenderProfiles);
     }
 
-    // The rules run against the pre-fee loan amount, which no price changes, so validation and
-    // pricing are independent.
     private LenderLoanEvaluationResult EvaluateForLender(LenderProfile profile, Loan loan)
     {
         var price = _loanPricer.Price(profile, loan);

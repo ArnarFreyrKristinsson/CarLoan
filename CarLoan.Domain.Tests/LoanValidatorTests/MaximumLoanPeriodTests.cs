@@ -50,8 +50,6 @@ public class MaximumLoanPeriodTests
     [InlineData(CarCondition.Used, 72)]
     public void Evaluate_IsValid_WhenLoanRatioIsJustAboveNinetyPercentWithinTerm(CarCondition carCondition, int loanPeriodInMonths)
     {
-        // 1,800,000.01 of 2,000,000 breaks the 90% cap of T1/T3, but that cap is MaximumLoanRatio's
-        // to report. This rule judges the term alone.
         var result = _validator.Evaluate(CreateLoan(carCondition, loanPeriodInMonths, 199_999.99m));
 
         Assert.True(result.IsValid);
@@ -102,7 +100,6 @@ public class MaximumLoanPeriodTests
     [InlineData(200000)]
     public void Evaluate_ReturnsUsedCarLimitParameters_WhenUsedCarAboveThresholdAlsoExceedsGeneralLimit(decimal downPayment)
     {
-        // 85% and 90% are in T3's band, so 85 months breaks T3's 72 as well as T2's 84; the band's 72 applies.
         var result = _validator.Evaluate(CreateLoan(CarCondition.Used, 85, downPayment));
 
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
@@ -115,7 +112,6 @@ public class MaximumLoanPeriodTests
     [Fact]
     public void Evaluate_ReturnsGeneralLimitParameters_WhenUsedCarAtThresholdExceedsGeneralLimit()
     {
-        // 400,000 down is exactly 80%, inside T2, so the general 84 applies.
         var result = _validator.Evaluate(CreateLoan(CarCondition.Used, 85, 400_000m));
 
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
@@ -129,8 +125,6 @@ public class MaximumLoanPeriodTests
     [InlineData(84)]
     public void Evaluate_ReturnsGeneralLimitParameters_WhenUsedCarBandIsNotTighter(int usedCarMaximumMonths)
     {
-        // The band's set is reported only when its limit is the tighter one (api-contract.md); a band
-        // equal to or longer than the general 84 leaves the general limit as the one broken at 85%.
         var validator = new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, usedCarMaximumMonths));
 
         var result = validator.Evaluate(CreateLoan(CarCondition.Used, 85, 300_000m));
@@ -156,7 +150,6 @@ public class MaximumLoanPeriodTests
     public void MaximumLoanPeriodInMonths_ReturnsLongestAllowedTerm_WhenLoanTermsProvided(
         CarCondition carCondition, decimal downPayment, int expectedMonths)
     {
-        // T1 new: 84. T2 used at 80%: 84. T3 used at 85%: 72. The loan's own 84-month term plays no part.
         Assert.Equal(expectedMonths, _validator.MaximumLoanPeriodInMonths(CreateLoan(carCondition, 84, downPayment)));
     }
 
@@ -190,7 +183,6 @@ public class MaximumLoanPeriodTests
     [InlineData(72, 72)]
     public void Narrow_KeepsTheShorterGeneralMaximumLoanPeriod_WhenBoundsAlreadyHaveOne(int? existing, int expected)
     {
-        // The general limit (T1/T2, 84) is the longest term for any car; the used-car band (T3) only shortens it.
         _validator.Narrow(LenderBounds.None with { MaximumLoanPeriodInMonths = existing })
             .Should().Be(LenderBounds.None with { MaximumLoanPeriodInMonths = expected });
     }
@@ -198,8 +190,6 @@ public class MaximumLoanPeriodTests
     [Fact]
     public void Narrow_ThrowsArgumentNullException_WhenBoundsIsNull()
     {
-        // api-contract.md: a null input is a programming error and throws; like Evaluate and
-        // MaximumLoanPeriodInMonths, Narrow rejects it up front as ArgumentNullException naming the parameter.
         var act = () => _validator.Narrow(null!);
 
         act.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("bounds");

@@ -16,6 +16,12 @@ Each skill adds the rules for its own layer on top of these.
 - `record` for immutable data types.
 - `_camelCase` for private fields, and never `this.` to reach them.
 
+## Comments
+
+Default to no comments. Only add one if a competent developer would otherwise change the code
+and break something. One line at most. Don't explain what the code does, defend a design
+choice, or point to docs. If code needs explaining, rename or restructure it first.
+
 ## TDD — Red → Green → Refactor
 
 **Never write production code without a failing test driving it first.** Run the tests

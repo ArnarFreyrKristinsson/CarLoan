@@ -62,7 +62,6 @@ public class LoanInterestRateProviderTests
     [InlineData(VehicleCategory.PlugInHybrid)]
     public void FindPricingGap_ReportsGeneralTableRange_WhenNonGreenVehicleAboveGeneralTable(VehicleCategory category)
     {
-        // 1,900,000 of 2,000,000 is 95%, above the general table's 90% top band.
         var gap = _provider.FindPricingGap(CreateLoan(category, 100_000m));
 
         Assert.Equal(new PricingGap(PricingGapCode.InterestRate, 0m, 90m), gap);
@@ -71,7 +70,6 @@ public class LoanInterestRateProviderTests
     [Fact]
     public void FindPricingGap_ReportsGreenTableRange_WhenGreenVehicleAboveGreenTable()
     {
-        // A green table that stops at 80% tells the two tables apart: 85% is inside the general one.
         var provider = new LoanInterestRateProvider(_general, new RateTable([new(80m, 10.75m)]));
 
         var gap = provider.FindPricingGap(CreateLoan(VehicleCategory.ElectricOrHydrogen, 300_000m));
@@ -98,7 +96,6 @@ public class LoanInterestRateProviderTests
     [InlineData(VehicleCategory.ElectricOrHydrogen, 100_000)]
     public void GetInterestRate_ReturnsNoRate_WhenFinancingRatioAboveVehiclesTable(VehicleCategory category, decimal downPayment)
     {
-        // 1,900,000 of 2,000,000 is 95%, above both tables' 90% top band.
         Assert.Null(_provider.GetInterestRate(CreateLoan(category, downPayment)));
     }
 }

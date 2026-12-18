@@ -19,7 +19,6 @@ internal static class Bands
         return [.. bands.OrderBy(upperBound)];
     }
 
-    // Bands are inclusive at the top: a value on a band's upper bound falls in that band.
     public static TBand? Covering<TBand>(IReadOnlyList<TBand> sortedBands, Func<TBand, decimal> upperBound, decimal value)
         where TBand : class =>
         sortedBands.FirstOrDefault(band => value <= upperBound(band));

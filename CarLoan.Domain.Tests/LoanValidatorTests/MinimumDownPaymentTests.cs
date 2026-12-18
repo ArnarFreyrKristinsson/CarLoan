@@ -73,8 +73,6 @@ public class MinimumDownPaymentTests
     [Fact]
     public void Narrow_ThrowsArgumentNullException_WhenBoundsIsNull()
     {
-        // api-contract.md: a null input is a programming error and throws; like Evaluate,
-        // Narrow rejects it up front as ArgumentNullException naming the parameter.
         var act = () => _validator.Narrow(null!);
 
         act.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("bounds");

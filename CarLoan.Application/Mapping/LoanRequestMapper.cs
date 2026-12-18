@@ -3,7 +3,6 @@ using CarLoan.Domain.Models;
 
 namespace CarLoan.Application.Mapping;
 
-// Maps only requests LoanRequestValidator has passed, so it repeats none of its checks.
 internal static class LoanRequestMapper
 {
     public static Loan ToLoan(LoanRequest request) =>
@@ -14,7 +13,6 @@ internal static class LoanRequestMapper
                 ToVehicleCategory(request.VehicleCategory),
                 ToCarAge(request)));
 
-    // A new car's age is never checked, so the Domain gets 0 whatever the request sent.
     private static int ToCarAge(LoanRequest request) =>
         request.CarCondition == RequestedCarCondition.Used
             ? request.CarAgeInYears ?? throw new ArgumentOutOfRangeException(nameof(request), request.CarAgeInYears, null)

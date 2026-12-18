@@ -33,7 +33,6 @@ public class RateTableTests
     [InlineData(90.01)]
     public void GetRate_ReturnsNoRate_WhenFinancingRatioAboveHighestTier(decimal financingRatio)
     {
-        // This table's bands end at 90%, so there is no rate above it.
         Assert.Null(_table.GetRate(financingRatio));
     }
 
@@ -88,7 +87,6 @@ public class RateTableTests
     [Fact]
     public void FindGap_ReportsRatesUpToHighestTier_WhenFinancingRatioAboveHighestTier()
     {
-        // This table's bands end at 90%, so there is no rate above it.
         Assert.Equal(new PricingGap(PricingGapCode.InterestRate, 0m, 90m), _table.FindGap(90.01m));
     }
 }

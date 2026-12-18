@@ -14,11 +14,9 @@ public class LoanRequestValidatorTests
 
     [Theory]
     [InlineData(500_000, RequestedCarCondition.New, 0)]
-    // At the edges: down payment not negative, below the price, used car age not negative.
     [InlineData(0, RequestedCarCondition.New, 0)]
     [InlineData(1_999_999.99, RequestedCarCondition.New, 0)]
     [InlineData(500_000, RequestedCarCondition.Used, 0)]
-    // Owner decision: a new car's age is never checked, so no age it sends is an input error.
     [InlineData(500_000, RequestedCarCondition.New, -1)]
     [InlineData(500_000, RequestedCarCondition.New, int.MinValue)]
     [InlineData(500_000, RequestedCarCondition.New, null)]

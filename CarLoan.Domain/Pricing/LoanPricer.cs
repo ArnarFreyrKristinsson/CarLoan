@@ -9,8 +9,6 @@ public sealed class LoanPricer(ILoanCalculator calculator) : ILoanPricer
 {
     private readonly ILoanCalculator _calculator = Guard.NotNull(calculator, nameof(calculator));
 
-    // A price exists only where the lender's schedule has one: the principal needs the fee, and the
-    // payment needs the principal and the rate. The gaps say which is missing.
     public LoanPrice Price(LenderProfile lender, Loan loan)
     {
         ArgumentNullException.ThrowIfNull(lender);

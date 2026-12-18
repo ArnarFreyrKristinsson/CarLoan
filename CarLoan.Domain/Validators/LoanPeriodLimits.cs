@@ -12,7 +12,6 @@ public sealed record LoanPeriodLimits(
     public int MaximumLoanPeriodMonths { get; } = Guard.Positive(MaximumLoanPeriodMonths, nameof(MaximumLoanPeriodMonths));
     public int UsedCarMaximumLoanPeriodMonths { get; } = Guard.Positive(UsedCarMaximumLoanPeriodMonths, nameof(UsedCarMaximumLoanPeriodMonths));
 
-    // The used-car band only ever shortens the general limit, which applies to every car.
     public int MaximumLoanPeriodFor(decimal ratio, CarCondition condition) =>
         condition == CarCondition.Used && ratio > UsedCarLoanRatioThreshold
             ? Math.Min(MaximumLoanPeriodMonths, UsedCarMaximumLoanPeriodMonths)

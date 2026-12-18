@@ -17,7 +17,6 @@ public class LenderProfilesTests
         {
             var cars = new TheoryData<string, int>();
 
-            // Lykill at 80%: at 8 years T2's 84 months is the shorter cap, at 15 C2 leaves 60, at 20 C2 leaves none.
             foreach (string lender in LenderProfiles.Build().Keys)
                 foreach (int carAge in new[] { 8, 15, 20 })
                     cars.Add(lender, carAge);
@@ -30,9 +29,6 @@ public class LenderProfilesTests
     [MemberData(nameof(UsedCarsAboveCarAgeThreshold))]
     public void Build_ReportsLendersOwnLongestTermAtCarAgeThreshold_WhenUsedCarAboveThresholdFailsCarAge(string lender, int carAge)
     {
-        // The term rules and the car-age rule each read their own financing threshold from the settings.
-        // The longest term CarAge promises within its threshold must be the one the whole lender allows
-        // there, or a lender whose two thresholds disagree tells the user a term it then refuses.
         const decimal purchasePrice = 5_000_000m;
         var profile = LenderProfiles.Build()[lender];
         var car = new Car(CarCondition.Used, VehicleCategory.PetrolOrDiesel, carAge);
@@ -51,7 +47,6 @@ public class LenderProfilesTests
     [Fact]
     public void SettingsResourceNames_KeepsOnlyLenderSettings_WhenOtherResourcesAreEmbedded()
     {
-        // Embedded settings are named Lenders.<file>.json (the csproj's LogicalName).
         string[] resourceNames = ["Other.a.json", "Lenders.b.txt", "Lenders.c.json", "CarLoan.Application.Lenders.d.json"];
 
         LenderProfiles.SettingsResourceNames(resourceNames).Should().Equal("Lenders.c.json");
@@ -60,7 +55,6 @@ public class LenderProfilesTests
     [Fact]
     public void SettingsResourceNames_ReadsEveryLenderInOrdinalOrder_WhenSeveralAreEmbedded()
     {
-        // Ordinal order puts upper case first, so the order is the same whatever the culture.
         string[] resourceNames = ["Lenders.b.json", "Lenders.a.json", "Lenders.B.json"];
 
         LenderProfiles.SettingsResourceNames(resourceNames).Should().Equal("Lenders.B.json", "Lenders.a.json", "Lenders.b.json");
@@ -69,14 +63,12 @@ public class LenderProfilesTests
     [Fact]
     public void Build_ConfiguresLykillsRegistrationFee_WhenLykillSettingsLoaded()
     {
-        // lykill.md RF1: an electronic registration fee of 1,500 kr.
         _lykill.RegistrationFee.Should().Be(1_500m);
     }
 
     [Fact]
     public void Build_ConfiguresLykillsPaymentFee_WhenLykillSettingsLoaded()
     {
-        // lykill.md P6: a payment fee of 120 kr. per instalment by direct debit.
         _lykill.PaymentFee.Should().Be(120m);
     }
 
@@ -114,7 +106,6 @@ public class LenderProfilesTests
     [InlineData(85)]
     public void Build_ConfiguresFeeScheduleFromOneToEightyFourMonths_WhenTermOutsideIt(int months)
     {
-        // lykill.md §6: FR1 starts at 1 month, FR6 ends at 84.
         _lykill.FeeCalculator.FindPricingGap(CreateLoan(1_000_000m, VehicleCategory.PetrolOrDiesel, months))
             .Should().Be(new PricingGap(PricingGapCode.OriginationFee, 1m, 84m));
     }

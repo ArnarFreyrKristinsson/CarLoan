@@ -5,7 +5,6 @@ namespace CarLoan.Application;
 
 public abstract record LoanEvaluationOutcome
 {
-    // The private constructor closes the hierarchy: only the nested outcomes can derive from it.
     private LoanEvaluationOutcome()
     {
     }

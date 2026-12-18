@@ -29,7 +29,6 @@ public class CarTests
     [InlineData(VehicleCategory.PlugInHybrid)]
     public void IsGreen_ReturnsFalse_WhenVehicleIsNotElectricOrHydrogen(VehicleCategory category)
     {
-        // A plug-in hybrid is not green (lykill.md, Green).
         Assert.False(new Car(CarCondition.New, category, 0).IsGreen);
     }
 }

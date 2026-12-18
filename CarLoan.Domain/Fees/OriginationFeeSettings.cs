@@ -14,10 +14,9 @@ public sealed record OriginationFeeSettings(
     public decimal MinimumFee { get; } = Guard.NonNegative(MinimumFee, nameof(MinimumFee));
     public decimal GreenFeeDiscountPercentage { get; } = Guard.InRange(GreenFeeDiscountPercentage, 0m, 100m, nameof(GreenFeeDiscountPercentage));
     public decimal PlugInHybridRateDiscount { get; } = Guard.NonNegative(PlugInHybridRateDiscount, nameof(PlugInHybridRateDiscount));
+    // Must stay after Tiers, whose guard refuses an empty list or a null tier first.
     public int MinimumContractMonths { get; } = ValidateMinimumContractMonths(MinimumContractMonths, Tiers, nameof(MinimumContractMonths));
 
-    // Runs after Tiers has been validated, so the list is known to be non-empty with no nulls. The
-    // minimum must fall inside the first band, or that band could never apply.
     private static int ValidateMinimumContractMonths(int minimumContractMonths, IReadOnlyList<FeeTier> tiers, string parameterName)
     {
         Guard.Positive(minimumContractMonths, parameterName);

@@ -97,7 +97,6 @@ public class OriginationFeeSettingsTests
     [Fact]
     public void Constructor_ThrowsArgumentOutOfRangeExceptionNamingMinimumContractMonths_WhenLongerThanShortestTier()
     {
-        // The minimum must fall inside the first band, or that band could never apply.
         Assert.Throws<ArgumentOutOfRangeException>(nameof(OriginationFeeSettings.MinimumContractMonths), () =>
             new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, 24));
     }

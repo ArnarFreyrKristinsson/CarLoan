@@ -4,10 +4,6 @@ using FluentAssertions;
 
 namespace CarLoan.Application.Tests;
 
-/// <summary>
-/// Walks the published Lykill rules end to end.
-/// The expected payments are worked by hand from §7.
-/// </summary>
 public class LykillRuleSpecificationTests
 {
     private readonly IMultiLenderLoanApplicationService _service = Engines.Lykill();
@@ -17,9 +13,6 @@ public class LykillRuleSpecificationTests
     [Fact]
     public void EvaluateLoanRequest_PricesPlugInHybridOnGeneralSchedule_WhenNewPlugInHybridWithinEveryRule()
     {
-        // 3,200,000 loan at 80% LTV over 60 months: FR5 3.00% less F2's 1.00 point is 2.00%, 64,000, saving
-        // 32,000. Principal 3,200,000 + 64,000 + 1,500 (RF1) = 3,265,500 at R-GEN-3 11.65%: an annuity
-        // of 72,063.01, plus P6's 120.
         var request = new LoanRequest(
             4_000_000m, 800_000m, 60, RequestedCarCondition.New, RequestedVehicleCategory.PlugInHybrid, 0);
 
@@ -36,7 +29,6 @@ public class LykillRuleSpecificationTests
     [Fact]
     public void EvaluateLoanRequest_FailsTermAndCarAgeRules_WhenUsedCarAboveEightyPercentRunsFullTerm()
     {
-        // 85% LTV on a used car caps the term at 72 months, and 6 + 7 = 13 breaks the 12-year cap.
         var request = new LoanRequest(
             4_000_000m, 600_000m, 84, RequestedCarCondition.Used, RequestedVehicleCategory.PetrolOrDiesel, 6);
 
@@ -48,7 +40,6 @@ public class LykillRuleSpecificationTests
     [Fact]
     public void EvaluateLoanRequest_FailsLoanRatioAndTermRules_WhenUsedCarAboveNinetyPercentRunsFullTerm()
     {
-        // 95% LTV breaks T3's 90% cap, and 84 months breaks T3's 72-month term.
         var request = new LoanRequest(
             4_000_000m, 200_000m, 84, RequestedCarCondition.Used, RequestedVehicleCategory.PetrolOrDiesel, 0);
 
@@ -71,7 +62,6 @@ public class LykillRuleSpecificationTests
     [Fact]
     public void EvaluateLoanRequest_RaisesFeeToMinimum_WhenComputedFeeIsBelowEighteenThousand()
     {
-        // 750,000 loan over 12 months: 1.80% is 13,500, below the 18,000 minimum.
         var request = new LoanRequest(
             1_000_000m, 250_000m, 12, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
 
@@ -85,9 +75,6 @@ public class LykillRuleSpecificationTests
     [Fact]
     public void EvaluateLoanRequest_MatchesLykillsOwnPrincipal_WhenPetrolCarAtEightyPercentOverEightyFourMonths()
     {
-        // lykill.md §6.2: Lykill's own calculator shows 2,065,500 for this loan, 2,000,000 + 64,000
-        // (FR6) + 1,500 (RF1). Its payment, 36,196, is the annuity of 36,076.24 at R-GEN-3 11.65%
-        // over 84 months plus the 120 kr. payment fee (P6).
         var request = new LoanRequest(
             2_500_000m, 500_000m, 84, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
 
@@ -100,8 +87,6 @@ public class LykillRuleSpecificationTests
     [Fact]
     public void EvaluateLoanRequest_KeepsRegistrationFeeOutsideFeeDiscounts_WhenGreenFeeRaisedToMinimum()
     {
-        // RF1 is not part of the origination fee: FR6 3.20% of 1,000,000 is 32,000, F1 halves it to
-        // 16,000, F4 raises it to 18,000, F6 saves 14,000. The 1,500 sits on top, untouched.
         var request = new LoanRequest(
             2_000_000m, 1_000_000m, 84, RequestedCarCondition.New, RequestedVehicleCategory.ElectricOrHydrogen, 0);
 
@@ -115,8 +100,6 @@ public class LykillRuleSpecificationTests
     [Fact]
     public void EvaluateLoanRequest_PassesMaximumLoanAmountRule_WhenOnlyFeesTakePrincipalAboveThirtyMillion()
     {
-        // A3 checks the pre-fee loan amount: 30,000,000 meets it, though FR5 3.00% (900,000) and
-        // RF1 (1,500) make the principal 30,901,500.
         var request = new LoanRequest(
             40_000_000m, 10_000_000m, 60, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
 
@@ -129,8 +112,6 @@ public class LykillRuleSpecificationTests
     [Fact]
     public void EvaluateLoanRequest_FailsMinimumLoanAmountRule_WhenOnlyFeesTakePrincipalAboveMinimum()
     {
-        // A1 checks the pre-fee loan amount: 749,000 fails it, though FR5 3.00% (22,470) and RF1
-        // (1,500) make the principal 772,970.
         var request = new LoanRequest(
             1_000_000m, 251_000m, 60, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
 
