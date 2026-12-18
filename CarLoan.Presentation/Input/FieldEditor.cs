@@ -10,8 +10,6 @@ public sealed class FieldEditor
 
     public string Text { get; private set; } = string.Empty;
 
-    // Never changes the number the user is typing. The thousands dots digits-only.js adds as they
-    // type never change a digit.
     public void Show(decimal? value)
     {
         if (!_isEditing)
@@ -39,7 +37,6 @@ public sealed class FieldEditor
         decimal? value = TypedNumber.Parse(Text);
         Text = Written(value);
 
-        // Passing through a field without typing in it is not a choice.
         return _typedSinceFocus ? new(value, CommitSource.LeftField) : null;
     }
 

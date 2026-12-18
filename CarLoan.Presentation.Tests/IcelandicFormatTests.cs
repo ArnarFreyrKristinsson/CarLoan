@@ -1,8 +1,6 @@
 using FluentAssertions;
 namespace CarLoan.Presentation.Tests;
 
-// docs/spec/user-stories.md, "Language and display": "." between thousands, "," for decimals,
-// whole krónur with halves rounded up, rates exactly as they apply, terms in months.
 public class IcelandicFormatTests
 {
     [Theory]
@@ -54,10 +52,7 @@ public class IcelandicFormatTests
     public void Limit_ShowsNoTrailingZeros_WhenLimitFromRules(decimal percent, string expected) =>
         IcelandicFormat.Limit(percent).Should().Be(expected);
 
-    // lykill.md T2/T3 and US-5's message write the used-car band and the rate table's top as
-    // "80%" and "90%". A limit set as 80.0 or 90.00 (lender settings keep the scale they are
-    // written with, as lykill.json's 10.60 does) is the same limit, so it reads the same.
-    // Decimal literals carry that scale; [InlineData] doubles would drop it.
+    // Decimal literals keep their scale; [InlineData] doubles would drop it.
     public static TheoryData<decimal, string> LimitsWrittenWithTrailingZeros => new()
     {
         { 80.0m, "80%" },

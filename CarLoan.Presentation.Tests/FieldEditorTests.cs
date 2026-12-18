@@ -1,9 +1,6 @@
 using FluentAssertions;
 namespace CarLoan.Presentation.Tests;
 
-// US-6 AC1, AC3 and AC13: a typed field shows the settled value, never changes what the user is
-// typing, and commits after a pause in typing or when the user leaves the field. Passing through a
-// field without typing in it is not a choice (S6).
 public class FieldEditorTests
 {
     [Fact]
@@ -27,8 +24,6 @@ public class FieldEditorTests
         editor.Text.Should().BeEmpty();
     }
 
-    // US-6 AC1: the typed input is kept in sync with the value. A field that has been given no
-    // value holds no value, so it shows nothing, as Show(null) does.
     [Fact]
     public void Text_IsEmpty_WhenNoValueShownYet()
     {
@@ -37,8 +32,6 @@ public class FieldEditorTests
         editor.Text.Should().BeEmpty();
     }
 
-    // US-6 AC1: a slider event that carries no number changes nothing, so a field that has been
-    // given no value still shows nothing.
     [Fact]
     public void Slide_LeavesFieldEmpty_WhenSliderSentNoNumberBeforeAnyValue()
     {
@@ -96,9 +89,6 @@ public class FieldEditorTests
         editor.CommitTyping().Should().Be(new FieldCommit(null, CommitSource.TypingPause));
     }
 
-    // US-6 AC13: the screen never changes what the user is typing. An input event with no value
-    // (the field was emptied) leaves the field empty while the user is still in it, even when a
-    // settled value arrives meanwhile.
     [Fact]
     public void Type_LeavesFieldEmpty_WhenInputSentNoValue()
     {

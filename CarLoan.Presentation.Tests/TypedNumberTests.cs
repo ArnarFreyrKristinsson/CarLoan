@@ -1,8 +1,6 @@
 using FluentAssertions;
 namespace CarLoan.Presentation.Tests;
 
-// US-6 AC11 and the story review's settlement 5: digits only, and the thousands dots shown while
-// editing are ignored when the value is read.
 public class TypedNumberTests
 {
     [Theory]

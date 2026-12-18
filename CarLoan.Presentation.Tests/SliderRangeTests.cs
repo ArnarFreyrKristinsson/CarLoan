@@ -1,7 +1,6 @@
 using FluentAssertions;
 namespace CarLoan.Presentation.Tests;
 
-// US-6 AC12: a typed value outside a slider's range is kept, and the slider sits at its nearest end.
 public class SliderRangeTests
 {
     private static readonly SliderRange _range = new(6m, 84m, 1m, IsDisabled: false);
@@ -41,9 +40,6 @@ public class SliderRangeTests
     [Fact]
     public void FractionAlong_IsStartOfTrack_WhenRangeHasNoLength() =>
         new SliderRange(150_000m, 150_000m, 10_000m, IsDisabled: true).FractionAlong(1_000_000m).Should().Be(0m);
-
-    // Lender limits whose lowest purchase price is above the price slider's fixed top end leave a
-    // bottom end above the top one; the slider then has nothing to slide over.
 
     [Fact]
     public void Maximum_IsMinimum_WhenGivenTopEndBelowBottomEnd() =>

@@ -86,8 +86,6 @@ public sealed class CalculatorScreen
         ArgumentNullException.ThrowIfNull(commit);
         Price = commit.Value;
 
-        // A typed price only cuts the down payment once the user leaves the field, so a half-typed
-        // price never takes their down payment with it.
         var change = commit.Source == CommitSource.TypingPause ? NoticeChange.Keep : _downPayment.FollowPrice(Price);
 
         Evaluate();
@@ -116,16 +114,13 @@ public sealed class CalculatorScreen
             ? ResultView.AwaitingInput(missing, feeDiscountOffered)
             : ResultView.For(_engine.EvaluateLoanRequest(Request()), feeDiscountOffered);
 
-        // Asked apart from the request, so the down payment's share stays while another field is
-        // empty or has an error. An empty down payment shows the share of none, as a typed 0 does
-        // (owner decision, 2026-11-15).
+        // Asked apart from the request, so the share stays while another field is empty or wrong.
         var figures = Price is decimal price ? _engine.CalculateLoanFigures(price, DownPayment ?? 0m) : null;
         DownPaymentShare = figures is null ? null : IcelandicFormat.Ratio(ShownShare.DownPaymentShare(figures));
 
         DownPaymentSlider = _sliders.DownPaymentFor(Price);
     }
 
-    // The screen's own check stops at "filled in"; ranges are the engine's.
     private InputField? MissingInput() =>
         ShowsCarAge && CarAge is null ? InputField.CarAge
         : Price is null ? InputField.PurchasePrice

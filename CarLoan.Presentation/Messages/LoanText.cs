@@ -2,8 +2,6 @@ using static CarLoan.Presentation.Wording.IcelandicFormat;
 
 namespace CarLoan.Presentation.Messages;
 
-// Worded from the rule's code and parameters, never from the engine's own diagnostics, so one
-// message per code works for every lender. Each says what is wrong, the limit, and what to change.
 internal static class LoanText
 {
     public static string Rule(ScreenMessage figures, string lenderName)
@@ -72,15 +70,13 @@ internal static class LoanText
     public static string PaymentFeeNote(string paymentFee) =>
         $"Með greiðslugjaldi, {paymentFee} á hverjum gjalddaga (beingreiðsla).";
 
-    // The contract carries the lender's name in the nominative only, and this line needs the
-    // genitive, so the name is written out (owner decision, 2026-12-06).
+    // The name is written out: this line needs the genitive, and the contract gives only the nominative.
     public const string MeetsLenderRules = "Stenst lánareglur Lykils";
 
     public static string DownPaymentShareHint(string share) => $"{share} af kaupverði";
 
     public static string TermMarker(string longestTerm) => $"Hámark {longestTerm}";
 
-    // The change that helps when the car's age leaves no term at any ratio (US-5 AC3).
     private const string OnlyYoungerCar = "Lán fæst aðeins á yngri bíl.";
 
     private const string NoTermForCar = $"miðað við aldur bílsins er enginn lánstími í boði fyrir þennan bíl. {OnlyYoungerCar}";

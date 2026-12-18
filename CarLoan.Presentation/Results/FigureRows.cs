@@ -5,7 +5,6 @@ using static CarLoan.Presentation.Wording.IcelandicFormat;
 
 namespace CarLoan.Presentation.Results;
 
-// The table of figures the results show, read off the engine's answer: no figure is worked out here.
 internal static class FigureRows
 {
     public static List<FigureRow> For(LoanFigures? loan, LenderLoanEvaluationResult? lender, bool feeDiscountOffered)

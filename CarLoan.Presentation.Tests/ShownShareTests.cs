@@ -3,9 +3,6 @@ using FluentAssertions;
 
 namespace CarLoan.Presentation.Tests;
 
-// docs/api-contract.md, LoanFigures, and "Language and display" 4–5: the ratio rounds up and the
-// share down, to one decimal, so the ratio never shows on the wrong side of a limit and the two
-// still add up to 100.
 public class ShownShareTests
 {
     [Theory]

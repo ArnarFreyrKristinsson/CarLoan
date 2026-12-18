@@ -13,7 +13,6 @@ public sealed record TypingRules(
     Notice PasteRefused,
     Notice TooManyDigits)
 {
-    // No more digits than the engine's input bounds need.
     private static readonly int _amountDigits = DigitsIn(LoanRequestValidator.MaximumPurchasePrice);
     private static readonly int _termDigits = DigitsIn(LoanRequestValidator.MaximumLoanPeriodInMonths);
     private const int CarAgeDigits = 2;
@@ -27,7 +26,7 @@ public sealed record TypingRules(
         _ => throw new ArgumentOutOfRangeException(nameof(field), field, null)
     };
 
-    // Only a krónur amount is typed with thousands dots; elsewhere a dot means a decimal point.
+    // The dot and paste notes follow isAmount, not GroupsThousands: the term is grouped from 1.000 too.
     private static TypingRules Rules(int maxDigits, bool isAmount) => new(
         maxDigits,
         maxDigits >= DigitsInAThousand,

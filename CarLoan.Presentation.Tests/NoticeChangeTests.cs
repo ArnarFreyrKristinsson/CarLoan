@@ -2,7 +2,6 @@ using FluentAssertions;
 
 namespace CarLoan.Presentation.Tests;
 
-// The component acts on a change's action alone, so the factory must say what it does.
 public class NoticeChangeTests
 {
     [Fact]

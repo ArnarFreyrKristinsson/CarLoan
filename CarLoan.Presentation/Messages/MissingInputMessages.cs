@@ -2,7 +2,6 @@ using CarLoan.Presentation.Input;
 
 namespace CarLoan.Presentation.Messages;
 
-// The prompt for the first input the screen still needs before it can ask the engine.
 internal static class MissingInputMessages
 {
     public static ScreenMessage For(InputField field)

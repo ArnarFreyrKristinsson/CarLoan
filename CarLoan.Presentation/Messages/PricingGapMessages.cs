@@ -4,7 +4,6 @@ using static CarLoan.Presentation.Wording.IcelandicFormat;
 
 namespace CarLoan.Presentation.Messages;
 
-// Why the lender has no price, shown beside the input whose change brings one back.
 internal static class PricingGapMessages
 {
     public static ScreenMessage For(PricingGap gap, string lenderName)

@@ -1,6 +1,5 @@
 namespace CarLoan.Presentation.Wording;
 
-// One name per figure, so a figure and the messages about it always call it the same thing.
 public static class Labels
 {
     public const string PurchasePrice = "Kaupverð";

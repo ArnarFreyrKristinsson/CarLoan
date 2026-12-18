@@ -5,17 +5,11 @@ using FluentAssertions;
 
 namespace CarLoan.Presentation.Tests;
 
-// The paths of the results that Lykill's own rules cannot reach, from answers built to the
-// contract (docs/api-contract.md): a lender whose rule leaves the term unlimited, codes the
-// contract may gain later, and input errors the screen's own fields cannot produce.
 public class ResultViewTests
 {
-    // Whether the row for the amount saved shows is the engine's answer, given apart from the outcome.
     private const bool FeeDiscountOffered = true;
 
     private static readonly LoanFigures _figures = new(4_000_000m, 80m, 20m);
-
-    // US-2 AC2–AC3
 
     [Theory]
     [InlineData(true)]
@@ -52,8 +46,6 @@ public class ResultViewTests
         ResultView.For(Declined(CarAgeFailure(), longestTerm: null), FeeDiscountOffered).RuleMessages
             .Select(message => (message.Limit, message.Basis)).Should().Equal(("12 ár", (string?)null));
 
-    // US-5 AC3: the message states the limit that applies. Only the formatted figure is checked:
-    // MaximumCombinedYears 12 is written as "12 ár".
     [Fact]
     public void For_StatesCombinedAgeLimitInMessage_WhenCarAgeFailsAndNoRuleLimitsTerm() =>
         ResultView.For(Declined(CarAgeFailure(), longestTerm: null), FeeDiscountOffered).RuleMessages
@@ -69,9 +61,6 @@ public class ResultViewTests
         results.RuleMessages.Select(message => (message.Kind, message.Field)).Should().Equal((MessageKind.RuleNotMet, InputField.None));
     }
 
-    // A lender whose used-car band is not the tighter one: the general term limit applies at every
-    // ratio, so raising the down payment cannot fix it, and shortening stays a step on the way even
-    // when the car's age leaves a term only at lower financing (US-5 AC3, S8).
     [Theory]
     [InlineData(false, 72)]
     [InlineData(true, 0)]
@@ -89,7 +78,6 @@ public class ResultViewTests
         message.Field.Should().Be(InputField.Term);
     }
 
-    // A longest term of 0 that the car's age did not set says nothing about the car.
     [Fact]
     public void For_KeepsMinimumTermMessageBesideTerm_WhenNoTermLeftWithoutCarAgeFailure()
     {
@@ -186,8 +174,6 @@ public class ResultViewTests
         results.MessagesFor(InputField.DownPayment).Should().BeEmpty();
     }
 
-    // N1, S4 and US-5 AC7: which statement goes with which state.
-
     [Fact]
     public void Status_SaysLoanMeetsRules_WhenLenderAccepts() =>
         ResultView.For(Accepted(), FeeDiscountOffered).Status!.Kind.Should().Be(StatusKind.MeetsLenderRules);
@@ -195,8 +181,6 @@ public class ResultViewTests
     [Fact]
     public void Status_SaysNotOnTheseTerms_WhenLenderDeclinesPricedLoan() =>
         ResultView.For(Declined(CarAgeFailure(), longestTerm: null), FeeDiscountOffered).Status!.Kind.Should().Be(StatusKind.NotOnTheseTerms);
-
-    // US-2 AC7, P6
 
     [Fact]
     public void PaymentFee_IsLenderFeeInKronur_WhenPaymentShown() =>

@@ -4,8 +4,6 @@ using FluentAssertions;
 
 namespace CarLoan.Presentation.Tests;
 
-// The calculator is for one lender, and ResultView reads the engine's answer as one lender result.
-// A second lender profile needs a story first; until then this fails before the page would.
 public class ConfiguredEngineTests
 {
     [Fact]

@@ -2,8 +2,7 @@ using CarLoan.Application;
 
 namespace CarLoan.Presentation.Results;
 
-// The ratio rounds up and the share down, to one decimal, so the ratio never shows on the wrong side
-// of a limit and the two still add up to 100 (docs/api-contract.md, LoanFigures).
+// The ratio rounds up so it never shows on the wrong side of a limit; the share rounds down so the two add to 100.
 public static class ShownShare
 {
     private const decimal TenthsPerPercent = 10m;

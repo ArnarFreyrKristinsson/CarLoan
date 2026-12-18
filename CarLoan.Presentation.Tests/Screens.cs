@@ -6,8 +6,6 @@ internal static class Screens
 {
     public static CalculatorScreen Starting() => new(Engines.Lykill());
 
-    // The reference example in docs/spec/user-stories.md: a used electric car, 5 years old,
-    // 5.000.000 kr., 1.000.000 kr. down, over 84 months.
     public static CalculatorScreen ReferenceExample() =>
         With(RequestedVehicleCategory.ElectricOrHydrogen, RequestedCarCondition.Used, carAge: 5, price: 5_000_000, downPayment: 1_000_000, term: 84);
 

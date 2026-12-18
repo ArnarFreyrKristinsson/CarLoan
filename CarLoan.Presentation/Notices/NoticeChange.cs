@@ -1,7 +1,5 @@
 namespace CarLoan.Presentation.Notices;
 
-// What a commit does to the note beside the down payment: a new note replaces the one shown, Clear
-// takes it away, and Keep leaves it, since it still describes the down payment.
 public sealed record NoticeChange
 {
     private NoticeChange(NoticeAction action, Notice? notice)

@@ -1,9 +1,6 @@
 using FluentAssertions;
 namespace CarLoan.Presentation.Tests;
 
-// US-6 AC5–AC7: the price and term sliders' ends come from the lenders' limits
-// (docs/api-contract.md, GetLenderLimits), the price slider's top end and every step are the
-// screen's own, and the down payment slider runs to 97% of the price, rounded down to its step.
 public class CalculatorSlidersTests
 {
     private readonly CalculatorSliders _sliders = new(Engines.Lykill());

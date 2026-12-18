@@ -2,8 +2,6 @@ using CarLoan.Application;
 
 namespace CarLoan.Presentation.Screen;
 
-// The lenders' limits come from the engine; the price slider's top end, the down payment slider's
-// 97% and every step are the screen's own (owner decisions).
 public sealed class CalculatorSliders
 {
     private const decimal PriceTop = 30_000_000m;
@@ -30,8 +28,6 @@ public sealed class CalculatorSliders
 
     public SliderRange Term { get; }
 
-    // With no top end above the bottom one there is nothing to slide over, so the slider is
-    // disabled at its bottom end.
     public SliderRange DownPaymentFor(decimal? purchasePrice)
     {
         decimal? top = purchasePrice is decimal price && _engine.IsValidPurchasePrice(price)

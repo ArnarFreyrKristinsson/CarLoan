@@ -2,12 +2,8 @@ using FluentAssertions;
 
 namespace CarLoan.Presentation.Tests;
 
-// US-6 AC11 (digits only), N5 (no more digits than the engine's input bounds need,
-// docs/api-contract.md "Input errors") and the story review's settlement 5 (thousands dots in the
-// krónur fields as the user types; a typed dot elsewhere means a decimal point).
 public class TypingRulesTests
 {
-    // MaximumPurchasePrice is 10¹² kr.: 13 digits. MaximumLoanPeriodInMonths is 1.200: 4 digits.
     [Theory]
     [InlineData(InputField.PurchasePrice, 13)]
     [InlineData(InputField.DownPayment, 13)]
