@@ -1,33 +1,30 @@
 # API Contract
 
-The one place the UI and the engine meet. Both builders read this file instead of guessing
-what the other side does, and either reviewer can check an implementation against it.
+The one place the UI and the engine meet. Both builders read it instead of guessing what the other
+side does; either reviewer checks an implementation against it.
 
-**Status: defined** (decisions settled 2026-10-03; amended 2026-11-02 for the calculator
-stories: `LoanFigures`, nullable prices, `PricingGaps`, `MaximumLoanPeriodInMonths`; amended
-2026-11-15 by owner decision: `CalculateLoanFigures`, so the down payment percentage stays
-whenever the price and down payment are well formed; amended 2026-11-22 by owner decision:
-`RegistrationFee`, and `Principal` in place of `FinancedAmount`; amended again 2026-11-22 by
-owner decision: `PaymentFee`, included in `MonthlyPayment`; amended 2026-11-26 by owner
-decision: `CalculateDownPaymentSliderEnds`, the down payment slider's ends and step; amended
-2026-12-06 by owner decision: `GetLenderLimits` and `IsValidPurchasePrice` in place of
-`CalculateDownPaymentSliderEnds`, exact ratios in `LoanFigures`, `DiscountApplies` on
-`OriginationFee`, `CarAgeInYears` nullable and required for a used car, and no
-`ErrorMessage` on `LoanRuleResult`; and, by owner decision the same day, a new car's age is
-never checked, and a limit no lender sets falls back to the widest well-formed value; and,
-by owner decision the same day, `OffersFeeDiscount` in place of `DiscountApplies`; and, by
-owner decision the same day, `MaximumLoanPeriod` reports the limit that applies to the loan,
-and `CarAge` reports the longest term within the financing threshold; amended 2026-12-10 by
-owner decision: `CarAge` also reports the combined-years limit within the threshold).
+**Status: defined** (settled 2026-10-03). Amended, each by owner decision from 2026-11-15 on:
+- 2026-11-02, for the calculator stories: `LoanFigures`, nullable prices, `PricingGaps`,
+  `MaximumLoanPeriodInMonths`.
+- 2026-11-15: `CalculateLoanFigures`, so the down payment percentage stays whenever price and down
+  payment are well formed.
+- 2026-11-22: `RegistrationFee`, and `Principal` in place of `FinancedAmount`; then `PaymentFee`,
+  included in `MonthlyPayment`.
+- 2026-11-26: `CalculateDownPaymentSliderEnds`, the down payment slider's ends and step.
+- 2026-12-06: `GetLenderLimits` and `IsValidPurchasePrice` in place of
+  `CalculateDownPaymentSliderEnds`; exact ratios in `LoanFigures`; `DiscountApplies` on
+  `OriginationFee`, then `OffersFeeDiscount` in its place; `CarAgeInYears` nullable and required
+  for a used car; no `ErrorMessage` on `LoanRuleResult`; a new car's age never checked; a limit no
+  lender sets falls back to the widest well-formed value; `MaximumLoanPeriod` reports the limit
+  that applies to the loan, and `CarAge` the longest term within the financing threshold.
+- 2026-12-10: `CarAge` also reports the combined-years limit within the threshold.
 
 ## Transport
 
-The UI is a Blazor Web App rendered on the server: static SSR by default, with individual
-components opted into Interactive Server only where a story needs live updates. Either way
-the UI calls the engine **in-process** through the interface below. There is no HTTP
-endpoint and no JSON wire format; the C# types are the contract. If a WebAssembly client
-or a public API is ever added, this section gains a route, wire names and contract tests
-first.
+A Blazor Web App rendered on the server: static SSR by default, components opted into Interactive
+Server only where a story needs live updates. Either way the UI calls the engine **in-process**
+through the interface below: no HTTP endpoint, no JSON wire format; the C# types are the contract.
+A WebAssembly client or public API would first add a route, wire names and contract tests here.
 
 ## Engine entry point
 
@@ -41,16 +38,15 @@ bool IsValidPurchasePrice(decimal purchasePrice);
 bool OffersFeeDiscount(RequestedVehicleCategory vehicleCategory);
 ```
 
-The UI gets its instance from `CarLoan.Application.LoanEngine.Create()`, the one place the
-engine is composed from the embedded lender settings.
+The UI gets its instance from `CarLoan.Application.LoanEngine.Create()`, the one place the engine
+is composed from the embedded lender settings.
 
-`CalculateLoanFigures` is for a screen that cannot send a whole request yet, such as one with
-the car age or the term still empty, or one whose request has an input error in another field.
-It returns the same `LoanFigures` that `Evaluated.Loan` carries for the same price and down
-payment. It is defined for a price that is not a `PurchasePrice` input error and a down
-payment from 0 up to and including the price, and returns `null` outside that. A down payment
-equal to the price has figures — `LoanAmount` 0, `FinancingRatio` 0, `DownPaymentShare` 100 —
-even though it is an input error in a request, where there is nothing left to finance.
+`CalculateLoanFigures` is for a screen that can't send a whole request yet (car age or term still
+empty, or an input error in another field). It returns the same `LoanFigures` as `Evaluated.Loan`
+for the same price and down payment, for a price that is not a `PurchasePrice` input error and a
+down payment from 0 up to and including the price; `null` outside that. A down payment equal to the
+price has figures (`LoanAmount` 0, `FinancingRatio` 0, `DownPaymentShare` 100), though in a request
+it is an input error, with nothing left to finance.
 
 `LoanEvaluationOutcome` is closed — exactly one of:
 
@@ -59,13 +55,10 @@ even though it is an input error in a request, where there is nothing left to fi
 | `LoanEvaluationOutcome.InvalidRequest` | The request is malformed; no lender evaluated it | `Errors`: `IReadOnlyList<InputError>` |
 | `LoanEvaluationOutcome.Evaluated` | Every lender evaluated it — accepted or declined | `Lenders`: one `LenderLoanEvaluationResult` per lender; `Loan`: the `LoanFigures` that are the same for every lender |
 
-These are different things and the UI tells them apart by type, never by catching an
-exception (N9). A `null` request is a programming error and still throws.
-
-Engine configuration built with an invalid value (a lender profile, a rate table, a fee
-schedule) is a programming error too, and the guards in `CarLoan.Domain/Guards` throw for
-it. The exception a guard throws names the parameter the guard was given: its `ParamName`
-is part of the behaviour, its message wording is not.
+The UI tells them apart by type, never by catching an exception (N9). A `null` request is a
+programming error and still throws. So is engine configuration built with an invalid value (a
+lender profile, rate table or fee schedule): the guards in `CarLoan.Domain/Guards` throw, naming
+the parameter they were given; its `ParamName` is behaviour, its message wording is not.
 
 ### Lender limits — `GetLenderLimits`
 
@@ -73,8 +66,8 @@ is part of the behaviour, its message wording is not.
 LenderLimits GetLenderLimits();
 ```
 
-The limits in the lenders' rules that a screen bounds its sliders with (US-6 AC5–AC7), each
-taken across every lender, so a slider never cuts off a loan some lender would make.
+The lender limits a screen bounds its sliders with (US-6 AC5–AC7), each taken across every lender,
+so a slider never cuts off a loan some lender would make.
 
 | Member of `LenderLimits` | Type | Notes |
 |---|---|---|
@@ -88,11 +81,10 @@ loan and never offers an input error: `LowestPurchasePrice` 1, `MinimumDownPayme
 `MinimumLoanPeriodInMonths` 1, `MaximumLoanPeriodInMonths`
 `LoanRequestValidator.MaximumLoanPeriodInMonths`.
 
-The limits are the same for every request, so the method takes none. The screen's own limits
-— the price slider's top end, the down payment slider's 97% top end, and every slider's step —
-are owner decisions about the screen, not lender rules: they are the UI's display logic and
-are not on this boundary. Every end bounds a slider only: a value outside it is still a valid
-request.
+The limits are the same for every request, so the method takes none. The screen's own limits (the
+price slider's top end, the down payment slider's 97% top end, every slider's step) are owner
+decisions about the screen, so display logic, not on this boundary. Every end bounds a slider only:
+a value outside it is still a valid request.
 
 ### Purchase price — `IsValidPurchasePrice`
 
@@ -100,9 +92,8 @@ request.
 bool IsValidPurchasePrice(decimal purchasePrice);
 ```
 
-`true` when the price would not be a `PurchasePrice` input error (see **Input errors**). The UI
-asks this instead of repeating the range, for example to disable the down payment slider when
-there is no valid price.
+`true` when the price would not be a `PurchasePrice` input error (see **Input errors**). The UI asks
+this instead of repeating the range, e.g. to disable the down payment slider with no valid price.
 
 ### Fee discount — `OffersFeeDiscount`
 
@@ -110,10 +101,9 @@ there is no valid price.
 bool OffersFeeDiscount(RequestedVehicleCategory vehicleCategory);
 ```
 
-`true` when any lender's origination fee schedule has a discount for this vehicle category
-(Lykill: F1 for V3, F2 for V2), so a screen shows an amount saved for it (US-2 AC2–AC3) even
-before there is a request, or when there is no fee. It takes no request because the answer
-depends on the vehicle category alone.
+`true` when any lender's origination fee schedule discounts this vehicle category (Lykill: F1 for
+V3, F2 for V2), so a screen shows an amount saved for it (US-2 AC2–AC3) even before a request, or
+with no fee. It takes no request: the answer depends on the category alone.
 
 ### Request — `LoanRequest`
 
@@ -126,15 +116,15 @@ depends on the vehicle category alone.
 | `VehicleCategory` | `RequestedVehicleCategory` | enum, V1–V3 in the spec |
 | `CarAgeInYears` | int? | required for a used car; never checked for a new car, which may send `null` |
 
-All amounts are `decimal` kr, with one exception: the limit
-`LoanRequestValidator.MaximumPurchasePrice` is a `long` in whole kr (see **Input errors**).
-Loan amount is `PurchasePrice - DownPayment` and excludes fees. The UI does not compute it:
-it reads `LoanFigures.LoanAmount` — see **Division of responsibility**.
+All amounts are `decimal` kr, except the limit `LoanRequestValidator.MaximumPurchasePrice`, a
+`long` in whole kr (see **Input errors**). Loan amount is `PurchasePrice - DownPayment`, excluding
+fees; the UI never computes it but reads `LoanFigures.LoanAmount` (see **Division of
+responsibility**).
 
 ### Response — `LoanFigures`
 
-The figures the price and down payment decide, the same for every lender. `Evaluated.Loan`
-carries them once per request, and `CalculateLoanFigures` returns them without one.
+The figures price and down payment decide, the same for every lender: once per request in
+`Evaluated.Loan`, and without one from `CalculateLoanFigures`.
 
 | Field | Type | Notes |
 |---|---|---|
@@ -142,9 +132,9 @@ carries them once per request, and `CalculateLoanFigures` returns them without o
 | `FinancingRatio` | decimal | percent, exact: the loan amount over the price |
 | `DownPaymentShare` | decimal | percent, exact: `100 − FinancingRatio` |
 
-Both are exact, as the rules and rates use them. Rounding for display is the UI's: it rounds
-`FinancingRatio` **up** and `DownPaymentShare` **down** to one decimal, so the ratio never
-appears on the wrong side of a limit and the two still add up to 100.
+Both exact, as the rules and rates use them. Rounding for display is the UI's: `FinancingRatio`
+**up** and `DownPaymentShare` **down** to one decimal, so the ratio never shows on the wrong side
+of a limit and the two still add up to 100.
 
 ### Response — one `LenderLoanEvaluationResult` per lender
 
@@ -163,8 +153,8 @@ appears on the wrong side of a limit and the two still add up to 100.
 | `PricingGaps` | `IReadOnlyList<PricingGap>` | why a price is missing; empty when the lender prices the loan |
 | `MaximumLoanPeriodInMonths` | int? | the longest term the lender's term and car-age rules allow for this car and financing ratio, `0` when no term is; null when no rule limits the term |
 
-A declined loan is still priced wherever the lender's schedule has a price for it. A null
-price means the schedule has none: there is no number to show, and the UI shows none.
+A declined loan is still priced wherever the schedule has a price for it. A null price means it
+has none, and the UI shows none.
 
 `OriginationFee` carries `Amount` (kr, after every discount and the minimum), `AmountSaved`
 (kr, F6), `EffectiveRate` (percent, the rate as it applies: a green discount is shown as the
@@ -197,13 +187,12 @@ Both can be reported at once.
 | `TooLarge` | `PurchasePrice` above `LoanRequestValidator.MaximumPurchasePrice` (10¹² kr) or `LoanPeriodInMonths` above `LoanRequestValidator.MaximumLoanPeriodInMonths` (1,200) |
 | `Unsupported` | `CarCondition` or `VehicleCategory` is not a defined enum value |
 
-Every malformed field is reported at once, so the UI can mark them all next to their
-inputs. The UI's own form checks stop at "filled in" and "is a number"; ranges are the
-engine's. The UI may read the two `Maximum…` constants for its input limits (N5) rather
-than repeating the numbers. Both are compile-time constants: `MaximumPurchasePrice` is a
-`long` in whole kr, which converts implicitly to the `decimal` it is compared with, and
-`MaximumLoanPeriodInMonths` is an `int`. The bounds sit far above any car loan, so lender
-rules still decide every real case.
+Every malformed field is reported at once, so the UI can mark each beside its input. The UI's own
+form checks stop at "filled in" and "is a number"; ranges are the engine's. The UI may read the two
+`Maximum…` constants for its input limits (N5) instead of repeating the numbers. Both are
+compile-time constants: `MaximumPurchasePrice` a `long` in whole kr (converting implicitly to the
+`decimal` it is compared with), `MaximumLoanPeriodInMonths` an `int`. They sit far above any car
+loan, so lender rules still decide every real case.
 
 **Guarantee:** a request with no input errors is always `Evaluated` — no exception, no
 negative amounts: every amount present is zero or more. `WellFormedRequestGuaranteeTests`
@@ -220,10 +209,9 @@ enforces it.
 `LoanRuleCode`: `MinimumLoanAmount`, `MaximumLoanAmount`, `MinimumDownPayment`,
 `MinimumLoanPeriod`, `MaximumLoanRatio`, `MaximumLoanPeriod`, `CarAge`.
 
-The UI words each reason from `Code` plus `Parameters` (N2), so one message per code works
-for every lender. A lender's own spec numbering (`A1`, `T3` in `docs/rules/lykill.md`) is
-deliberately not on the boundary — it differs per lender; the engine tests trace codes back
-to the spec instead.
+The UI words each reason from `Code` plus `Parameters` (N2), so one message per code works for
+every lender. A lender's spec numbering (`A1`, `T3`) is deliberately not on the boundary, since it
+differs per lender; the engine tests trace codes back to the spec.
 
 | Code | Parameters on failure |
 |---|---|
@@ -232,22 +220,20 @@ to the spec instead.
 | `MaximumLoanPeriod` | `LoanRatioThreshold` + `MaximumLoanPeriodMonths` (used-car band) when the loan is in that band and the band's limit is the tighter one, even if the term also breaks the general limit; otherwise `MaximumLoanPeriodMonths` (general limit) |
 | `CarAge` | `MaximumCombinedYears`, `LoanRatioThreshold`, `CombinedYears` (unrounded, e.g. `11.5833…`; the UI formats it); plus `MaximumLoanPeriodMonthsWithinThreshold` and `MaximumCombinedYearsWithinThreshold` when the financing ratio is above `LoanRatioThreshold` |
 
-Each code reports one broken limit, so the UI never has to work out which of two limits
-the user crossed. Where two limits are broken at once, it is the one that applies to this
-loan: a used car in the band above `LoanRatioThreshold` is told the band's term, not the
-general one, so the message matches the longest term the screen marks. A loan that breaks
-both the ratio cap and the term fails both codes.
+Each code reports one broken limit, so the UI never works out which of two the user crossed. With
+two broken, it is the one applying to this loan: a used car in the band above `LoanRatioThreshold`
+is told the band's term, not the general one, matching the longest term the screen marks. A loan
+breaking both the ratio cap and the term fails both codes.
 
-`MaximumLoanPeriodMonthsWithinThreshold` is the longest term the lender's term and car-age
-rules allow this car at a financing ratio of `LoanRatioThreshold` or below (Lykill: C2 and T2,
-`0` when none is). It tells the user what lowering the financing would allow (US-5 AC3), so
-the UI never works out a band itself. `MaximumCombinedYearsWithinThreshold` is the car-age limit
-that applies at a financing ratio of `LoanRatioThreshold` or below (Lykill: C2's 20 years), so a
-car too old for any term at either ratio is told both limits (US-5 AC3). The parameter sets above are exact — the engine tests
-assert the full key set.
+At a financing ratio of `LoanRatioThreshold` or below, `MaximumLoanPeriodMonthsWithinThreshold` is
+the longest term the term and car-age rules allow this car (Lykill: C2 and T2, `0` when none is),
+telling the user what lowering the financing would allow (US-5 AC3) without the UI working out a
+band; `MaximumCombinedYearsWithinThreshold` is the car-age limit there (Lykill: C2's 20 years), so a
+car too old for any term at either ratio is told both limits (US-5 AC3). The parameter sets are
+exact: the engine tests assert the full key set.
 
-A declined loan still returns a result. The UI decides how to present a declined lender; it
-does not filter the list on its own without a story saying so.
+A declined loan still returns a result. The UI decides how to present a declined lender, and
+filters the list only when a story says so.
 
 ## Division of responsibility
 
@@ -259,5 +245,5 @@ does not filter the list on its own without a story saying so.
 
 ## Changing this contract
 
-A change here is a change to both sides. Neither builder edits it alone to make its own
-work compile — raise it, agree the change, then both sides follow.
+A change here changes both sides. Neither builder edits it alone to make its own work compile:
+raise it, agree the change, then both sides follow.

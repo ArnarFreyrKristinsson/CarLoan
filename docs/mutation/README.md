@@ -1,81 +1,70 @@
 # Mutation testing
 
-How Stryker is used on the engine (`CarLoan.Domain` and `CarLoan.Application`) and on the
-UI's display logic, and why it is set up the way it is.
+How Stryker is used on the engine (`CarLoan.Domain`, `CarLoan.Application`) and the UI's display
+logic, and why.
 
 ## What a pass covers
 
-Every pass covers the engine and the display logic alike. Each is judged against its own
-spec, and "the spec" below means whichever one applies:
+Both, each judged against its own spec ("the spec" below):
 
 | Code | Its spec |
 |---|---|
 | Engine | the lender's terms in `docs/rules/`, and `docs/api-contract.md` |
 | Display logic | the story's Given/When/Then, `docs/api-contract.md`, `docs/ux-rules.md` and `docs/ux-findings.md` |
 
-Rendering — components, markup, CSS and JS — has no tests, so it is never mutated. No test
-asserts on wording (`docs/coding-rules.md`), so a mutant that only changes a message, a
-label or an exception message is parked, never killed. Formatted figures are the
-exception: how an amount, a rate or a term is written out is tested, and a mutant that
-changes it is handled like any other.
+Rendering (components, markup, CSS, JS) has no tests, so it is never mutated. No test asserts on
+wording (`docs/coding-rules.md`), so a mutant that only changes a message, label or exception
+message is parked, never killed. Formatted figures are the exception: how an amount, rate or term
+is written out is tested, and such a mutant is handled like any other.
 
 ## The goal
 
-Mutation testing should find tests the spec calls for and that nobody wrote. It
-should not turn into an AI chasing 100% for the sake of 100%.
+Find tests the spec calls for that nobody wrote, without an AI chasing 100% for its own sake.
 
-A 100% target cannot be met honestly: some mutants change the code without changing what it
-does, so no test can ever kill them. An agent given an impossible target, with nobody
-watching, does not reliably stop and say so. It reaches the number another way: suppression
-comments, a loosened config, tests that dig into private state, or rewritten production
-code. All of those look tidy in a diff, and the score stops meaning anything.
+100% can't be met honestly: some mutants change the code without changing what it does. An agent
+given an impossible target, unwatched, doesn't reliably say so; it reaches the number another way
+(suppression comments, loosened config, tests digging into private state, rewritten production
+code), all tidy in a diff, and the score stops meaning anything.
 
-So the process is built on one rule: **nothing is asked to raise the score.** Stryker's
-`break` threshold is 0, so no build fails on it. The agents never see it. The scripts never
-print it. It is a number a human reads in the HTML report.
+So: **nothing is asked to raise the score.** Stryker's `break` threshold is 0, so no build fails on
+it; the agents never see it, the scripts never print it. A human reads it in the HTML report.
 
-In its place: **no survivor is left unexplained.** Each surviving mutant ends in exactly
-one place:
+Instead, **no survivor is left unexplained.** Each ends in exactly one place:
 
 | Ends as | Meaning |
 |---|---|
-| Killed | A test was added, and its expected value comes from the spec. |
+| Killed | A test was added, its expected value from the spec. |
 | Excused | Judged equivalent. A `// Stryker disable once` comment with the reason sits above it. |
 | Parked | Not killed, not excused. Stays a survivor in the report and is not retried until its code changes. |
 | Bug flag | The mutated code fits the spec better than the real code. Written to `bug-flags.md`. |
 
-Parked is a normal ending. The suite does not have to be perfect, only clearly better than
-it would be with no mutation testing, and honest about what is left.
+Parked is a normal ending. The suite need not be perfect, only clearly better than with no mutation
+testing, and honest about what is left.
 
 ## How a pass runs
 
-The `mutation-pass` skill runs it once, before the branch is pushed, not after each change.
-One pass covers every engine and display-logic change on the branch since `master`, so a
-story that touches both gets one pass, not one per layer. It is skipped when no engine or
-display-logic code has changed since the branch's last pass.
+The `mutation-pass` skill runs it once, before the branch is pushed, not after each change. One pass
+covers every engine and display-logic change since `master` (one per story, not per layer), and is
+skipped when neither changed since the branch's last pass.
 
-1. `Start-Pass.ps1` runs Stryker on what changed since `master` (everything, if the last
-   full run is more than a week old) and lists the survivors.
-2. For each survivor the `mutant-test-writer` subagent is asked one thing: does this change
-   break something the spec requires, and if so, prove it with a test.
-3. `Test-Attempt.ps1` checks the attempt without Stryker: the guard, a build and one test
-   run on the real code. It keeps the attempt if they pass. Two attempts per mutant.
-4. Survivors without a kept test go to the `mutant-judge` subagent: killable (with a
-   concrete input, which gives the writer one more attempt), equivalent (with the reason),
-   unsure, or a possible bug.
-5. `End-Pass.ps1` ends the round. It places the excuses, then runs Stryker once, only if
-   there is a kept test or an excuse to check. That one run confirms which kept tests
-   killed their mutant and checks every excuse. A kept test whose mutant survived is
-   removed. While the mutant has attempts left it goes back to the writer, with a note
-   holding the removed test and Stryker's result, to change it or write a new one. After
-   that it goes to the judge, unless the judge has already ruled, and otherwise it is
-   parked. When nothing goes round again, the script parks the rest, writes bug flags, runs
-   the CI checks and stages the result.
+1. `Start-Pass.ps1` runs Stryker on what changed since `master` (everything, if the last full run is
+   over a week old) and lists the survivors.
+2. For each, `mutant-test-writer` is asked: does this change break something the spec requires? If
+   so, prove it with a test.
+3. `Test-Attempt.ps1` checks the attempt without Stryker (guard, build, one test run on the real
+   code) and keeps it if they pass. Two attempts per mutant.
+4. Survivors without a kept test go to `mutant-judge`: killable (with a concrete input, giving the
+   writer one more attempt), equivalent (with the reason), unsure, or a possible bug.
+5. `End-Pass.ps1` ends the round: it places the excuses, then runs Stryker once, only if there is a
+   kept test or excuse to check. That run confirms which kept tests killed their mutant and checks
+   every excuse. A kept test whose mutant survived is removed; the mutant goes back to the writer
+   while it has attempts left (with a note holding the removed test and Stryker's result), then to
+   the judge unless it has ruled, else it is parked. When nothing goes round again, the script parks
+   the rest, writes bug flags, runs the CI checks and stages the result.
 
-Stryker runs once in `Start-Pass.ps1` to find the survivors, then once per round in
-`End-Pass.ps1`. Every round uses up an attempt or the judge's one ruling, so a pass has at
-most three rounds. The `Stryker Mutation Testing` workflow in GitHub Actions runs only when
-started by hand, for the dashboard report.
+Stryker runs once in `Start-Pass.ps1`, then once per round in `End-Pass.ps1`. Each round uses up an
+attempt or the judge's one ruling, so a pass has at most three rounds. The `Stryker Mutation
+Testing` GitHub workflow runs only when started by hand, for the dashboard report.
 
 ## What each piece is there to prevent
 
@@ -98,41 +87,37 @@ started by hand, for the dashboard report.
 
 ## What is automatic and what is manual
 
-**Automatic, every pass:** running Stryker, finding survivors, writing tests, checking and
-confirming them, classifying leftovers, placing and checking excuses, removing stale
-excuses, parking, flagging possible bugs, the CI checks, the pass log.
+**Automatic, every pass:** running Stryker, finding survivors, writing, checking and confirming
+tests, classifying leftovers, placing, checking and removing stale excuses, parking, flagging
+possible bugs, the CI checks, the pass log.
 
 **Manual:**
 
 | What | When | Where |
 |---|---|---|
 | Reviewing the setup itself: the scripts, the two agent files, the skill, the config | Once, and again when one of them changes | `tools/mutation/`, `.claude/agents/mutant-*.md`, `.claude/skills/mutation-pass/` |
-| Deciding a category of mutant is noise | When a new pattern shows up, for example if the engine starts logging | `ignore-methods` in `stryker-config.json` |
+| Deciding a category of mutant is noise | When a new pattern shows up, e.g. the engine starts logging | `ignore-methods` in `stryker-config.json` |
 | Reading bug flags | Whenever you like; they are rare | `docs/mutation/bug-flags.md` |
 | Reading the score and the excuse trend | Whenever you like | The HTML report, `docs/mutation/log.md` |
 
-Not automated on purpose: pushing and merging, and any change to the rules of the process.
+Not automated on purpose: pushing, merging, and any change to the rules of the process.
 
 ## What we chose to accept
 
-- **About one excuse in thirty may be wrong.** That is the error rate measured for
-  confident "equivalent" calls in Meta's study, on other code and an older model. Excuses
-  are trusted without a human reading each one; the excuse count in the pass log is what
-  shows if they pile up.
-- **A writer learns that its test missed only at the end of the round.** Stryker checks
-  kills once per round, not after each attempt. A test that missed is removed and handed
-  back to change or replace in the next round. `Test-Attempt.ps1` records the exact lines
-  each attempt added, and `End-Pass.ps1` takes out those lines; if they are not found
-  exactly once, it removes nothing and reports `CHECKS FAILED`.
-- **Tests still describe the code as it is.** The bug flag catches some existing bugs,
-  not all.
-- **The referee runs on the same machine as the agents.** A script cannot be argued with,
-  but an agent with a shell that set out to defeat it could. Nothing in the process gives
-  one a reason to, and what it would have to leave behind shows in the diff.
+- **About one excuse in thirty may be wrong**: the error rate Meta's study measured for confident
+  "equivalent" calls, on other code and an older model. Excuses are trusted without a human reading
+  each; the excuse count in the pass log shows if they pile up.
+- **A writer learns its test missed only at the end of the round**, when Stryker checks kills. A
+  miss is removed and handed back to change or replace next round. `Test-Attempt.ps1` records the
+  exact lines each attempt added and `End-Pass.ps1` takes those out; if they aren't found exactly
+  once, it removes nothing and reports `CHECKS FAILED`.
+- **Tests still describe the code as it is.** The bug flag catches some existing bugs, not all.
+- **The referee runs on the agents' machine.** A script can't be argued with, but an agent with a
+  shell set on defeating it could; nothing gives one a reason to, and the diff would show it.
 
 ## Settings
 
-`tools/mutation/settings.json`. Change them by hand; an agent does not.
+`tools/mutation/settings.json`. Changed by hand; never by an agent.
 
 | Setting | Meaning |
 |---|---|
@@ -153,6 +138,6 @@ docs/mutation/bug-flags.md     possible bugs
 StrykerOutput/mutation/        one pass's working files and reports (not in git)
 ```
 
-Sources for the reasoning: Google's "Practical Mutation Testing at Scale", Meta's
-"Mutation-Guided LLM-based Test Generation at Meta" (FSE 2025), "Large Language Models for
-Equivalent Mutant Detection" (ISSTA 2024), and ImpossibleBench (2025).
+Sources: Google's "Practical Mutation Testing at Scale", Meta's "Mutation-Guided LLM-based Test
+Generation at Meta" (FSE 2025), "Large Language Models for Equivalent Mutant Detection" (ISSTA
+2024), and ImpossibleBench (2025).

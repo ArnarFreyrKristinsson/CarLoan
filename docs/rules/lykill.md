@@ -1,10 +1,6 @@
 # Lykill — Car Loan Validation Rules
 
-Reference spec for validating and pricing a car loan.
-
-Every rule has a stable ID (`A1`, `T2`, `F4`, …).
-
----
+Reference spec for validating and pricing a car loan. Every rule has a stable ID (`A1`, `T2`, `F4`, …).
 
 ## 1. Terminology
 
@@ -19,8 +15,6 @@ Every rule has a stable ID (`A1`, `T2`, `F4`, …).
 | Green | Electric or hydrogen vehicles, whatever energy they run on (V3). Plug-in hybrids are **not** green. |
 
 All amount and ratio checks run on the **pre-fee** loan amount.
-
----
 
 ## 2. Vehicle categories
 
@@ -38,8 +32,6 @@ the published wording "on 100% renewable energy" is not a further condition, so 
 electric or hydrogen vehicle that does not run on 100% renewable energy is still V3, and
 there is no separate category for it.
 
----
-
 ## 3. Amount rules
 
 | ID | Rule |
@@ -47,8 +39,6 @@ there is no separate category for it.
 | A1 | Loan amount ≥ 750,000 kr. |
 | A2 | Down payment ≥ 150,000 kr. |
 | A3 | Loan amount ≤ 30,000,000 kr. |
-
----
 
 ## 4. LTV, term, and age rules
 
@@ -77,8 +67,6 @@ Applies to **used cars only**. New cars are exempt.
 |---|---|---|
 | C1 | Used car, LTV >80% to 90% | `carAgeYears + termYears ≤ 12` |
 | C2 | Used car, LTV 0 to 80% | `carAgeYears + termYears ≤ 20` |
-
----
 
 ## 5. Interest rate
 
@@ -111,14 +99,11 @@ schedule gives both forms.
 Band boundaries are inclusive at the top, exclusive at the bottom: 70.0% falls
 in band 2, 70.01% in band 3.
 
----
-
 ## 6. Origination fee
 
 Charged on the loan amount, keyed on contract length in months. The schedule starts at
 1 month, as published; T4 still declines any term under 6 months, so a 1–5 month loan is
 priced but not accepted.
-
 
 | ID | Contract length | Fee rate |
 |---|---|---|
@@ -168,8 +153,6 @@ láns"): for a petrol car at 2,500,000 kr. with 500,000 kr. down over 84 months 
 2,065,500 kr., that is 2,000,000 + 64,000 (FR6) + 1,500. Its monthly payment for that loan,
 36,196 kr., is the annuity of 36,076.24 kr. (P1–P4) plus the payment fee of 120 kr. (P6).
 
----
-
 ## 7. Monthly payment
 
 | ID | Rule |
@@ -199,8 +182,6 @@ Example: a used electric car, purchase price 5,000,000 kr., down payment 1,000,0
 | Annuity payment | `r = 0.1095 ÷ 12`, `n = 84` → 69,504.43 kr. |
 | Payment fee | 120 kr. (P6) |
 | Monthly payment | 69,624.43 kr. |
-
----
 
 ## 8. Calculation steps
 

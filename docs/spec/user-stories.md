@@ -1,32 +1,27 @@
 # CarLoan — User Stories: Single-Lender Calculator (Lykill)
 
-One screen. Inputs on one side, results on the other. Every change recalculates
-instantly. The result is either the full loan with everything in it, or a clear
-statement that the loan is not available on these terms, and why.
+One screen, inputs on one side, results on the other; every change recalculates instantly. The
+result is either the full loan with everything in it, or a clear statement that the loan is not
+available on these terms, and why.
 
-Rule IDs (`A1`, `T3`, `F6`, …) refer to `docs/rules/lykill.md`, the source of truth for
-all calculation and eligibility behaviour. These stories define what the user sees and
-does, not how the numbers are computed.
+Rule IDs (`A1`, `T3`, `F6`, …) refer to `docs/rules/lykill.md`, the source of truth for all
+calculation and eligibility; these stories define what the user sees and does, not how the
+numbers are computed. UX rules (`docs/ux-rules.md`) apply to every story and aren't repeated.
+Story IDs use `US-` so they never clash with the UX rule IDs (`S1`–`S8`).
 
-UX rules (`docs/ux-rules.md`) apply to every story and are not repeated here.
+## Prerequisite: spec and contract changes
 
-Story IDs use the `US-` prefix so they never clash with the UX rule IDs (`S1`–`S8`).
-
-## Prerequisite: spec change
-
-Add to `lykill.md` §7 before implementing US-2:
-
-> **P5** — Total interest: the annuity payment (P1–P4, rounded as in §7) × the term in
-> months, minus the principal. The payment fee (P6) is not interest.
-
-Before implementing US-2's registration fee and principal (RF1): the API contract reports the
-registration fee, and the principal in place of the financed amount, with total interest
-measured against the principal. Before US-2 AC7: the API contract reports the payment fee (P6),
-included in the monthly payment and left out of total interest. Before US-6 AC5–AC7: the API
-contract reports the lender limits the slider ends come from (A1 + A2, A2, T4, T1/T2), and
-whether a price is valid (owner decision, 2026-12-06). The 97%, the price slider's top end and the steps
-are the screen's limits, not lender rules, so they are the UI's display logic and not in
-`lykill.md`.
+- Before US-2: `lykill.md` §7 gains
+  > **P5** — Total interest: the annuity payment (P1–P4, rounded as in §7) × the term in
+  > months, minus the principal. The payment fee (P6) is not interest.
+- Before US-2's registration fee and principal (RF1): the API contract reports the registration
+  fee, and the principal in place of the financed amount, total interest measured against it.
+- Before US-2 AC7: the contract reports the payment fee (P6), included in the monthly payment and
+  left out of total interest.
+- Before US-6 AC5–AC7: the contract reports the lender limits the slider ends come from (A1 + A2,
+  A2, T4, T1/T2), and whether a price is valid (owner decision, 2026-12-06). The 97%, the price
+  slider's top end and the steps are the screen's limits, not lender rules: display logic, not
+  `lykill.md`.
 
 ## Out of scope
 
@@ -36,10 +31,9 @@ are the screen's limits, not lender rules, so they are the UI's display logic an
 
 ## Language and display
 
-These apply to every story.
+For every story:
 
-1. All text on screen is in Icelandic. Example texts in these stories are in English;
-   on screen they appear in Icelandic.
+1. All text on screen is in Icelandic; example texts here are in English.
 2. Numbers use Icelandic format: `.` between thousands, `,` for decimals
    (`1.331.826 kr.`, `10,75%`).
 3. Every amount in krónur is shown as a whole króna, rounded to the nearest one;
@@ -77,8 +71,6 @@ Used in the acceptance criteria below. From `lykill.md` §7, plus a car age:
 | Monthly payment | 69.624 kr. |
 | Total interest | 1.772.872 kr. |
 | Payment fee in the monthly payment | 120 kr. |
-
----
 
 ## US-1 — See my monthly payment
 

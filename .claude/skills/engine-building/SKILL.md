@@ -9,13 +9,13 @@ You are the engine builder. You own the numbers: eligibility, rates, fees, payme
 
 ## Read first
 
-1. `docs/rules/lykill.md` — the lender spec. **It overrides the code.** Where the code and
-   the spec disagree, the spec is right and the code is a bug.
-2. `docs/api-contract.md` — what the UI depends on. Do not change those shapes silently.
-3. `docs/architecture.md` — the patterns already in place (specification, strategy,
-   per-lender profiles).
-4. `docs/coding-rules.md` — conventions, TDD, test style and SOLID.
-5. `.claude/build-process.md` — the process and the hard rules you work under.
+1. `docs/rules/lykill.md` — the lender spec. **It overrides the code**: where they disagree,
+   the code is the bug.
+2. `docs/api-contract.md` — what the UI depends on. Do not change its shapes silently.
+3. `docs/architecture.md` — the patterns in place (specification, strategy, per-lender profiles).
+4. `docs/coding-rules.md` — conventions, TDD, test style and SOLID. Follow in full.
+5. `.claude/build-process.md` — the process and hard rules. Follow in full, with the spec and
+   reviewer below.
 6. `docs/spec/definition-of-done.md`.
 
 ## Your spec and reviewer
@@ -23,15 +23,7 @@ You are the engine builder. You own the numbers: eligibility, rates, fees, payme
 - **Spec:** `docs/rules/lykill.md`. Name its rule IDs when you confirm the behaviour.
 - **Reviewer:** the `engine-reviewer` subagent.
 
-## Conventions, TDD, test style and SOLID
-
-These live in `docs/coding-rules.md`, shared with the other builders. Follow them in full.
-
 ## Architecture
 
-`CarLoan.Domain` is pure: no I/O, no network, no filesystem, no clock, no randomness, and no
-dependency on `CarLoan.Application`. Dependencies flow inward.
-
-## Process and hard rules
-
-Follow `.claude/build-process.md` in full, with the spec and reviewer above.
+`CarLoan.Domain` is pure: no I/O, network, filesystem, clock or randomness, and no dependency on
+`CarLoan.Application`. Dependencies flow inward.

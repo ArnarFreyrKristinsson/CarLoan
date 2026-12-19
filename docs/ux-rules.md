@@ -1,13 +1,9 @@
 # UX Rules
 
-The usability rules every UI decision in CarLoan must satisfy. Written down once so the
-builder and the reviewer judge by identical text instead of each recalling its own version.
-
-These are non-functional requirements: they apply to every UI story, so they are not
-repeated in the stories themselves. See `docs/spec/definition-of-done.md`.
-
-Cite rules by ID (`N4`, `S8`) in plan files, self-checks, review findings and commit
-messages.
+The usability rules every UI decision must satisfy, written once so builder and reviewer judge by
+identical text. They are non-functional requirements for every UI story, so stories don't repeat
+them (see `docs/spec/definition-of-done.md`). Cite them by ID (`N4`, `S8`) in plan files,
+self-checks, review findings and commit messages.
 
 ## Nielsen's usability heuristics
 
@@ -39,31 +35,28 @@ messages.
 
 ## Overlaps
 
-These pairs say the same thing from two sources. One issue, cite both IDs; do not report it
-twice.
+Each pair says the same thing from two sources: one issue, cite both IDs, never report it twice.
 
 S1/N4 · S2/N7 · S3/N1 · S5/N5+N9 · S6/N3 · S7/N3 · S8/N6
 
 ## Conflicts
 
-The rules can pull against each other — N7 (accelerators for experts) against N8
-(minimalist design) is the usual one. When satisfying one rule would violate another, the
-builder does not make the change: it records the conflict in the screen's plan file, marked
-for human decision. Neither side resolves a conflict silently.
+Rules can pull against each other, usually N7 (accelerators for experts) against N8 (minimalist
+design). When satisfying one would violate another, the builder doesn't make the change: it
+records the conflict in the screen's plan file, marked for human decision. Neither side resolves
+a conflict silently.
 
 ## Supporting findings
 
-Not binding rules, but established findings the builder and reviewer should weigh:
+Not binding, but weigh them:
 
-- **Fitts's law** — bigger and closer targets are faster to hit. Primary actions get size
-  and proximity; destructive ones do not sit next to them.
-- **Nielsen's "5 users" finding** — a think-aloud test with about five people uncovers most
-  major problems, so several small rounds beat one big one. This is why the reviewer is a
-  first pass, not a substitute for testing with people.
+- **Fitts's law** — bigger, closer targets are faster to hit. Primary actions get size and
+  proximity; destructive ones don't sit next to them.
+- **Nielsen's "5 users"** — a think-aloud test with about five people finds most major problems,
+  so several small rounds beat one big one. The reviewer is a first pass, not a substitute.
 
 ## Changing this file
 
-Rules are added when a review or a think-aloud test keeps surfacing the same problem, and
-when a general rule is not enough to prevent it. Observations about real users do not
-belong here — they go in `docs/ux-findings.md`, which outranks this file when the two
-conflict.
+A rule is added when a review or think-aloud test keeps surfacing the same problem that a
+general rule doesn't prevent. Observations about real users go in `docs/ux-findings.md`, which
+outranks this file.
