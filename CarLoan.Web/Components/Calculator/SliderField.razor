@@ -100,27 +100,11 @@
 
     private string ValueText => Value is decimal value ? FormatValue(value) : "Ekkert gildi";
 
-    private string? DescribedBy
-    {
-        get
-        {
-            var ids = new List<string>();
-            if (ReservesHintSpace && Hint is not null) ids.Add($"{Id}-hint");
-            if (Message is not null) ids.Add($"{Id}-message");
-            return ids.Count == 0 ? null : string.Join(' ', ids);
-        }
-    }
+    private string? HintId => ReservesHintSpace && Hint is not null ? $"{Id}-hint" : null;
 
-    private string? SliderDescribedBy
-    {
-        get
-        {
-            var ids = new List<string>();
-            if (ReservesHintSpace && Hint is not null) ids.Add($"{Id}-hint");
-            if (Marker is not null) ids.Add($"{Id}-marker");
-            return ids.Count == 0 ? null : string.Join(' ', ids);
-        }
-    }
+    private string? DescribedBy => SpaceSeparated(HintId, Message is null ? null : $"{Id}-message");
+
+    private string? SliderDescribedBy => SpaceSeparated(HintId, Marker is null ? null : $"{Id}-marker");
 
     private string SliderClass =>
         string.Join(' ', new[]
@@ -190,6 +174,12 @@
     }
 
     private static string Css(decimal value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static string? SpaceSeparated(params string?[] ids)
+    {
+        var present = ids.OfType<string>().ToList();
+        return present.Count == 0 ? null : string.Join(' ', present);
+    }
 
     private void CancelTyping()
     {

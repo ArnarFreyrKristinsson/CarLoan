@@ -27,9 +27,9 @@
 
     applyCurrent();
 
-    systemDark.addEventListener('change', event => {
+    systemDark.addEventListener('change', () => {
         if (savedTheme() === null) {
-            apply(event.matches ? 'dark' : 'light');
+            apply(systemTheme());
         }
     });
 

@@ -94,7 +94,7 @@ export function attach(input, maxDigits, notices) {
         const start = input.selectionStart ?? input.value.length;
         const end = input.selectionEnd ?? start;
 
-        if (digits === null || digits.length === 0) {
+        if (!digits) {
             refuse(notices.pasteRefused);
             return;
         }

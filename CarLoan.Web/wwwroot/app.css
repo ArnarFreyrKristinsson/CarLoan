@@ -119,6 +119,13 @@ button:focus-visible {
     outline-offset: 2px;
 }
 
+.site-header-inner,
+.site-main,
+.site-footer {
+    max-width: 72rem;
+    margin: 0 auto;
+}
+
 .visually-hidden {
     position: absolute !important;
     width: 1px;
@@ -147,8 +154,6 @@ button:focus-visible {
 }
 
 .site-header-inner {
-    max-width: 72rem;
-    margin: 0 auto;
     padding: 0.5rem 1.25rem;
     display: flex;
     align-items: center;
@@ -194,23 +199,16 @@ button:focus-visible {
 }
 
 .site-main {
-    max-width: 72rem;
-    margin: 0 auto;
     padding: 1.25rem 1.25rem 2rem;
 }
 
 .site-footer {
-    max-width: 72rem;
-    margin: 0 auto;
     padding: 0 1.25rem 2.5rem;
     color: var(--text-muted);
     font-size: 0.875rem;
 }
 
 .page-intro {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
     margin-bottom: 1rem;
 }
 
@@ -226,10 +224,6 @@ button:focus-visible {
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-bottom: 1rem;
-}
-
-.vehicle-choices .choice {
-    margin: 0;
 }
 
 .vehicle-choices .choice:first-child,
@@ -257,12 +251,8 @@ button:focus-visible {
     box-shadow: var(--shadow);
 }
 
-.inputs,
 .results {
     padding: 1.5rem;
-}
-
-.results {
     border-left: 1px solid var(--border);
 }
 
@@ -303,7 +293,6 @@ button:focus-visible {
 .field-label {
     font-weight: 600;
     font-size: 0.975rem;
-    color: var(--text);
 }
 
 .field-heading {
@@ -458,6 +447,7 @@ button:focus-visible {
     margin-top: 0.15rem;
     --fill-at: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--fill));
     --limit-at: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--limit));
+    --track-fill: linear-gradient(to right, var(--primary) var(--fill-at), var(--track) var(--fill-at));
 }
 
 .slider--starting {
@@ -479,41 +469,29 @@ button:focus-visible {
     cursor: pointer;
 }
 
-.slider-input:focus:not(:focus-visible) {
-    outline: none;
-}
-
-.slider-input:focus-visible {
+.slider-input:focus {
     outline: none;
 }
 
 .slider--marked {
     --allowed-at: min(var(--fill-at), var(--limit-at));
-    --marked-track: linear-gradient(to right,
+    --track-fill: linear-gradient(to right,
         var(--primary) var(--allowed-at),
         var(--over-limit) var(--allowed-at) var(--fill-at),
         var(--track) var(--fill-at) var(--limit-at),
         var(--limit-tint) var(--limit-at));
 }
 
-.slider--marked .slider-input::-webkit-slider-runnable-track {
-    background: var(--marked-track);
-}
-
-.slider--marked .slider-input::-moz-range-track {
-    background: var(--marked-track);
-}
-
 .slider-input::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: 999px;
-    background: linear-gradient(to right, var(--primary) var(--fill-at), var(--track) var(--fill-at));
+    background: var(--track-fill);
 }
 
 .slider-input::-moz-range-track {
     height: 6px;
     border-radius: 999px;
-    background: linear-gradient(to right, var(--primary) var(--fill-at), var(--track) var(--fill-at));
+    background: var(--track-fill);
 }
 
 .slider-input::-webkit-slider-thumb {
@@ -593,7 +571,7 @@ button:focus-visible {
 }
 
 .choice {
-    margin: 0 0 0.6rem;
+    margin: 0;
     padding: 0;
     border: 0;
     min-width: 0;
@@ -678,7 +656,6 @@ button:focus-visible {
     line-height: 1.15;
     letter-spacing: -0.015em;
     font-variant-numeric: tabular-nums;
-    color: var(--text);
 }
 
 .payment--available .payment-amount {
