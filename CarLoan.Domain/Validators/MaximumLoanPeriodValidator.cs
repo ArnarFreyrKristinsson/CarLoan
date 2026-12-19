@@ -20,20 +20,12 @@ public sealed class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanR
         ArgumentNullException.ThrowIfNull(loan);
 
         int limit = _limits.MaximumLoanPeriodFor(loan.Terms.LoanRatio, loan.Car.Condition);
-
-        if (loan.Terms.LoanPeriodInMonths <= limit)
-            return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, true);
+        var parameters = new Params { [LoanRuleParameter.MaximumLoanPeriodMonths] = limit };
 
         if (limit < _limits.MaximumLoanPeriodMonths)
-            return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, false,
-                new Params
-                {
-                    [LoanRuleParameter.LoanRatioThreshold] = _limits.UsedCarLoanRatioThreshold,
-                    [LoanRuleParameter.MaximumLoanPeriodMonths] = limit
-                });
+            parameters[LoanRuleParameter.LoanRatioThreshold] = _limits.UsedCarLoanRatioThreshold;
 
-        return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, false,
-            new Params { [LoanRuleParameter.MaximumLoanPeriodMonths] = limit });
+        return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, loan.Terms.LoanPeriodInMonths <= limit, parameters);
     }
 
     public LenderBounds Narrow(LenderBounds bounds)

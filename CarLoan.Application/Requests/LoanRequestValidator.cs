@@ -15,7 +15,15 @@ public static class LoanRequestValidator
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        List<InputError> errors = [.. ValidateAmounts(request.PurchasePrice, request.DownPayment)];
+        List<InputError> errors = [];
+
+        if (ValidatePurchasePrice(request.PurchasePrice) is { } priceError)
+            errors.Add(priceError);
+
+        if (request.DownPayment < 0)
+            errors.Add(new(nameof(LoanRequest.DownPayment), InputErrorKind.MustNotBeNegative));
+        else if (request.PurchasePrice > 0 && request.DownPayment >= request.PurchasePrice)
+            errors.Add(new(nameof(LoanRequest.DownPayment), InputErrorKind.MustBeLessThanPurchasePrice));
 
         if (request.LoanPeriodInMonths < ShortestWellFormedLoanPeriodInMonths)
             errors.Add(new(nameof(LoanRequest.LoanPeriodInMonths), InputErrorKind.MustBePositive));
@@ -40,21 +48,6 @@ public static class LoanRequestValidator
     }
 
     internal static bool IsValidPurchasePrice(decimal purchasePrice) => ValidatePurchasePrice(purchasePrice) is null;
-
-    private static List<InputError> ValidateAmounts(decimal purchasePrice, decimal downPayment)
-    {
-        List<InputError> errors = [];
-
-        if (ValidatePurchasePrice(purchasePrice) is { } priceError)
-            errors.Add(priceError);
-
-        if (downPayment < 0)
-            errors.Add(new(nameof(LoanRequest.DownPayment), InputErrorKind.MustNotBeNegative));
-        else if (purchasePrice > 0 && downPayment >= purchasePrice)
-            errors.Add(new(nameof(LoanRequest.DownPayment), InputErrorKind.MustBeLessThanPurchasePrice));
-
-        return errors;
-    }
 
     private static InputError? ValidatePurchasePrice(decimal purchasePrice) =>
         purchasePrice <= 0 ? new(nameof(LoanRequest.PurchasePrice), InputErrorKind.MustBePositive)
