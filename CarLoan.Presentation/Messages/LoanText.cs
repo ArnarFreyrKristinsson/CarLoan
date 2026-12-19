@@ -4,47 +4,44 @@ namespace CarLoan.Presentation.Messages;
 
 internal static class LoanText
 {
-    public static string Rule(ScreenMessage figures, string lenderName)
+    public static string Rule(ScreenMessage figures, string lenderName) => figures.Kind switch
     {
-        return figures.Kind switch
-        {
-            MessageKind.LoanAmountBelowMinimum =>
-                $"Lánsfjárhæðin þarf að vera að minnsta kosti {figures.Limit} Lækkaðu útborgunina eða hækkaðu kaupverðið.",
-            MessageKind.LoanAmountAboveMaximum =>
-                $"Lánsfjárhæðin má ekki vera hærri en {figures.Limit} Hækkaðu útborgunina eða lækkaðu kaupverðið.",
-            MessageKind.DownPaymentBelowMinimum =>
-                $"Útborgunin þarf að vera að minnsta kosti {figures.Limit} Hækkaðu útborgunina.",
-            MessageKind.TermBelowMinimum =>
-                $"Lánstíminn þarf að vera að minnsta kosti {figures.Limit}. Lengdu lánstímann.",
-            MessageKind.TermBelowMinimumWithNoTermForCar =>
-                $"Lánstíminn þarf að vera að minnsta kosti {figures.Limit}, en {NoTermForCar}",
-            MessageKind.FinancingRatioAboveMaximum =>
-                $"Fjármögnunarhlutfallið má ekki vera hærra en {figures.Limit}. Hækkaðu útborgunina eða lækkaðu kaupverðið.",
-            MessageKind.TermAboveUsedCarMaximum =>
-                $"Á notuðum bíl með fjármögnunarhlutfall yfir {figures.Basis} er lengsti lánstími {figures.Limit}. Styttu lánstímann eða hækkaðu útborgunina.",
-            MessageKind.TermAboveUsedCarMaximumWithNoTermLeft =>
-                $"Á notuðum bíl með fjármögnunarhlutfall yfir {figures.Basis} er lengsti lánstími {figures.Limit}, en {NoTermAtThisFinancing}",
-            MessageKind.TermAboveUsedCarMaximumWithNoTermForCar =>
-                $"Á notuðum bíl með fjármögnunarhlutfall yfir {figures.Basis} er lengsti lánstími {figures.Limit}, en {NoTermForCar}",
-            MessageKind.TermAboveMaximum =>
-                $"Lengsti lánstími er {figures.Limit}. Styttu lánstímann.",
-            MessageKind.TermAboveMaximumWithNoTermForCar =>
-                $"Lengsti lánstími er {figures.Limit}, en {NoTermForCar}",
-            MessageKind.CarAgeAllowsNoTerm =>
-                $"{CarAgeLimit(figures.Limit)} Bíllinn nær því hámarki einn og sér, svo enginn lánstími er í boði fyrir þennan bíl, sama hvert fjármögnunarhlutfallið er. {OnlyYoungerCar}",
-            MessageKind.CarAgeAllowsNoTermAtAnyFinancing =>
-                $"{CarAgeLimitAbove(figures.Threshold, figures.Limit)} Ef fjármögnunarhlutfallið er {figures.Threshold} eða lægra er hámarkið {figures.LimitWithinThreshold}. Bíllinn nær báðum hámörkunum einn og sér, svo enginn lánstími er í boði fyrir þennan bíl. {OnlyYoungerCar}",
-            MessageKind.CarAgeAllowsTermAtLowerFinancing =>
-                $"{CarAgeLimitAbove(figures.Threshold, figures.Limit)} Bíllinn nær því hámarki einn og sér. Hækkaðu útborgunina: {TermAtThreshold(figures.Threshold, figures.TermWithinThreshold)}",
-            MessageKind.CarAgeAllowsShorterTerm when figures.Threshold is not null =>
-                $"{CarAgeLimitAbove(figures.Threshold, figures.Basis)} Styttu lánstímann í {figures.Limit} eða skemur, eða hækkaðu útborgunina: {TermAtThreshold(figures.Threshold, figures.TermWithinThreshold)}",
-            MessageKind.CarAgeAllowsShorterTerm =>
-                $"{CarAgeLimit(figures.Basis)} Styttu lánstímann í {figures.Limit} eða skemur.",
-            MessageKind.CarAgeAboveMaximum =>
-                $"{CarAgeLimit(figures.Limit)} Styttu lánstímann.",
-            _ => $"{lenderName} lánar ekki á þessum kjörum."
-        };
-    }
+        MessageKind.LoanAmountBelowMinimum =>
+            $"Lánsfjárhæðin þarf að vera að minnsta kosti {figures.Limit} Lækkaðu útborgunina eða hækkaðu kaupverðið.",
+        MessageKind.LoanAmountAboveMaximum =>
+            $"Lánsfjárhæðin má ekki vera hærri en {figures.Limit} Hækkaðu útborgunina eða lækkaðu kaupverðið.",
+        MessageKind.DownPaymentBelowMinimum =>
+            $"Útborgunin þarf að vera að minnsta kosti {figures.Limit} Hækkaðu útborgunina.",
+        MessageKind.TermBelowMinimum =>
+            $"Lánstíminn þarf að vera að minnsta kosti {figures.Limit}. Lengdu lánstímann.",
+        MessageKind.TermBelowMinimumWithNoTermForCar =>
+            $"Lánstíminn þarf að vera að minnsta kosti {figures.Limit}, en {NoTermForCar}",
+        MessageKind.FinancingRatioAboveMaximum =>
+            $"Fjármögnunarhlutfallið má ekki vera hærra en {figures.Limit}. Hækkaðu útborgunina eða lækkaðu kaupverðið.",
+        MessageKind.TermAboveUsedCarMaximum =>
+            $"Á notuðum bíl með fjármögnunarhlutfall yfir {figures.Basis} er lengsti lánstími {figures.Limit}. Styttu lánstímann eða hækkaðu útborgunina.",
+        MessageKind.TermAboveUsedCarMaximumWithNoTermLeft =>
+            $"Á notuðum bíl með fjármögnunarhlutfall yfir {figures.Basis} er lengsti lánstími {figures.Limit}, en {NoTermAtThisFinancing}",
+        MessageKind.TermAboveUsedCarMaximumWithNoTermForCar =>
+            $"Á notuðum bíl með fjármögnunarhlutfall yfir {figures.Basis} er lengsti lánstími {figures.Limit}, en {NoTermForCar}",
+        MessageKind.TermAboveMaximum =>
+            $"Lengsti lánstími er {figures.Limit}. Styttu lánstímann.",
+        MessageKind.TermAboveMaximumWithNoTermForCar =>
+            $"Lengsti lánstími er {figures.Limit}, en {NoTermForCar}",
+        MessageKind.CarAgeAllowsNoTerm =>
+            $"{CarAgeLimit(figures.Limit)} Bíllinn nær því hámarki einn og sér, svo enginn lánstími er í boði fyrir þennan bíl, sama hvert fjármögnunarhlutfallið er. {OnlyYoungerCar}",
+        MessageKind.CarAgeAllowsNoTermAtAnyFinancing =>
+            $"{CarAgeLimitAbove(figures.Threshold, figures.Limit)} Ef fjármögnunarhlutfallið er {figures.Threshold} eða lægra er hámarkið {figures.LimitWithinThreshold}. Bíllinn nær báðum hámörkunum einn og sér, svo enginn lánstími er í boði fyrir þennan bíl. {OnlyYoungerCar}",
+        MessageKind.CarAgeAllowsTermAtLowerFinancing =>
+            $"{CarAgeLimitAbove(figures.Threshold, figures.Limit)} Bíllinn nær því hámarki einn og sér. Hækkaðu útborgunina: {TermAtThreshold(figures.Threshold, figures.TermWithinThreshold)}",
+        MessageKind.CarAgeAllowsShorterTerm when figures.Threshold is not null =>
+            $"{CarAgeLimitAbove(figures.Threshold, figures.Basis)} Styttu lánstímann í {figures.Limit} eða skemur, eða hækkaðu útborgunina: {TermAtThreshold(figures.Threshold, figures.TermWithinThreshold)}",
+        MessageKind.CarAgeAllowsShorterTerm =>
+            $"{CarAgeLimit(figures.Basis)} Styttu lánstímann í {figures.Limit} eða skemur.",
+        MessageKind.CarAgeAboveMaximum =>
+            $"{CarAgeLimit(figures.Limit)} Styttu lánstímann.",
+        _ => $"{lenderName} lánar ekki á þessum kjörum."
+    };
 
     public static string PricingGap(MessageKind kind, string? limit, string lenderName) => kind switch
     {

@@ -11,18 +11,13 @@ internal sealed class DownPaymentChoice(decimal? chosen)
 
     public NoticeChange Choose(FieldCommit commit, decimal? price)
     {
-        Value = commit.Value;
-        _chosen = commit.Value;
-        var change = NoticeChange.Clear;
+        bool leftAbovePrice = commit.Source == CommitSource.LeftField && commit.Value > price;
+        Value = leftAbovePrice ? price : commit.Value;
+        _chosen = Value;
 
-        if (commit.Source == CommitSource.LeftField && price is decimal top && commit.Value > top)
-        {
-            Value = top;
-            _chosen = top;
-            change = NoticeChange.Show(NoticeText.Of(NoticeKind.DownPaymentLoweredToPrice));
-        }
-
-        return change;
+        return leftAbovePrice
+            ? NoticeChange.Show(NoticeText.Of(NoticeKind.DownPaymentLoweredToPrice))
+            : NoticeChange.Clear;
     }
 
     public NoticeChange FollowPrice(decimal? price)
