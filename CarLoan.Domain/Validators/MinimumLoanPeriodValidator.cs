@@ -4,7 +4,7 @@ using Params = System.Collections.Generic.Dictionary<CarLoan.Domain.Models.LoanR
 
 namespace CarLoan.Domain.Validators;
 
-public class MinimumLoanPeriodValidator(int minimumLoanPeriodMonths) : ILoanRule
+public sealed class MinimumLoanPeriodValidator(int minimumLoanPeriodMonths) : ILoanRule, IBoundingRule
 {
     private readonly int _minimumLoanPeriodMonths = Guard.Positive(minimumLoanPeriodMonths, nameof(minimumLoanPeriodMonths));
 
@@ -12,11 +12,16 @@ public class MinimumLoanPeriodValidator(int minimumLoanPeriodMonths) : ILoanRule
     {
         ArgumentNullException.ThrowIfNull(loan);
 
-        bool isValid = loan.Terms.LoanPeriodInMonths >= _minimumLoanPeriodMonths;
         return LoanRuleResult.Create(
             LoanRuleCode.MinimumLoanPeriod,
-            isValid,
-            $"Loan period must be at least {_minimumLoanPeriodMonths} months.",
+            loan.Terms.LoanPeriodInMonths >= _minimumLoanPeriodMonths,
             new Params { [LoanRuleParameter.Minimum] = _minimumLoanPeriodMonths });
+    }
+
+    public LenderBounds Narrow(LenderBounds bounds)
+    {
+        ArgumentNullException.ThrowIfNull(bounds);
+
+        return bounds with { MinimumLoanPeriodInMonths = Math.Max(bounds.MinimumLoanPeriodInMonths ?? 0, _minimumLoanPeriodMonths) };
     }
 }

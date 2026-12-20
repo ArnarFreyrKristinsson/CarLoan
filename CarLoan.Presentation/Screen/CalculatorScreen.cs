@@ -1,0 +1,138 @@
+using CarLoan.Application;
+using CarLoan.Application.Requests;
+using CarLoan.Presentation.Input;
+using CarLoan.Presentation.Messages;
+using CarLoan.Presentation.Notices;
+using CarLoan.Presentation.Results;
+using CarLoan.Presentation.Wording;
+
+namespace CarLoan.Presentation.Screen;
+
+public sealed class CalculatorScreen
+{
+    private readonly IMultiLenderLoanApplicationService _engine;
+    private readonly CalculatorSliders _sliders;
+    private readonly DownPaymentChoice _downPayment = new(1_000_000m);
+
+    public CalculatorScreen(IMultiLenderLoanApplicationService engine)
+    {
+        // Stryker disable once Statement: equivalent, because with a null engine, the CalculatorSliders constructor on the next line throws the same ArgumentNullException with ParamName "engine" and the default message, so a caller sees the same exception either way.
+        ArgumentNullException.ThrowIfNull(engine);
+        _engine = engine;
+        _sliders = new CalculatorSliders(engine);
+        Evaluate();
+    }
+
+    public RequestedVehicleCategory Category { get; private set; } = RequestedVehicleCategory.ElectricOrHydrogen;
+
+    public RequestedCarCondition Condition { get; private set; } = RequestedCarCondition.New;
+
+    // Kept while the car is new, so switching back to used restores it.
+    public decimal? CarAge { get; private set; }
+
+    public decimal? Price { get; private set; } = 5_000_000m;
+
+    public decimal? DownPayment => _downPayment.Value;
+
+    public decimal? Term { get; private set; } = 60m;
+
+    public bool ShowsCarAge => Condition == RequestedCarCondition.Used;
+
+    public ResultView Results { get; private set; } = default!;
+
+    public SliderRange PriceSlider => _sliders.Price;
+
+    public SliderRange TermSlider => _sliders.Term;
+
+    public SliderRange DownPaymentSlider { get; private set; } = default!;
+
+    public SliderMarker? TermMarker
+    {
+        get
+        {
+            if (Results.LongestTerm is not int months || months < TermSlider.Minimum || months >= TermSlider.Maximum)
+                return null;
+
+            string figure = IcelandicFormat.MonthsShort(months);
+            return new(months, figure, LoanText.TermMarker(figure));
+        }
+    }
+
+    public string? DownPaymentShare { get; private set; }
+
+    public string? DownPaymentShareHint => DownPaymentShare is string share ? LoanText.DownPaymentShareHint(share) : null;
+
+    public void ChooseCategory(RequestedVehicleCategory category)
+    {
+        Category = category;
+        Evaluate();
+    }
+
+    public void ChooseCondition(RequestedCarCondition condition)
+    {
+        Condition = condition;
+        Evaluate();
+    }
+
+    public void CommitCarAge(FieldCommit commit)
+    {
+        ArgumentNullException.ThrowIfNull(commit);
+        CarAge = commit.Value;
+        Evaluate();
+    }
+
+    public NoticeChange CommitPrice(FieldCommit commit)
+    {
+        ArgumentNullException.ThrowIfNull(commit);
+        Price = commit.Value;
+
+        var change = commit.Source == CommitSource.TypingPause ? NoticeChange.Keep : _downPayment.FollowPrice(Price);
+
+        Evaluate();
+        return change;
+    }
+
+    public NoticeChange CommitDownPayment(FieldCommit commit)
+    {
+        ArgumentNullException.ThrowIfNull(commit);
+        var change = _downPayment.Choose(commit, Price);
+        Evaluate();
+        return change;
+    }
+
+    public void CommitTerm(FieldCommit commit)
+    {
+        ArgumentNullException.ThrowIfNull(commit);
+        Term = commit.Value;
+        Evaluate();
+    }
+
+    private void Evaluate()
+    {
+        bool feeDiscountOffered = _engine.OffersFeeDiscount(Category);
+        Results = MissingInput() is InputField missing
+            ? ResultView.AwaitingInput(missing, feeDiscountOffered)
+            : ResultView.For(_engine.EvaluateLoanRequest(Request()), feeDiscountOffered);
+
+        // Asked apart from the request, so the share stays while another field is empty or wrong.
+        var figures = Price is decimal price ? _engine.CalculateLoanFigures(price, DownPayment ?? 0m) : null;
+        DownPaymentShare = figures is null ? null : IcelandicFormat.Ratio(ShownShare.DownPaymentShare(figures));
+
+        DownPaymentSlider = _sliders.DownPaymentFor(Price);
+    }
+
+    private InputField? MissingInput() =>
+        ShowsCarAge && CarAge is null ? InputField.CarAge
+        : Price is null ? InputField.PurchasePrice
+        : DownPayment is null ? InputField.DownPayment
+        : Term is null ? InputField.Term
+        : null;
+
+    private LoanRequest Request() => new(
+        Price!.Value,
+        DownPayment!.Value,
+        (int)Term!.Value,
+        Condition,
+        Category,
+        ShowsCarAge ? (int)CarAge!.Value : null);
+}

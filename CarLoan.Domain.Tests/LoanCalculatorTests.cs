@@ -1,76 +1,51 @@
 using CarLoan.Domain.Calculators;
-using CarLoan.Domain.Models;
-using Xunit;
 
 namespace CarLoan.Domain.Tests;
 
 public class LoanCalculatorTests
 {
-    private readonly LoanTerms _loanTerms;
-    private readonly LoanCalculator _loanCalculator;
+    private readonly LoanCalculator _loanCalculator = new();
 
-    public LoanCalculatorTests()
+    [Fact]
+    public void CalculateAnnuityPayment_ThrowsArgumentNullException_WhenTermsIsNull()
     {
-        _loanTerms = new(2000000m, 500000m, 6, 11.45m);
-        _loanCalculator = new LoanCalculator();
+        Assert.Throws<ArgumentNullException>(() => _loanCalculator.CalculateAnnuityPayment(null!));
     }
 
     [Fact]
-    public void CalculateMonthlyPayment_ThrowsArgumentNullException_WhenLoanTermsIsNull()
+    public void CalculateAnnuityPayment_ThrowsArgumentOutOfRangeException_WhenLoanPeriodIsZero()
     {
-        Assert.Throws<ArgumentNullException>(() => new LoanCalculator().CalculateMonthlyPayment(null!));
-    }
-
-    [Fact]
-    public void CalculateMonthlyPayment_ThrowsArgumentOutOfRangeException_WhenLoanPeriodIsZero()
-    {
-        var loanTerms = new LoanTerms(2000000m, 500000m, 0, 11.45m);
-
-        Assert.Throws<ArgumentOutOfRangeException>(() => new LoanCalculator().CalculateMonthlyPayment(loanTerms));
+        Assert.Throws<ArgumentOutOfRangeException>(() => _loanCalculator.CalculateAnnuityPayment(new AnnuityTerms(1_500_000m, 11.45m, 0)));
     }
 
     [Theory]
     [InlineData(0)]
     [InlineData(-11.45)]
-    public void CalculateMonthlyPayment_ThrowsArgumentOutOfRangeException_WhenInterestRateIsZeroOrNegative(decimal interestRate)
+    public void CalculateAnnuityPayment_ThrowsArgumentOutOfRangeException_WhenInterestRateIsZeroOrNegative(decimal interestRate)
     {
-        var loanTerms = _loanTerms with { InterestRate = interestRate };
-
-        Assert.Throws<ArgumentOutOfRangeException>(() => _loanCalculator.CalculateMonthlyPayment(loanTerms));
+        Assert.Throws<ArgumentOutOfRangeException>(() => _loanCalculator.CalculateAnnuityPayment(new AnnuityTerms(1_500_000m, interestRate, 6)));
     }
 
     [Theory]
-    [InlineData(2, 0, 1)]
-    [InlineData(2, 1, 2)]
-    [InlineData(2, 3, 8)]
-    [InlineData(10, 4, 10000)]
-    [InlineData(1, 84, 1)]
-    public void DecimalPow_ReturnsCorrectResult_WhenBaseAndExponentProvided(decimal baseValue, int exponent, decimal expected)
+    [InlineData(1_200_000, 12, 1, 1_212_000.00)]
+    [InlineData(1_200_000, 12, 2, 609_014.93)]
+    [InlineData(1_500_000, 11.45, 6, 258_415.03)]
+    [InlineData(4_065_500, 10.95, 84, 69_504.43)]
+    public void CalculateAnnuityPayment_ReturnsAnnuityRoundedToTwoDecimals_WhenTermsProvided(
+        decimal principal, decimal interestRate, int loanPeriodInMonths, decimal expected)
     {
-        Assert.Equal(expected, LoanCalculator.DecimalPow(baseValue, exponent));
+        Assert.Equal(expected, _loanCalculator.CalculateAnnuityPayment(new AnnuityTerms(principal, interestRate, loanPeriodInMonths)));
     }
 
     [Fact]
-    public void CalculateMonthlyPayment_CorrectAmount_WhenLoanTermsProvided()
+    public void CalculateTotalInterest_ReturnsPaymentsLessPrincipal_WhenTermsProvided()
     {
-        // Matches an independent recomputation of the standard formula.
-        Assert.Equal(258415.03m, _loanCalculator.CalculateMonthlyPayment(_loanTerms));
+        Assert.Equal(1_772_872.12m, _loanCalculator.CalculateTotalInterest(new AnnuityTerms(4_065_500m, 10.95m, 84)));
     }
 
     [Fact]
-    public void CalculateMonthlyPayment_IncludesOriginationFeeInFinancedAmount_WhenOriginationFeeApplied()
+    public void CalculateTotalInterest_ThrowsArgumentNullException_WhenTermsIsNull()
     {
-        var withFee = _loanTerms with { OriginationFee = 48_000m };
-
-        Assert.True(_loanCalculator.CalculateMonthlyPayment(withFee) > _loanCalculator.CalculateMonthlyPayment(_loanTerms));
-    }
-
-    [Fact]
-    public void CalculateMonthlyPayment_CorrectAmount_WhenOriginationFeeApplied()
-    {
-        // 1,500,000 plus a 48,000 fee at 11.45% over 6 months, recomputed independently.
-        var withFee = _loanTerms with { OriginationFee = 48_000m };
-
-        Assert.Equal(266684.31m, _loanCalculator.CalculateMonthlyPayment(withFee));
+        Assert.Throws<ArgumentNullException>(() => _loanCalculator.CalculateTotalInterest(null!));
     }
 }

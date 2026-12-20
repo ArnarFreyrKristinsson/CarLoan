@@ -4,5 +4,7 @@ namespace CarLoan.Domain.Providers;
 
 public interface ILoanInterestRateProvider
 {
-    decimal GetInterestRate(Loan loan);
+    decimal? GetInterestRate(Loan loan);
+
+    PricingGap? FindPricingGap(Loan loan);
 }

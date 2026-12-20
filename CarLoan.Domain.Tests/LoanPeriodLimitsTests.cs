@@ -1,5 +1,5 @@
+using CarLoan.Domain.Models;
 using CarLoan.Domain.Validators;
-using Xunit;
 
 namespace CarLoan.Domain.Tests;
 
@@ -29,13 +29,23 @@ public class LoanPeriodLimitsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new LoanPeriodLimits(80m, 84, usedCarMaximumLoanPeriodMonths));
     }
 
-    [Fact]
-    public void Constructor_CreatesLimits_WhenValidValuesProvided()
+    [Theory]
+    [InlineData(CarCondition.New, 85, 84)]
+    [InlineData(CarCondition.Used, 80, 84)]
+    [InlineData(CarCondition.Used, 80.01, 72)]
+    public void MaximumLoanPeriodFor_ReturnsLongestTermForCarAndRatio_WhenLoanTermsProvided(
+        CarCondition condition, decimal ratio, int expectedMonths)
     {
         var limits = new LoanPeriodLimits(80m, 84, 72);
 
-        Assert.Equal(80m, limits.UsedCarLoanRatioThreshold);
-        Assert.Equal(84, limits.MaximumLoanPeriodMonths);
-        Assert.Equal(72, limits.UsedCarMaximumLoanPeriodMonths);
+        Assert.Equal(expectedMonths, limits.MaximumLoanPeriodFor(ratio, condition));
+    }
+
+    [Fact]
+    public void MaximumLoanPeriodFor_KeepsGeneralLimit_WhenUsedCarLimitIsLonger()
+    {
+        var limits = new LoanPeriodLimits(80m, 84, 96);
+
+        Assert.Equal(84, limits.MaximumLoanPeriodFor(85m, CarCondition.Used));
     }
 }

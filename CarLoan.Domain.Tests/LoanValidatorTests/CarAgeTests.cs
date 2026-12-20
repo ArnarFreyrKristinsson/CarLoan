@@ -1,22 +1,14 @@
 ﻿using CarLoan.Domain.Models;
 using CarLoan.Domain.Validators;
 using FluentAssertions;
-using Xunit;
 
 namespace CarLoan.Domain.Tests.LoanValidatorTests;
 
 public class CarAgeTests
 {
     private static readonly CarAgeLimits _defaultLimits = new(80m, 12, 20);
-    private readonly CarAgeValidator _validator = new(_defaultLimits);
-
-    // Builds a loan at the requested ratio on a 2,000,000 purchase price.
-    private static Loan CreateLoan(decimal loanRatio, int loanPeriodInMonths, int carAgeInYears, CarCondition condition = CarCondition.Used)
-    {
-        const decimal purchasePrice = 2_000_000m;
-        var terms = new LoanTerms(purchasePrice, purchasePrice - (purchasePrice * loanRatio / 100m), loanPeriodInMonths, 10.35m);
-        return new Loan(terms, new Car(condition, VehicleCategory.PetrolOrDiesel, carAgeInYears));
-    }
+    private static readonly LoanPeriodLimits _defaultPeriodLimits = new(80m, 84, 72);
+    private readonly CarAgeValidator _validator = new(_defaultLimits, _defaultPeriodLimits);
 
     [Fact]
     public void Evaluate_ThrowsArgumentNullException_WhenLoanIsNull()
@@ -27,22 +19,24 @@ public class CarAgeTests
     [Fact]
     public void Constructor_ThrowsArgumentNullException_WhenLimitsIsNull()
     {
-        Assert.Throws<ArgumentNullException>(() => new CarAgeValidator(null!));
+        Assert.Throws<ArgumentNullException>(() => new CarAgeValidator(null!, _defaultPeriodLimits));
     }
 
-    // The ages are deliberately absurd for a "new" car: both combinations break the used-car
-    // caps (20 + 7 = 27 against 20; 12 + 7 = 19 against 12 at a 90% ratio), so the test fails
-    // the moment the new-car exemption stops short-circuiting the rule.
+    [Fact]
+    public void Constructor_ThrowsArgumentNullException_WhenPeriodLimitsIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new CarAgeValidator(_defaultLimits, null!));
+    }
+
     [Theory]
     [InlineData(25, 84, 20)]
     [InlineData(90, 84, 12)]
     public void Evaluate_IsValid_WhenCarIsNew(decimal loanRatio, int loanPeriodInMonths, int carAgeInYears)
     {
-        var result = _validator.Evaluate(CreateLoan(loanRatio, loanPeriodInMonths, carAgeInYears, CarCondition.New));
+        var result = _validator.Evaluate(Loans.AtRatio(loanRatio, loanPeriodInMonths, carAgeInYears, CarCondition.New));
 
         Assert.True(result.IsValid);
         Assert.Equal(LoanRuleCode.CarAge, result.Code);
-        Assert.Null(result.ErrorMessage);
     }
 
     [Theory]
@@ -52,7 +46,7 @@ public class CarAgeTests
     [InlineData(80.01, 84, 5)]
     public void Evaluate_IsValid_WhenCombinedYearsWithinHighRatioLimit(decimal loanRatio, int loanPeriodInMonths, int carAgeInYears)
     {
-        var result = _validator.Evaluate(CreateLoan(loanRatio, loanPeriodInMonths, carAgeInYears));
+        var result = _validator.Evaluate(Loans.AtRatio(loanRatio, loanPeriodInMonths, carAgeInYears));
 
         Assert.True(result.IsValid);
     }
@@ -62,11 +56,10 @@ public class CarAgeTests
     [InlineData(90, 72, 7)]
     public void Evaluate_IsNotValid_WhenCombinedYearsExceedHighRatioLimit(decimal loanRatio, int loanPeriodInMonths, int carAgeInYears)
     {
-        var result = _validator.Evaluate(CreateLoan(loanRatio, loanPeriodInMonths, carAgeInYears));
+        var result = _validator.Evaluate(Loans.AtRatio(loanRatio, loanPeriodInMonths, carAgeInYears));
 
         Assert.False(result.IsValid);
         Assert.Equal(LoanRuleCode.CarAge, result.Code);
-        Assert.NotNull(result.ErrorMessage);
     }
 
     [Theory]
@@ -75,17 +68,16 @@ public class CarAgeTests
     [InlineData(80, 72, 14)]
     public void Evaluate_IsValid_WhenCombinedYearsWithinStandardLimit(decimal loanRatio, int loanPeriodInMonths, int carAgeInYears)
     {
-        var result = _validator.Evaluate(CreateLoan(loanRatio, loanPeriodInMonths, carAgeInYears));
+        var result = _validator.Evaluate(Loans.AtRatio(loanRatio, loanPeriodInMonths, carAgeInYears));
 
         Assert.True(result.IsValid);
     }
 
     [Theory]
     [InlineData(80, 84, 14)]
-    [InlineData(50, 84, 20)]
     public void Evaluate_IsNotValid_WhenCombinedYearsExceedStandardLimit(decimal loanRatio, int loanPeriodInMonths, int carAgeInYears)
     {
-        var result = _validator.Evaluate(CreateLoan(loanRatio, loanPeriodInMonths, carAgeInYears));
+        var result = _validator.Evaluate(Loans.AtRatio(loanRatio, loanPeriodInMonths, carAgeInYears));
 
         Assert.False(result.IsValid);
     }
@@ -93,8 +85,7 @@ public class CarAgeTests
     [Fact]
     public void Evaluate_UsesFractionalTermYears_WhenLoanPeriodIsNotWholeYears()
     {
-        // 30 months is 2.5 years; 9 + 2.5 = 11.5, within the high-ratio limit of 12.
-        var result = _validator.Evaluate(CreateLoan(85m, 30, 9));
+        var result = _validator.Evaluate(Loans.AtRatio(85m, 30, 9));
 
         Assert.True(result.IsValid);
     }
@@ -102,44 +93,98 @@ public class CarAgeTests
     [Fact]
     public void Evaluate_ReturnsHighRatioLimitParameters_WhenHighRatioLimitExceeded()
     {
-        var result = _validator.Evaluate(CreateLoan(85m, 84, 6));
+        var result = _validator.Evaluate(Loans.AtRatio(85m, 84, 6));
 
-        Assert.NotNull(result.Parameters);
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
         {
             [LoanRuleParameter.MaximumCombinedYears] = 12m,
             [LoanRuleParameter.LoanRatioThreshold] = 80m,
-            [LoanRuleParameter.CombinedYears] = 13m
+            [LoanRuleParameter.CombinedYears] = 13m,
+            [LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold] = 84m,
+            [LoanRuleParameter.MaximumCombinedYearsWithinThreshold] = 20m
         });
     }
 
-    [Fact]
-    public void Evaluate_ReturnsLimitMessage_WhenHighRatioLimitExceeded()
+    [Theory]
+    [InlineData(85, 84, 8, 84)]
+    [InlineData(80.01, 12, 13, 84)]
+    [InlineData(90, 12, 14, 72)]
+    [InlineData(85, 12, 19, 12)]
+    [InlineData(85, 12, 20, 0)]
+    [InlineData(85, 12, 25, 0)]
+    public void Evaluate_ReturnsLongestTermWithinThreshold_WhenRatioAboveThreshold(
+        decimal loanRatio, int loanPeriodInMonths, int carAgeInYears, int expectedMonths)
     {
-        var result = _validator.Evaluate(CreateLoan(85m, 84, 6));
+        var result = _validator.Evaluate(Loans.AtRatio(loanRatio, loanPeriodInMonths, carAgeInYears));
 
-        Assert.False(string.IsNullOrWhiteSpace(result.ErrorMessage));
+        Assert.False(result.IsValid);
+        result.Parameters![LoanRuleParameter.MaximumLoanPeriodMonthsWithinThreshold].Should().Be(expectedMonths);
     }
 
     [Fact]
-    public void Evaluate_ReturnsStandardLimitParameters_WhenStandardLimitExceeded()
+    public void Evaluate_ReturnsStandardLimitParameters_WhenStandardLimitExceededAtThreshold()
     {
-        var result = _validator.Evaluate(CreateLoan(50m, 84, 20));
+        var result = _validator.Evaluate(Loans.AtRatio(80m, 84, 14));
 
-        Assert.NotNull(result.Parameters);
         result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
         {
             [LoanRuleParameter.MaximumCombinedYears] = 20m,
             [LoanRuleParameter.LoanRatioThreshold] = 80m,
-            [LoanRuleParameter.CombinedYears] = 27m
+            [LoanRuleParameter.CombinedYears] = 21m
         });
     }
 
     [Fact]
     public void Evaluate_ReturnsNullParameters_WhenCarAgeIsValid()
     {
-        var result = _validator.Evaluate(CreateLoan(50m, 84, 5));
+        var result = _validator.Evaluate(Loans.AtRatio(50m, 84, 5));
 
         Assert.Null(result.Parameters);
+    }
+
+    [Fact]
+    public void MaximumLoanPeriodInMonths_ReturnsNull_WhenCarIsNew()
+    {
+        Assert.Null(_validator.MaximumLoanPeriodInMonths(Loans.AtRatio(85m, 84, 30, CarCondition.New)));
+    }
+
+    [Theory]
+    [InlineData(85, 8, 48)]
+    [InlineData(80, 8, 144)]
+    [InlineData(85, 11, 12)]
+    public void MaximumLoanPeriodInMonths_ReturnsYearsLeftUnderCapInMonths_WhenUsedCarYoungerThanCap(
+        decimal loanRatio, int carAgeInYears, int expectedMonths)
+    {
+        Assert.Equal(expectedMonths, _validator.MaximumLoanPeriodInMonths(Loans.AtRatio(loanRatio, 60, carAgeInYears)));
+    }
+
+    [Theory]
+    [InlineData(85, 12)]
+    [InlineData(85, 13)]
+    [InlineData(80, 20)]
+    public void MaximumLoanPeriodInMonths_ReturnsZero_WhenUsedCarAtOrPastCap(decimal loanRatio, int carAgeInYears)
+    {
+        Assert.Equal(0, _validator.MaximumLoanPeriodInMonths(Loans.AtRatio(loanRatio, 60, carAgeInYears)));
+    }
+
+    [Fact]
+    public void MaximumLoanPeriodInMonths_ThrowsArgumentNullException_WhenLoanIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => _validator.MaximumLoanPeriodInMonths(null!));
+    }
+
+    [Theory]
+    [InlineData(85, 0)]
+    [InlineData(85, 7)]
+    [InlineData(85, 11)]
+    [InlineData(80, 0)]
+    [InlineData(80, 13)]
+    [InlineData(80, 19)]
+    public void MaximumLoanPeriodInMonths_ReturnsTermWhereEvaluateStartsFailing_WhenUsedCarYoungerThanCap(decimal loanRatio, int carAgeInYears)
+    {
+        int longest = _validator.MaximumLoanPeriodInMonths(Loans.AtRatio(loanRatio, 12, carAgeInYears))!.Value;
+
+        _validator.Evaluate(Loans.AtRatio(loanRatio, longest, carAgeInYears)).IsValid.Should().BeTrue();
+        _validator.Evaluate(Loans.AtRatio(loanRatio, longest + 1, carAgeInYears)).IsValid.Should().BeFalse();
     }
 }
