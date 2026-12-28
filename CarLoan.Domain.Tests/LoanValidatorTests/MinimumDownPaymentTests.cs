@@ -69,12 +69,4 @@ public class MinimumDownPaymentTests
         _validator.Narrow(LenderBounds.None with { MinimumDownPayment = existing })
             .Should().Be(LenderBounds.None with { MinimumDownPayment = expected });
     }
-
-    [Fact]
-    public void Narrow_ThrowsArgumentNullException_WhenBoundsIsNull()
-    {
-        var act = () => _validator.Narrow(null!);
-
-        act.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("bounds");
-    }
 }

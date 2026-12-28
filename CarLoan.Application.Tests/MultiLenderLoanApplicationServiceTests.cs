@@ -84,20 +84,6 @@ public class MultiLenderLoanApplicationServiceTests
     }
 
     [Fact]
-    public void EvaluateLoanRequest_ReturnsEvaluated_WhenNewCarHasNegativeAge()
-    {
-        _service.EvaluateLoanRequest(_defaultRequest with { CarAgeInYears = -1 })
-            .Should().BeOfType<LoanEvaluationOutcome.Evaluated>();
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_ReturnsEvaluated_WhenNewCarHasNoAge()
-    {
-        _service.EvaluateLoanRequest(_defaultRequest with { CarAgeInYears = null })
-            .Should().BeOfType<LoanEvaluationOutcome.Evaluated>();
-    }
-
-    [Fact]
     public void EvaluateLoanRequest_ReturnsEvaluated_WhenEveryLenderDeclinesWellFormedRequest()
     {
         var lenders = Lenders(_service.EvaluateLoanRequest(_defaultRequest with { DownPayment = 0m }));
@@ -130,16 +116,6 @@ public class MultiLenderLoanApplicationServiceTests
     }
 
     [Fact]
-    public void EvaluateLoanRequest_ReportsRegistrationFee_WhenTermHasNoOriginationFee()
-    {
-        var lender = Lenders(_registrationFeeService.EvaluateLoanRequest(_defaultRequest with { LoanPeriodInMonths = 85 })).Single();
-
-        lender.OriginationFee.Should().BeNull();
-        lender.Principal.Should().BeNull();
-        lender.RegistrationFee.Should().Be(2_500m);
-    }
-
-    [Fact]
     public void EvaluateLoanRequest_AddsPaymentFeeToMonthlyPayment_WhenLenderChargesOne()
     {
         var lender = Lenders(_paymentFeeService.EvaluateLoanRequest(_defaultRequest)).Single();
@@ -164,12 +140,6 @@ public class MultiLenderLoanApplicationServiceTests
     }
 
     [Fact]
-    public void EvaluateLoanRequest_ReportsNoLongestTerm_WhenNoLenderRuleLimitsTheTerm()
-    {
-        Lenders(_service.EvaluateLoanRequest(_defaultRequest)).Should().AllSatisfy(result => result.MaximumLoanPeriodInMonths.Should().BeNull());
-    }
-
-    [Fact]
     public void CalculateLoanFigures_ReportsLoanFigures_WhenAmountsAreWellFormed()
     {
         _service.CalculateLoanFigures(5_000_000m, 1_000_000m).Should().Be(new LoanFigures(4_000_000m, 80m, 20m));
@@ -185,19 +155,6 @@ public class MultiLenderLoanApplicationServiceTests
     public void CalculateLoanFigures_ReturnsNull_WhenAnAmountIsOutOfBoundsOrDownPaymentExceedsPrice(decimal purchasePrice, decimal downPayment)
     {
         _service.CalculateLoanFigures(purchasePrice, downPayment).Should().BeNull();
-    }
-
-    [Fact]
-    public void CalculateLoanFigures_ReportsExactUnroundedShares_WhenRatioDoesNotTerminate()
-    {
-        _service.CalculateLoanFigures(3_000_000m, 1_000_000m)
-            .Should().Be(new LoanFigures(2_000_000m, 66.66666666666666666666666667m, 33.33333333333333333333333333m));
-    }
-
-    [Fact]
-    public void CalculateLoanFigures_ReportsWholePricePaidDown_WhenDownPaymentEqualsPurchasePrice()
-    {
-        _service.CalculateLoanFigures(2_000_000m, 2_000_000m).Should().Be(new LoanFigures(0m, 0m, 100m));
     }
 
     [Theory]

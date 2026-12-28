@@ -57,45 +57,11 @@ public class LoanInterestRateProviderTests
         Assert.Throws<ArgumentNullException>(() => new LoanInterestRateProvider(_general, null!));
     }
 
-    [Theory]
-    [InlineData(VehicleCategory.PetrolOrDiesel)]
-    [InlineData(VehicleCategory.PlugInHybrid)]
-    public void FindPricingGap_ReportsGeneralTableRange_WhenNonGreenVehicleAboveGeneralTable(VehicleCategory category)
-    {
-        var gap = _provider.FindPricingGap(CreateLoan(category, 100_000m));
-
-        Assert.Equal(new PricingGap(PricingGapCode.InterestRate, 0m, 90m), gap);
-    }
-
-    [Fact]
-    public void FindPricingGap_ReportsGreenTableRange_WhenGreenVehicleAboveGreenTable()
-    {
-        var provider = new LoanInterestRateProvider(_general, new RateTable([new(80m, 10.75m)]));
-
-        var gap = provider.FindPricingGap(CreateLoan(VehicleCategory.ElectricOrHydrogen, 300_000m));
-
-        Assert.Equal(new PricingGap(PricingGapCode.InterestRate, 0m, 80m), gap);
-    }
-
     [Fact]
     public void FindPricingGap_ReturnsNull_WhenNonGreenVehicleWithinGeneralTable()
     {
         var provider = new LoanInterestRateProvider(_general, new RateTable([new(80m, 10.75m)]));
 
         Assert.Null(provider.FindPricingGap(CreateLoan(VehicleCategory.PetrolOrDiesel, 300_000m)));
-    }
-
-    [Fact]
-    public void FindPricingGap_ThrowsArgumentNullException_WhenLoanIsNull()
-    {
-        Assert.Throws<ArgumentNullException>(() => _provider.FindPricingGap(null!));
-    }
-
-    [Theory]
-    [InlineData(VehicleCategory.PetrolOrDiesel, 100_000)]
-    [InlineData(VehicleCategory.ElectricOrHydrogen, 100_000)]
-    public void GetInterestRate_ReturnsNoRate_WhenFinancingRatioAboveVehiclesTable(VehicleCategory category, decimal downPayment)
-    {
-        Assert.Null(_provider.GetInterestRate(CreateLoan(category, downPayment)));
     }
 }

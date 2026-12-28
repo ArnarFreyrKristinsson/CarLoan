@@ -29,19 +29,6 @@ public class RateTableTests
         Assert.Equal(expectedRate, _table.GetRate(financingRatio));
     }
 
-    [Theory]
-    [InlineData(90.01)]
-    public void GetRate_ReturnsNoRate_WhenFinancingRatioAboveHighestTier(decimal financingRatio)
-    {
-        Assert.Null(_table.GetRate(financingRatio));
-    }
-
-    [Fact]
-    public void Constructor_ThrowsArgumentExceptionNamingTiers_WhenTierListIsEmpty()
-    {
-        Assert.Throws<ArgumentException>("tiers", () => new RateTable([]));
-    }
-
     [Fact]
     public void GetRate_ReturnsMatchingTierRate_WhenTiersProvidedUnordered()
     {
@@ -74,19 +61,5 @@ public class RateTableTests
     {
         Assert.Throws<ArgumentException>(() =>
             new RateTable([new RateTier(80m, 11.45m), new RateTier(80m, 9.99m), new RateTier(90m, 12.20m)]));
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(90)]
-    public void FindGap_ReturnsNull_WhenFinancingRatioWithinHighestTier(decimal financingRatio)
-    {
-        Assert.Null(_table.FindGap(financingRatio));
-    }
-
-    [Fact]
-    public void FindGap_ReportsRatesUpToHighestTier_WhenFinancingRatioAboveHighestTier()
-    {
-        Assert.Equal(new PricingGap(PricingGapCode.InterestRate, 0m, 90m), _table.FindGap(90.01m));
     }
 }

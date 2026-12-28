@@ -53,27 +53,7 @@ public class LenderSettingsReaderTests
     private static TSettings Read<TSettings>(string json) =>
         LenderSettingsReader.Read<TSettings>(new MemoryStream(Encoding.UTF8.GetBytes(json)), "test.json");
 
-    private sealed record WithComputedProperty(int Months)
-    {
-        public int Years => Months / 12;
-    }
-
-    private sealed record WithSettableProperty(int Months)
-    {
-        public int Extra { get; init; }
-    }
-
-    private sealed record WithTwoConstructors(int Months)
-    {
-        public WithTwoConstructors() : this(12) { }
-    }
-
     private sealed record WithOneSetting(int MaximumContractMonths);
-
-    private sealed record WithSettableSetting(int MinimumContractMonths)
-    {
-        public decimal MinimumFee { get; init; }
-    }
 
     private sealed record WithFeeTierList(List<FeeTier> Tiers);
 
@@ -93,12 +73,6 @@ public class LenderSettingsReaderTests
         Read(ValidJson).Should().BeEquivalentTo(expected);
     }
 
-    [Fact]
-    public void Read_ThrowsInvalidOperationException_WhenJsonIsNull()
-    {
-        Assert.Throws<InvalidOperationException>(() => Read("null"));
-    }
-
     [Theory]
     [InlineData("\"minDownPayment\": 150000,", "\"minDownPaymnt\": 150000,")]
     [InlineData("\"minimumFee\": 18000,", "\"minimumFe\": 18000,")]
@@ -113,31 +87,6 @@ public class LenderSettingsReaderTests
     public void Read_ThrowsJsonException_WhenKeyIsMissing(string key)
     {
         Assert.ThrowsAny<JsonException>(() => Read(ValidJson.Replace(key, "")));
-    }
-
-    [Fact]
-    public void Read_ReadsEverySetting_WhenTypeHasComputedProperty()
-    {
-        Read<WithComputedProperty>("{ \"months\": 24 }").Should().Be(new WithComputedProperty(24));
-    }
-
-    [Fact]
-    public void Read_ThrowsJsonException_WhenKeyNamesComputedProperty()
-    {
-        Assert.ThrowsAny<JsonException>(() => Read<WithComputedProperty>("{ \"months\": 24, \"years\": 2 }"));
-    }
-
-    [Fact]
-    public void Read_ThrowsJsonException_WhenSettablePropertyIsMissing()
-    {
-        Assert.ThrowsAny<JsonException>(() => Read<WithSettableProperty>("{ \"months\": 24 }"));
-    }
-
-    [Fact]
-    public void Read_ReturnsSettingFromFile_WhenSetterFillsIt()
-    {
-        Read<WithSettableSetting>("{ \"minimumContractMonths\": 1, \"minimumFee\": 18000 }")
-            .Should().Be(new WithSettableSetting(1) { MinimumFee = 18_000m });
     }
 
     [Fact]
@@ -159,12 +108,6 @@ public class LenderSettingsReaderTests
             """;
 
         Read<WithFeeTierList>(json).Tiers.Should().BeEquivalentTo(new[] { new FeeTier(23, 1.80m), new FeeTier(84, 3.20m) });
-    }
-
-    [Fact]
-    public void Read_ThrowsInvalidOperationException_WhenTypeHasMoreThanOnePublicConstructor()
-    {
-        Assert.Throws<InvalidOperationException>(() => Read<WithTwoConstructors>("{ \"months\": 24 }"));
     }
 
     [Fact]

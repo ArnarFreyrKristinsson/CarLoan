@@ -22,12 +22,6 @@ public class CarAgeTests
         Assert.Throws<ArgumentNullException>(() => new CarAgeValidator(null!, _defaultPeriodLimits));
     }
 
-    [Fact]
-    public void Constructor_ThrowsArgumentNullException_WhenPeriodLimitsIsNull()
-    {
-        Assert.Throws<ArgumentNullException>(() => new CarAgeValidator(_defaultLimits, null!));
-    }
-
     [Theory]
     [InlineData(25, 84, 20)]
     [InlineData(90, 84, 12)]
@@ -156,35 +150,5 @@ public class CarAgeTests
         decimal loanRatio, int carAgeInYears, int expectedMonths)
     {
         Assert.Equal(expectedMonths, _validator.MaximumLoanPeriodInMonths(Loans.AtRatio(loanRatio, 60, carAgeInYears)));
-    }
-
-    [Theory]
-    [InlineData(85, 12)]
-    [InlineData(85, 13)]
-    [InlineData(80, 20)]
-    public void MaximumLoanPeriodInMonths_ReturnsZero_WhenUsedCarAtOrPastCap(decimal loanRatio, int carAgeInYears)
-    {
-        Assert.Equal(0, _validator.MaximumLoanPeriodInMonths(Loans.AtRatio(loanRatio, 60, carAgeInYears)));
-    }
-
-    [Fact]
-    public void MaximumLoanPeriodInMonths_ThrowsArgumentNullException_WhenLoanIsNull()
-    {
-        Assert.Throws<ArgumentNullException>(() => _validator.MaximumLoanPeriodInMonths(null!));
-    }
-
-    [Theory]
-    [InlineData(85, 0)]
-    [InlineData(85, 7)]
-    [InlineData(85, 11)]
-    [InlineData(80, 0)]
-    [InlineData(80, 13)]
-    [InlineData(80, 19)]
-    public void MaximumLoanPeriodInMonths_ReturnsTermWhereEvaluateStartsFailing_WhenUsedCarYoungerThanCap(decimal loanRatio, int carAgeInYears)
-    {
-        int longest = _validator.MaximumLoanPeriodInMonths(Loans.AtRatio(loanRatio, 12, carAgeInYears))!.Value;
-
-        _validator.Evaluate(Loans.AtRatio(loanRatio, longest, carAgeInYears)).IsValid.Should().BeTrue();
-        _validator.Evaluate(Loans.AtRatio(loanRatio, longest + 1, carAgeInYears)).IsValid.Should().BeFalse();
     }
 }

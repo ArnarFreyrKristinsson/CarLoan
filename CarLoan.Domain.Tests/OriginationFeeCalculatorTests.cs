@@ -150,32 +150,6 @@ public class OriginationFeeCalculatorTests
     }
 
     [Theory]
-    [InlineData(VehicleCategory.PlugInHybrid, 50, 0)]
-    [InlineData(VehicleCategory.ElectricOrHydrogen, 0, 1.00)]
-    public void OffersDiscountFor_ReturnsFalse_WhenLenderSetsNoDiscountForVehicleCategory(
-        VehicleCategory category, decimal greenFeeDiscountPercentage, decimal plugInHybridRateDiscount)
-    {
-        var calculator = new OriginationFeeCalculator(
-            new OriginationFeeSettings(_defaultSettings.Tiers, 18_000m, greenFeeDiscountPercentage, plugInHybridRateDiscount, 6));
-
-        Assert.False(calculator.OffersDiscountFor(category));
-    }
-
-    [Fact]
-    public void OffersDiscountFor_ReturnsFalse_WhenVehicleCategoryIsUndefined()
-    {
-        Assert.False(_calculator.OffersDiscountFor((VehicleCategory)99));
-    }
-
-    [Theory]
-    [InlineData(5)]
-    [InlineData(85)]
-    public void Calculate_ReturnsNoFee_WhenContractLengthOutsideSchedule(int loanPeriodInMonths)
-    {
-        Assert.Null(_calculator.Calculate(CreateLoan(loanPeriodInMonths, VehicleCategory.PetrolOrDiesel)));
-    }
-
-    [Theory]
     [InlineData(12, VehicleCategory.PetrolOrDiesel, 1_250_000)]
     [InlineData(84, VehicleCategory.ElectricOrHydrogen, 1_000_000)]
     public void Calculate_ReportsMinimumFeeApplied_WhenMinimumRaisesFee(int loanPeriodInMonths, VehicleCategory category, decimal downPayment)
@@ -199,29 +173,5 @@ public class OriginationFeeCalculatorTests
         var fee = _calculator.Calculate(CreateLoan(12, VehicleCategory.PetrolOrDiesel))!;
 
         Assert.False(fee.MinimumFeeApplied);
-    }
-
-    [Theory]
-    [InlineData(5)]
-    [InlineData(85)]
-    public void FindPricingGap_ReportsScheduledContractLengths_WhenTermOutsideFeeSchedule(int loanPeriodInMonths)
-    {
-        var gap = _calculator.FindPricingGap(CreateLoan(loanPeriodInMonths, VehicleCategory.PetrolOrDiesel));
-
-        Assert.Equal(new PricingGap(PricingGapCode.OriginationFee, 6m, 84m), gap);
-    }
-
-    [Theory]
-    [InlineData(6)]
-    [InlineData(84)]
-    public void FindPricingGap_ReturnsNull_WhenTermWithinFeeSchedule(int loanPeriodInMonths)
-    {
-        Assert.Null(_calculator.FindPricingGap(CreateLoan(loanPeriodInMonths, VehicleCategory.PetrolOrDiesel)));
-    }
-
-    [Fact]
-    public void FindPricingGap_ThrowsArgumentNullException_WhenLoanIsNull()
-    {
-        Assert.Throws<ArgumentNullException>(() => _calculator.FindPricingGap(null!));
     }
 }

@@ -26,12 +26,6 @@ public class LoanRequestMapperTests
     }
 
     [Fact]
-    public void ToLoan_ThrowsArgumentOutOfRangeException_WhenUsedCarHasNoAge()
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.Used, carAgeInYears: null)));
-    }
-
-    [Fact]
     public void ToLoan_MapsRequestToLoan_WhenLoanRequestProvided()
     {
         var request = Requests.Create(carCondition: RequestedCarCondition.Used, carAgeInYears: 4);

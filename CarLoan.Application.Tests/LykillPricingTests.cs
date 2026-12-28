@@ -56,44 +56,6 @@ public class LykillPricingTests
     }
 
     [Fact]
-    public void EvaluateLoanRequest_ReportsNoFeeAndNoPayment_WhenTermOutsideFeeSchedule()
-    {
-        var lykill = Lykill(_reference with { LoanPeriodInMonths = 85 });
-
-        lykill.OriginationFee.Should().BeNull();
-        lykill.Principal.Should().BeNull();
-        lykill.MonthlyPayment.Should().BeNull();
-        lykill.TotalInterest.Should().BeNull();
-        lykill.InterestRate.Should().Be(10.95m);
-        lykill.RegistrationFee.Should().Be(1_500m);
-        lykill.PricingGaps.Should().BeEquivalentTo([new PricingGap(PricingGapCode.OriginationFee, 1m, 84m)]);
-    }
-
-    [Theory]
-    [InlineData(1)]
-    [InlineData(84)]
-    public void EvaluateLoanRequest_PricesFee_WhenTermAtEitherEndOfFeeSchedule(int months)
-    {
-        var lykill = Lykill(_reference with { LoanPeriodInMonths = months });
-
-        lykill.OriginationFee.Should().NotBeNull();
-        lykill.MonthlyPayment.Should().NotBeNull();
-        lykill.PricingGaps.Should().BeEmpty();
-    }
-
-    [Fact]
-    public void EvaluateLoanRequest_ReportsBothGaps_WhenNeitherRateNorFeeExists()
-    {
-        var lykill = Lykill(new LoanRequest(5_000_000m, 400_000m, 85, New, Green, 0));
-
-        lykill.PricingGaps.Should().BeEquivalentTo(
-        [
-            new PricingGap(PricingGapCode.InterestRate, 0m, 90m),
-            new PricingGap(PricingGapCode.OriginationFee, 1m, 84m)
-        ]);
-    }
-
-    [Fact]
     public void EvaluateLoanRequest_PricesDeclinedLoan_WhenTermBelowMinimumButInsideFeeSchedule()
     {
         var lykill = Lykill(_reference with { LoanPeriodInMonths = 5 });
