@@ -75,4 +75,12 @@ public class MinimumLoanAmountTests
         _validator.Narrow(LenderBounds.None with { MinimumLoanAmount = existing })
             .Should().Be(LenderBounds.None with { MinimumLoanAmount = expected });
     }
+
+    [Fact]
+    public void Narrow_ThrowsArgumentNullException_WhenBoundsIsNull()
+    {
+        var act = () => _validator.Narrow(null!);
+
+        act.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("bounds");
+    }
 }

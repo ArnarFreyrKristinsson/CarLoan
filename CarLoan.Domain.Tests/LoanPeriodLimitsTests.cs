@@ -40,4 +40,12 @@ public class LoanPeriodLimitsTests
 
         Assert.Equal(expectedMonths, limits.MaximumLoanPeriodFor(ratio, condition));
     }
+
+    [Fact]
+    public void MaximumLoanPeriodFor_KeepsGeneralLimit_WhenUsedCarLimitIsLonger()
+    {
+        var limits = new LoanPeriodLimits(80m, 84, 96);
+
+        Assert.Equal(84, limits.MaximumLoanPeriodFor(85m, CarCondition.Used));
+    }
 }

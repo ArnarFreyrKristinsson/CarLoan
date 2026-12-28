@@ -26,6 +26,12 @@ public class LoanRequestMapperTests
     }
 
     [Fact]
+    public void ToLoan_ThrowsArgumentOutOfRangeException_WhenUsedCarHasNoAge()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.Used, carAgeInYears: null)));
+    }
+
+    [Fact]
     public void ToLoan_MapsRequestToLoan_WhenLoanRequestProvided()
     {
         var request = Requests.Create(carCondition: RequestedCarCondition.Used, carAgeInYears: 4);
@@ -40,6 +46,16 @@ public class LoanRequestMapperTests
     public void ToLoan_MapsNewCarCondition_WhenNewConditionRequested()
     {
         LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.New)).Car.Condition.Should().Be(CarCondition.New);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(-1)]
+    [InlineData(7)]
+    public void ToLoan_MapsNewCarAsAgeZero_WhenCarIsNew(int? carAgeInYears)
+    {
+        LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.New, carAgeInYears: carAgeInYears))
+            .Car.Should().Be(new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
     }
 
     [Theory]

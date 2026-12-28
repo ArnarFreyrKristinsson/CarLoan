@@ -77,4 +77,35 @@ public class OriginationFeeSettingsTests
 
         Assert.Equal(greenFeeDiscountPercentage, settings.GreenFeeDiscountPercentage);
     }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-6)]
+    public void Constructor_ThrowsArgumentOutOfRangeExceptionNamingMinimumContractMonths_WhenZeroOrNegative(int minimumContractMonths)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(OriginationFeeSettings.MinimumContractMonths), () =>
+            new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, minimumContractMonths));
+    }
+
+    [Fact]
+    public void Constructor_ThrowsArgumentOutOfRangeExceptionNamingMinimumContractMonths_WhenLongerThanLongestTier()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(OriginationFeeSettings.MinimumContractMonths), () =>
+            new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, 85));
+    }
+
+    [Fact]
+    public void Constructor_ThrowsArgumentOutOfRangeExceptionNamingMinimumContractMonths_WhenLongerThanShortestTier()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(nameof(OriginationFeeSettings.MinimumContractMonths), () =>
+            new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, 24));
+    }
+
+    [Fact]
+    public void Constructor_AcceptsMinimumContractMonths_WhenEqualToShortestTier()
+    {
+        var settings = new OriginationFeeSettings(_defaultTiers, 18_000m, 50m, 1.00m, 23);
+
+        Assert.Equal(23, settings.MinimumContractMonths);
+    }
 }

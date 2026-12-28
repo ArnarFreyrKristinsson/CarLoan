@@ -59,6 +59,42 @@ public class LenderProfileTests
         act.Should().ThrowExactly<ArgumentNullException>().WithParameterName(nameof(LenderProfile.Rules));
     }
 
+    [Theory]
+    [InlineData(-0.01)]
+    [InlineData(-1_500)]
+    public void Constructor_ThrowsArgumentOutOfRangeExceptionNamingRegistrationFee_WhenNegative(decimal registrationFee)
+    {
+        var act = () => new LenderProfile("Lender", [new MinimumLoanPeriodValidator(6)], _defaultRateProvider, _defaultFeeCalculator, registrationFee, 120m);
+
+        act.Should().ThrowExactly<ArgumentOutOfRangeException>().WithParameterName(nameof(LenderProfile.RegistrationFee));
+    }
+
+    [Fact]
+    public void Constructor_AcceptsRegistrationFee_WhenZero()
+    {
+        var profile = new LenderProfile("Lender", [new MinimumLoanPeriodValidator(6)], _defaultRateProvider, _defaultFeeCalculator, 0m, 120m);
+
+        Assert.Equal(0m, profile.RegistrationFee);
+    }
+
+    [Theory]
+    [InlineData(-0.01)]
+    [InlineData(-120)]
+    public void Constructor_ThrowsArgumentOutOfRangeExceptionNamingPaymentFee_WhenNegative(decimal paymentFee)
+    {
+        var act = () => new LenderProfile("Lender", [new MinimumLoanPeriodValidator(6)], _defaultRateProvider, _defaultFeeCalculator, 1_500m, paymentFee);
+
+        act.Should().ThrowExactly<ArgumentOutOfRangeException>().WithParameterName(nameof(LenderProfile.PaymentFee));
+    }
+
+    [Fact]
+    public void Constructor_AcceptsPaymentFee_WhenZero()
+    {
+        var profile = new LenderProfile("Lender", [new MinimumLoanPeriodValidator(6)], _defaultRateProvider, _defaultFeeCalculator, 1_500m, 0m);
+
+        Assert.Equal(0m, profile.PaymentFee);
+    }
+
     [Fact]
     public void Bounds_CombinesTheLimitsOfEveryBoundingRule_WhenRulesBoundTheLoan()
     {
@@ -75,6 +111,14 @@ public class LenderProfileTests
             _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
 
         profile.Bounds.Should().Be(new LenderBounds(750_000m, 150_000m, 6, 84));
+    }
+
+    [Fact]
+    public void Bounds_IsNone_WhenNoRuleBoundsTheLoan()
+    {
+        var profile = new LenderProfile("Lender", [new MaximumLoanRatioValidator(90m)], _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
+
+        profile.Bounds.Should().Be(LenderBounds.None);
     }
 
     [Fact]
@@ -99,5 +143,26 @@ public class LenderProfileTests
             _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
 
         profile.MaximumLoanPeriodInMonths(Loans.AtRatio(85m, 60, 8)).Should().Be(48);
+    }
+
+    [Fact]
+    public void Constructor_KeepsTheRulesItWasGiven_WhenThePassedListChangesAfterwards()
+    {
+        List<ILoanRule> rules = [new MinimumLoanPeriodValidator(6)];
+        var profile = new LenderProfile("Lender", rules, _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
+
+        rules.Add(new MaximumLoanPeriodValidator(new LoanPeriodLimits(80m, 84, 72)));
+
+        profile.Validator.Validate(Loans.Create()).Should().ContainSingle();
+        profile.Bounds.Should().Be(LenderBounds.None with { MinimumLoanPeriodInMonths = 6 });
+        profile.MaximumLoanPeriodInMonths(Loans.Create()).Should().BeNull();
+    }
+
+    [Fact]
+    public void MaximumLoanPeriodInMonths_ReturnsNull_WhenNoRuleCapsTheTerm()
+    {
+        var profile = new LenderProfile("Lender", [new MinimumLoanPeriodValidator(6)], _defaultRateProvider, _defaultFeeCalculator, 1_500m, 120m);
+
+        profile.MaximumLoanPeriodInMonths(Loans.Create()).Should().BeNull();
     }
 }

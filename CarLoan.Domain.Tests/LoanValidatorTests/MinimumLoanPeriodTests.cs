@@ -69,4 +69,12 @@ public class MinimumLoanPeriodTests
         _validator.Narrow(LenderBounds.None with { MinimumLoanPeriodInMonths = existing })
             .Should().Be(LenderBounds.None with { MinimumLoanPeriodInMonths = expected });
     }
+
+    [Fact]
+    public void Narrow_ThrowsArgumentNullException_WhenBoundsIsNull()
+    {
+        var act = () => _validator.Narrow(null!);
+
+        act.Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("bounds");
+    }
 }

@@ -62,6 +62,16 @@ public class WellFormedRequestGuaranteeTests
             .Should().AllSatisfy(amount => amount.Should().BeGreaterThanOrEqualTo(0m));
     }
 
+    [Theory]
+    [MemberData(nameof(PricedExtremeWellFormedRequests))]
+    public void EvaluateLoanRequest_ReportsEveryAmount_WhenSchedulesPriceTheExtreme(LoanRequest request)
+    {
+        var evaluated = _service.EvaluateLoanRequest(request).Evaluated();
+
+        evaluated.Lenders.Should().AllSatisfy(lender => lender.PricingGaps.Should().BeEmpty());
+        Amounts(evaluated).Should().NotContainNulls();
+    }
+
     private static IEnumerable<decimal?> Amounts(LoanEvaluationOutcome.Evaluated evaluated) =>
     [
         evaluated.Loan.LoanAmount,

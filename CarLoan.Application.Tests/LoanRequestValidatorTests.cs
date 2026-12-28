@@ -105,6 +105,22 @@ public class LoanRequestValidatorTests
     }
 
     [Fact]
+    public void Validate_ReportsCarAgeRequired_WhenUsedCarHasNoAge()
+    {
+        var errors = LoanRequestValidator.Validate(Requests.Create(carCondition: RequestedCarCondition.Used, carAgeInYears: null));
+
+        errors.Should().BeEquivalentTo([new InputError(nameof(LoanRequest.CarAgeInYears), InputErrorKind.Required)]);
+    }
+
+    [Fact]
+    public void Validate_ReportsOnlyCarConditionUnsupported_WhenUnsupportedCarConditionHasNoAge()
+    {
+        var errors = LoanRequestValidator.Validate(Requests.Create(carCondition: Requests.UnsupportedCarCondition, carAgeInYears: null));
+
+        errors.Should().BeEquivalentTo([new InputError(nameof(LoanRequest.CarCondition), InputErrorKind.Unsupported)]);
+    }
+
+    [Fact]
     public void Validate_ReturnsNoErrors_WhenFieldsAreAtTheirLargestValue()
     {
         var request = Requests.Create(purchasePrice: 1_000_000_000_000m, loanPeriodInMonths: 1_200);

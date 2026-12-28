@@ -21,6 +21,24 @@ public class LoanPricerTests
     private readonly LoanPricer _pricer = new(new LoanCalculator());
 
     [Fact]
+    public void Constructor_ThrowsArgumentNullException_WhenCalculatorIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new LoanPricer(null!));
+    }
+
+    [Fact]
+    public void Price_ThrowsArgumentNullException_WhenLenderIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => _pricer.Price(null!, Loans.Create()));
+    }
+
+    [Fact]
+    public void Price_ThrowsArgumentNullException_WhenLoanIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => _pricer.Price(_lender, null!));
+    }
+
+    [Fact]
     public void Price_AddsOriginationAndRegistrationFeeToLoanAmount_WhenScheduleHasFee()
     {
         var price = _pricer.Price(_lender, Loans.Create());
@@ -45,5 +63,36 @@ public class LoanPricerTests
     public void Price_LeavesPaymentFeeOutOfTotalInterest_WhenLenderChargesOne()
     {
         _pricer.Price(_lender, Loans.Create()).TotalInterest.Should().Be(408_109.28m);
+    }
+
+    [Fact]
+    public void Price_ReportsNoPrincipalAndNoPayment_WhenScheduleHasNoFeeForTerm()
+    {
+        var price = _pricer.Price(_lender, Loans.Create(loanPeriodInMonths: 85));
+
+        price.Should().Be(new LoanPrice(10.00m, null, 2_500m, 300m, null, null, null, price.PricingGaps));
+        price.PricingGaps.Should().Equal(new PricingGap(PricingGapCode.OriginationFee, 6m, 84m));
+    }
+
+    [Fact]
+    public void Price_ReportsPrincipalButNoPayment_WhenScheduleHasNoRateForRatio()
+    {
+        var price = _pricer.Price(_lender, Loans.Create(downPayment: 100_000m));
+
+        price.InterestRate.Should().BeNull();
+        price.Principal.Should().Be(1_963_300m);
+        price.MonthlyPayment.Should().BeNull();
+        price.TotalInterest.Should().BeNull();
+        price.PricingGaps.Should().Equal(new PricingGap(PricingGapCode.InterestRate, 0m, 90m));
+    }
+
+    [Fact]
+    public void Price_ReportsBothGaps_WhenScheduleHasNeitherRateNorFee()
+    {
+        var price = _pricer.Price(_lender, Loans.Create(downPayment: 100_000m, loanPeriodInMonths: 85));
+
+        price.PricingGaps.Should().Equal(
+            new PricingGap(PricingGapCode.InterestRate, 0m, 90m),
+            new PricingGap(PricingGapCode.OriginationFee, 6m, 84m));
     }
 }

@@ -42,4 +42,10 @@ public class LoanCalculatorTests
     {
         Assert.Equal(1_772_872.12m, _loanCalculator.CalculateTotalInterest(new AnnuityTerms(4_065_500m, 10.95m, 84)));
     }
+
+    [Fact]
+    public void CalculateTotalInterest_ThrowsArgumentNullException_WhenTermsIsNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => _loanCalculator.CalculateTotalInterest(null!));
+    }
 }

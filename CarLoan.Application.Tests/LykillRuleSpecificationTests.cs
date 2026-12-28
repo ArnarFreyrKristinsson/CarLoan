@@ -96,4 +96,28 @@ public class LykillRuleSpecificationTests
         result.RegistrationFee.Should().Be(1_500m);
         result.Principal.Should().Be(1_019_500m);
     }
+
+    [Fact]
+    public void EvaluateLoanRequest_PassesMaximumLoanAmountRule_WhenOnlyFeesTakePrincipalAboveThirtyMillion()
+    {
+        var request = new LoanRequest(
+            40_000_000m, 10_000_000m, 60, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
+
+        var result = Evaluate(request);
+
+        result.ValidationResults.Should().OnlyContain(rule => rule.IsValid);
+        result.Principal.Should().Be(30_901_500m);
+    }
+
+    [Fact]
+    public void EvaluateLoanRequest_FailsMinimumLoanAmountRule_WhenOnlyFeesTakePrincipalAboveMinimum()
+    {
+        var request = new LoanRequest(
+            1_000_000m, 251_000m, 60, RequestedCarCondition.New, RequestedVehicleCategory.PetrolOrDiesel, 0);
+
+        var result = Evaluate(request);
+
+        result.FailedCodes().Should().BeEquivalentTo([LoanRuleCode.MinimumLoanAmount]);
+        result.Principal.Should().Be(772_970m);
+    }
 }
