@@ -6,5 +6,6 @@ public enum InputErrorKind
     MustNotBeNegative,
     Unsupported,
     TooLarge,
-    MustBeLessThanPurchasePrice
+    MustBeLessThanPurchasePrice,
+    Required
 }

@@ -2,10 +2,6 @@ using CarLoan.Domain.Guards;
 
 namespace CarLoan.Domain.Validators;
 
-/// <summary>
-/// Caps on the car age and the term taken together. The applicable cap depends on which
-/// side of the loan ratio threshold the loan falls.
-/// </summary>
 public sealed record CarAgeLimits(
     decimal LoanRatioThreshold,
     int MaximumCombinedYearsAboveThreshold,
