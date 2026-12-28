@@ -1,18 +1,17 @@
 # UX Findings
 
-What we have learned about real CarLoan users. This file grows; `docs/ux-rules.md` does not.
+What we learn about real CarLoan users. This file grows; `docs/ux-rules.md` does not.
 
-**Findings here outrank the general rules in `docs/ux-rules.md` when the two conflict.** A
-rule is a reasonable default; a finding is evidence about the people actually using this.
+**Findings outrank the general rules in `docs/ux-rules.md` when they conflict**: a rule is a
+default, a finding is evidence about the people using this.
 
 ## Status
 
-No findings yet. No think-aloud test has been run, and there are no personas. Until this
-file has content, builder and reviewer work from the rules alone.
+No findings, no think-aloud test, no personas yet. Until then, work from the rules alone.
 
 ## Format
 
-One entry per finding. Keep them short and concrete.
+One short, concrete entry per finding:
 
 ```
 ### <short title>
@@ -22,7 +21,7 @@ One entry per finding. Keep them short and concrete.
 - **Rules touched:** IDs from docs/ux-rules.md, if any.
 ```
 
-Example of the shape (not a real finding):
+For example (not a real finding):
 
 ```
 ### Interest rate field goes unnoticed
@@ -34,5 +33,4 @@ Example of the shape (not a real finding):
 
 ## Personas
 
-None written yet. When they exist they go here, grounded in the findings above rather than
-invented.
+None yet. When written, they go here, grounded in the findings, not invented.

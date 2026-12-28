@@ -1,14 +1,64 @@
 {
     "items":  [
                   {
-                      "key":  "8b158470b6",
-                      "date":  "2026-10-11",
+                      "key":  "3ef8665c7e",
+                      "date":  "2026-11-22",
                       "project":  "CarLoan.Application",
-                      "file":  "CarLoan.Application/Mapping/LoanRequestMapper.cs",
-                      "comment":  "// Stryker disable once Statement: equivalent, because the guard is a no-op for any CarAgeInYears \u003e= 0, and a negative age still throws ArgumentOutOfRangeException from Car\u0027s constructor (Guard.NonNegative), so only the exception\u0027s ParamName and message wording differ.",
-                      "lineHash":  "0a322140ffebd2b7b7894cb7f3ed70e5d19cc2b1",
-                      "mutant":  "CarLoan.Application/Mapping/LoanRequestMapper.cs:14  Statement mutation:  ArgumentOutOfRangeException.ThrowIfNegative(request.CarAgeInYears);  -\u003e  ;",
-                      "reason":  "the guard is a no-op for any CarAgeInYears \u003e= 0, and a negative age still throws ArgumentOutOfRangeException from Car\u0027s constructor (Guard.NonNegative), so only the exception\u0027s ParamName and message wording differ."
+                      "file":  "CarLoan.Application/Lenders/LenderSettingsReader.cs",
+                      "comment":  "// Stryker disable once Statement: equivalent, because the skipped Set and IsRequired writes hit a JsonPropertyInfo already removed from typeInfo.Properties, which System.Text.Json never configures or reads, and the type info is still mutable, so neither write throws.",
+                      "lineHash":  "8adf98dba67de9ae8fc7b5fe0c367c6eff9242bd",
+                      "mutant":  "CarLoan.Application/Lenders/LenderSettingsReader.cs:48  Statement mutation:  continue;  -\u003e  ;",
+                      "reason":  "the skipped Set and IsRequired writes hit a JsonPropertyInfo already removed from typeInfo.Properties, which System.Text.Json never configures or reads, and the type info is still mutable, so neither write throws."
+                  },
+                  {
+                      "key":  "9df679d46a",
+                      "date":  "2026-12-06",
+                      "project":  "CarLoan.Domain",
+                      "file":  "CarLoan.Domain/Pricing/LoanPricer.cs",
+                      "comment":  "// Stryker disable once Statement: equivalent, because the only public-API caller, MultiLenderLoanApplicationService, always passes a freshly built Loan from LoanRequestMapper.ToLoan, so loan is never null here, and a direct null still meets the rate provider\u0027s own ArgumentNullException for loan.",
+                      "lineHash":  "c16913a18eb068ebf3db0db8fcc41f8bdda8a11b",
+                      "mutant":  "CarLoan.Domain/Pricing/LoanPricer.cs:17  Statement mutation:  ArgumentNullException.ThrowIfNull(loan);  -\u003e  ;",
+                      "reason":  "the only public-API caller, MultiLenderLoanApplicationService, always passes a freshly built Loan from LoanRequestMapper.ToLoan, so loan is never null here, and a direct null still meets the rate provider\u0027s own ArgumentNullException for loan."
+                  },
+                  {
+                      "key":  "d71dcc3be8",
+                      "date":  "2026-12-13",
+                      "project":  "CarLoan.Presentation",
+                      "file":  "CarLoan.Presentation/Input/TypedNumber.cs",
+                      "comment":  "// Stryker disable once String: equivalent, because the null fallback only feeds a filter that keeps ASCII digits, and \"Stryker was here!\" has none, so a null input still leaves digits empty and Parse still returns null.",
+                      "lineHash":  "5962cff47cce40f22254b6d4cce4d1abbf44d237",
+                      "mutant":  "CarLoan.Presentation/Input/TypedNumber.cs:10  String mutation:  string.Empty  -\u003e  \"Stryker was here!\"",
+                      "reason":  "the null fallback only feeds a filter that keeps ASCII digits, and \"Stryker was here!\" has none, so a null input still leaves digits empty and Parse still returns null."
+                  },
+                  {
+                      "key":  "510c21a056",
+                      "date":  "2026-12-13",
+                      "project":  "CarLoan.Presentation",
+                      "file":  "CarLoan.Presentation/Messages/RuleResultMessages.cs",
+                      "comment":  "// Stryker disable once String: equivalent, because the placeholder Text is never read: LoanText.Rule uses only Kind, Limit, Basis, Threshold, TermWithinThreshold and LimitWithinThreshold, and `with { Text = ... }` replaces it before the message is returned.",
+                      "lineHash":  "b9252012847ac6e938f315a7121f64b9d0635281",
+                      "mutant":  "CarLoan.Presentation/Messages/RuleResultMessages.cs:122  String mutation:  string.Empty  -\u003e  \"Stryker was here!\"",
+                      "reason":  "the placeholder Text is never read: LoanText.Rule uses only Kind, Limit, Basis, Threshold, TermWithinThreshold and LimitWithinThreshold, and `with { Text = ... }` replaces it before the message is returned."
+                  },
+                  {
+                      "key":  "6010da299c",
+                      "date":  "2026-12-13",
+                      "project":  "CarLoan.Presentation",
+                      "file":  "CarLoan.Presentation/Results/ResultView.cs",
+                      "comment":  "// Stryker disable once Linq: equivalent, because the UI\u0027s engine from LoanEngine.Create() always answers with exactly one lender, so Single and SingleOrDefault return the same result; they differ only on an empty list, which is outside the contract, and both versions throw there anyway.",
+                      "lineHash":  "2ed3e21a7e080c2d5552a6e39fa2b4c03b87bd02",
+                      "mutant":  "CarLoan.Presentation/Results/ResultView.cs:86  Linq method mutation (Single() to SingleOrDefault()):  evaluated.Lenders.Single  -\u003e  evaluated.Lenders.SingleOrDefault",
+                      "reason":  "the UI\u0027s engine from LoanEngine.Create() always answers with exactly one lender, so Single and SingleOrDefault return the same result; they differ only on an empty list, which is outside the contract, and both versions throw there anyway."
+                  },
+                  {
+                      "key":  "ae979e8b09",
+                      "date":  "2026-12-13",
+                      "project":  "CarLoan.Presentation",
+                      "file":  "CarLoan.Presentation/Screen/CalculatorScreen.cs",
+                      "comment":  "// Stryker disable once Statement: equivalent, because with a null engine, the CalculatorSliders constructor on the next line throws the same ArgumentNullException with ParamName \"engine\" and the default message, so a caller sees the same exception either way.",
+                      "lineHash":  "bdcace7872de41dd264d111aa4ae6b92508d69a1",
+                      "mutant":  "CarLoan.Presentation/Screen/CalculatorScreen.cs:19  Statement mutation:  ArgumentNullException.ThrowIfNull(engine);  -\u003e  ;",
+                      "reason":  "with a null engine, the CalculatorSliders constructor on the next line throws the same ArgumentNullException with ParamName \"engine\" and the default message, so a caller sees the same exception either way."
                   }
               ]
 }

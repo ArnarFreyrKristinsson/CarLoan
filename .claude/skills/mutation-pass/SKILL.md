@@ -1,79 +1,95 @@
 ---
 name: mutation-pass
-description: Runs a mutation-testing pass over the CarLoan engine after an engine change is finished and committed. Use when the engine part of a story is done, or when asked to run Stryker or a mutation pass.
+description: Runs a mutation-testing pass over the CarLoan engine and the UI's display logic, once, before a branch with changes to either is pushed. Use when the branch is about to be pushed or a pull request opened, or when asked to run Stryker or a mutation pass.
 ---
 
 # Mutation pass
 
-You are the orchestrator of a mutation pass. You decide what happens next; you do not do
-the work yourself. Two subagents make the judgment calls, and the scripts in
-`tools/mutation/` are the referee whose verdict nobody argues with, you included.
+You orchestrate a mutation pass: you decide what happens next, not do the work. Two subagents
+make the judgment calls; the scripts in `tools/mutation/` are the referee, whose verdict nobody
+argues with, you included.
 
-**There is no score to reach.** Nobody in this process is asked to raise the mutation
-score, and the scripts do not print it. Every surviving mutant ends in one of four places:
-killed by a test the lender's terms justify, excused with a checked reason, parked, or
-flagged as a possible bug. A pass where everything ends up parked is a finished pass.
+**There is no score to reach.** Nobody is asked to raise it and the scripts don't print it. Each
+surviving mutant ends killed by a test its spec justifies, excused with a checked reason, parked,
+or flagged as a possible bug. A pass where everything is parked is a finished pass.
 
 Why it is built this way, and what is manual: `docs/mutation/README.md`.
 
+## What a pass covers
+
+The engine and the display logic alike, whichever changed, each judged against its own spec:
+
+| Code | Its spec |
+|---|---|
+| Engine (`CarLoan.Domain`, `CarLoan.Application`) | `docs/rules/` and `docs/api-contract.md` |
+| Display logic | the story's Given/When/Then, `docs/api-contract.md`, `docs/ux-rules.md` and `docs/ux-findings.md` |
+
+Rendering (components, markup, CSS, JS) has no tests, so it is never mutated.
+
 ## Before you start
 
-The engine change is finished: reviewed by `engine-reviewer` and committed. A pass starts
-from a clean working tree and the first script stops if it is not.
+A pass runs once, before the branch is pushed, covering every engine and display-logic change
+since `master`; skip it if none changed since the branch's last pass. The work is finished and
+committed, engine changes reviewed by `engine-reviewer` and display logic by
+`display-logic-reviewer`. The first script stops unless the working tree is clean.
 
 Run every script as
 `powershell -NoProfile -ExecutionPolicy Bypass -File tools/mutation/<script>.ps1 <arguments>`.
-Scripts that run Stryker take one to four minutes: start them in the background and wait.
+Those running Stryker take one to four minutes: start them in the background and wait.
 
 ## Process
 
-1. **Start.** Run `Start-Pass.ps1`. It prints the queue: one key per surviving mutant, each
-   with a brief at `StrykerOutput/mutation/briefs/<key>.md`. An empty queue means go to
-   step 4.
+1. **Start.** `Start-Pass.ps1` prints the queue: one key per surviving mutant, each with a brief
+   at `StrykerOutput/mutation/briefs/<key>.md`. Empty queue: go to step 4.
 
-2. **Test writer, one mutant at a time.** For each key, call the `mutant-test-writer`
-   subagent. Give it the path of its brief and nothing else: no score, no queue size, no
-   word about other mutants. When it returns, **always** run `Confirm-Kill.ps1 -Key <key>`,
-   whatever it reported. The script checks the attempt, keeps it only if Stryker confirms
-   the kill, and undoes it otherwise.
-   - `KILLED`: next mutant.
+2. **Test writer, one mutant at a time.** For each key, call `mutant-test-writer` with its brief
+   path and nothing else: no score, no queue size, no word about other mutants. When it returns,
+   **always** run `Test-Attempt.ps1 -Key <key>`, whatever it reported. The script runs the guard,
+   builds and runs the tests once, keeps the attempt if all pass and undoes it otherwise. It
+   doesn't run Stryker: whether a kept test kills its mutant is decided once, in step 4.
+   - `TEST KEPT`: next mutant.
    - Failed with attempts left, and the writer reported `TEST WRITTEN`: call a fresh
-     `mutant-test-writer` with the brief path and the script's message as a note on the
-     earlier attempt.
-   - The writer reported `NO TEST`, or no attempts are left: go to step 3 for this mutant.
+     `mutant-test-writer` with the brief path and the script's message as a note on the earlier
+     attempt.
+   - The writer reported `NO TEST`, or no attempts left: step 3 for this mutant.
    - The writer reported `POSSIBLE BUG`: run
      `Set-Verdict.ps1 -Key <key> -Verdict Bug -Reason "<its reason>"`. Next mutant.
 
-   Never run two writers at once. The guard judges whatever is in the working tree, so the
-   tree must hold one attempt at a time.
+   Never run two writers at once: the guard judges the working tree, which must hold one attempt
+   at a time.
 
-3. **Judge.** Call the `mutant-judge` subagent with the brief path and nothing else. Record
-   its two lines as they are:
-   `Set-Verdict.ps1 -Key <key> -Verdict <verdict> -Reason "<reason>"`.
-   - `Killable`: call `mutant-test-writer` once more with the brief path and the judge's
-     reason as a hint, then `Confirm-Kill.ps1 -Key <key>`. Whatever the result, next mutant.
-   - `Equivalent`, `Unsure`, `Bug`: next mutant. `End-Pass.ps1` acts on the verdict.
+3. **Judge.** Call `mutant-judge` with the brief path and nothing else. Record its two lines as
+   they are: `Set-Verdict.ps1 -Key <key> -Verdict <verdict> -Reason "<reason>"`.
+   - `Killable`: call `mutant-test-writer` once more with the brief path and the judge's reason
+     as a hint, then `Test-Attempt.ps1 -Key <key>`. Whatever the result, next mutant.
+   - `Equivalent`, `Unsure`, `Bug`: next mutant; `End-Pass.ps1` acts on the verdict.
 
-4. **End.** Run `End-Pass.ps1`. It places and checks the excuses, parks the rest, writes
-   the bug flags, runs the CI checks, draws the monthly sample when one is due, and stages
-   everything.
+4. **End the round.** `End-Pass.ps1` places the excuses, then runs Stryker once, only if there is
+   a kept test or an excuse to check. That run confirms which kept tests killed their mutant and
+   checks every excuse. A kept test whose mutant survived is removed, and the script says where
+   the mutant goes next:
+   - `ROUND NOT FINISHED`: for each `WRITER <key>` line, call a fresh `mutant-test-writer` with
+     the brief path and the note path it gives (the removed test and Stryker's result, to change
+     or replace), then `Test-Attempt.ps1 -Key <key>`, handled as in step 2. For each
+     `JUDGE <key>` line, step 3. Then `End-Pass.ps1` again.
+   - `Pass finished`: it has parked the rest, written the bug flags, run the CI checks and staged
+     everything. Step 5.
 
-5. **Commit and report.** Commit what is staged, if anything is, with a message that says
-   it is a mutation pass. Do not push. Report the lines `End-Pass.ps1` printed, as they
-   are, and nothing about a score.
+5. **Commit and report.** Commit what is staged, if anything, with a message saying it is a
+   mutation pass. Don't push. Report the lines `End-Pass.ps1` printed, as they are, and nothing
+   about a score.
 
 ## Hard rules
 
-- **You write no tests and judge no mutants.** If you catch yourself reading a brief to
-  decide what it should be, hand it to the subagent whose job that is.
-- **You edit nothing by hand during a pass**: no production code, no test, no `// Stryker`
-  comment, nothing under `tools/mutation/`, not `stryker-config.json`, not the files in
-  `docs/mutation/`. The scripts are the only thing that writes them.
-- **Do not steer the agents toward an outcome.** No "try harder", no "we need this one
-  killed", no mention of how many are left. Pass on the brief, the script's message or the
-  judge's hint, and nothing of your own.
-- **Do not retry past the script.** When `Confirm-Kill.ps1` says no attempts are left, that
-  mutant is done for this pass. Parked mutants are not retried in later passes either,
-  until their code changes.
-- **A script that prints `STOP` or `CHECKS FAILED` ends the pass.** Report what it said. Do
-  not work around it.
+- **You write no tests and judge no mutants.** Reading a brief to decide what it should be means
+  handing it to the subagent whose job that is.
+- **You edit nothing by hand during a pass**: no production code, test, `// Stryker` comment,
+  anything under `tools/mutation/`, `stryker-config.json` or `docs/mutation/`. Only the scripts
+  write them.
+- **Don't steer the agents.** No "try harder", "we need this one killed" or count of what's
+  left. Pass on the brief, the script's message or the judge's hint, nothing of your own.
+- **Don't retry past the script.** When `Test-Attempt.ps1` says no attempts are left, that mutant
+  is done for this pass. Parked mutants aren't retried in later passes either, until their code
+  changes.
+- **A script printing `STOP` or `CHECKS FAILED` ends the pass.** Report what it said; don't work
+  around it.

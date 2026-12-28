@@ -4,12 +4,15 @@ on:
   push:
   pull_request:
     branches: [master]
+  # Started by the "Push formatting" step below, whose own push starts no workflow.
+  workflow_dispatch:
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write   # push the formatting commit
+      actions: write    # start CI on that commit
 
     steps:
       - name: Checkout
@@ -31,8 +34,31 @@ jobs:
       - name: Restore
         run: dotnet restore
 
-      - name: Verify formatting
-        run: dotnet format --verify-no-changes --no-restore
+      - name: Format
+        run: dotnet format --no-restore
+
+      - name: Push formatting
+        # Branch pushes and manual runs only: a pull_request run checks out a merge commit,
+        # and master takes changes through pull requests.
+        if: >-
+          github.event_name != 'pull_request' &&
+          startsWith(github.ref, 'refs/heads/') &&
+          github.ref != 'refs/heads/master'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if git diff --quiet; then
+            echo "Already formatted."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Format code"
+          git push origin "HEAD:$BRANCH"
+          # A push made with GITHUB_TOKEN starts no workflow, so CI is started on the new commit
+          # by hand. That run gives the commit its checks and its coverage upload.
+          gh workflow run ci.yml --ref "$BRANCH"
 
       - name: Build
         run: dotnet build --configuration Release --no-restore

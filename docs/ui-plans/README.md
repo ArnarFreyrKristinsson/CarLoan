@@ -1,12 +1,8 @@
 # UI Plans
 
-One file per screen, named after the screen: `docs/ui-plans/<screen>.md`.
-
-The builder writes the plan **before** building the screen and updates it after the
-self-check and each review round. It is where you can see what the UI decided and why
+One file per screen, `docs/ui-plans/<screen>.md`, written by the builder **before** building
+the screen and updated after the self-check and each review round: what the UI decided and why,
 without reading the code.
-
-No plan files exist yet — the first one is written when the first screen is built.
 
 ## Template
 
@@ -18,8 +14,8 @@ No plan files exist yet — the first one is written when the first screen is bu
 
 ## Rule plan
 
-One line per rule in docs/ux-rules.md: how this screen satisfies it, or why it does not
-apply. Every ID N1–N10 and S1–S8 appears exactly once. Overlapping pairs may share a line.
+One line per rule in docs/ux-rules.md: how this screen satisfies it, or why it does not apply.
+Every ID N1–N10 and S1–S8 exactly once; overlapping pairs may share a line.
 
 | ID | How this screen satisfies it, or why it doesn't apply |
 |---|---|
@@ -28,8 +24,8 @@ apply. Every ID N1–N10 and S1–S8 appears exactly once. Overlapping pairs may
 
 ## Acceptance criteria
 
-One line per Given/When/Then in the story: how the built screen satisfies it. Filled in at
-the self-check, against the screen as built.
+One line per Given/When/Then in the story: how the built screen satisfies it, filled in at the
+self-check against the screen as built.
 
 | Criterion | How the built screen satisfies it |
 |---|---|
@@ -37,8 +33,7 @@ the self-check, against the screen as built.
 
 ## Findings applied
 
-Which entries from docs/ux-findings.md shaped this screen, and how. "None yet" is a valid
-answer while that file is empty.
+Which entries from docs/ux-findings.md shaped this screen, and how ("None yet" while it is empty).
 
 ## Self-check
 
@@ -53,6 +48,6 @@ Date, and the result per rule that needed a fix: what was wrong, what changed.
 
 ## For human decision
 
-Rule conflicts the builder declined to resolve, and anything left after the last round.
-State the finding, both rules involved, and the reasoning. Empty is the normal case.
+Rule conflicts the builder declined to resolve, and anything left after the last round: the
+finding, both rules involved, and the reasoning. Empty is the normal case.
 ```

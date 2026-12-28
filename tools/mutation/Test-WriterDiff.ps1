@@ -24,7 +24,7 @@ if (-not (Test-Path $acceptedTreePath)) {
     Write-Output 'STOP: no pass is running. Start one with Start-Pass.ps1.'
     exit 2
 }
-$acceptedTree = (Get-Content $acceptedTreePath -Raw).Trim()
+$acceptedTree = (Get-Content $acceptedTreePath -Raw -Encoding UTF8).Trim()
 $currentTree = (Invoke-Git write-tree | Select-Object -First 1).Trim()
 if ($acceptedTree -ne $currentTree) { $violations.Add('The git index was changed outside the scripts.') }
 
@@ -37,7 +37,7 @@ foreach ($path in @(Get-PendingPaths)) {
     }
 
     if ($untracked -contains $path) {
-        $added = @(Get-Content (Join-Path $RepoRoot $path))
+        $added = @(Get-Content (Join-Path $RepoRoot $path) -Encoding UTF8)
     }
     else {
         $diff = @(Invoke-Git diff --unified=0 -- $path)
