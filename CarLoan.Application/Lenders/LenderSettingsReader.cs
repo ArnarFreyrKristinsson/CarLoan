@@ -6,10 +6,18 @@ namespace CarLoan.Application.Lenders;
 
 internal static class LenderSettingsReader
 {
+    /// <summary>
+    /// Reads a lender's settings file and refuses one with a missing or misspelled setting, so a buyer is
+    /// never quoted a price from incomplete terms.
+    /// </summary>
     public static TSettings Read<TSettings>(Stream json, string sourceName) =>
         JsonSerializer.Deserialize<TSettings>(json, CreateOptions())
             ?? throw new InvalidOperationException($"Lender settings '{sourceName}' are empty.");
 
+    /// <summary>
+    /// Sets how strict the reading is, so an unknown or missing setting is an error and not silently
+    /// ignored.
+    /// </summary>
     // Not cached: a cached options instance makes test results depend on test order.
     private static JsonSerializerOptions CreateOptions() => new()
     {
@@ -18,6 +26,10 @@ internal static class LenderSettingsReader
         TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { RequireEverySetting } }
     };
 
+    /// <summary>
+    /// Makes leaving out a setting an error, since a forgotten fee or discount would otherwise quietly
+    /// count as zero.
+    /// </summary>
     private static void RequireEverySetting(JsonTypeInfo typeInfo)
     {
         if (typeInfo.Kind != JsonTypeInfoKind.Object)

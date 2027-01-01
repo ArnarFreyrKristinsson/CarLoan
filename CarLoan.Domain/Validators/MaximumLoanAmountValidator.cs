@@ -8,6 +8,10 @@ public sealed class MaximumLoanAmountValidator(decimal maximumLoanAmount) : ILoa
 {
     private readonly decimal _maximumLoanAmount = Guard.Positive(maximumLoanAmount, nameof(maximumLoanAmount));
 
+    /// <summary>
+    /// Checks the loan against the largest one the lender grants, so a buyer who asks for too much is told
+    /// where the limit is.
+    /// </summary>
     public LoanRuleResult Evaluate(Loan loan)
     {
         ArgumentNullException.ThrowIfNull(loan);

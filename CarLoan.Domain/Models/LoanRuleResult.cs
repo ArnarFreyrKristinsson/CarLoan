@@ -15,6 +15,10 @@ public sealed record LoanRuleResult
 
     public IReadOnlyDictionary<LoanRuleParameter, decimal>? Parameters { get; }
 
+    /// <summary>
+    /// Records the outcome of one lender rule, carrying the limits behind it only when the loan fails, so
+    /// the buyer can be told what to change.
+    /// </summary>
     public static LoanRuleResult Create(
         LoanRuleCode code,
         bool isValid,
