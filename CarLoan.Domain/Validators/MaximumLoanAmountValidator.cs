@@ -4,19 +4,21 @@ using Params = System.Collections.Generic.Dictionary<CarLoan.Domain.Models.LoanR
 
 namespace CarLoan.Domain.Validators;
 
-public class MaximumLoanAmountValidator(decimal maximumLoanAmount) : ILoanRule
+public sealed class MaximumLoanAmountValidator(decimal maximumLoanAmount) : ILoanRule
 {
     private readonly decimal _maximumLoanAmount = Guard.Positive(maximumLoanAmount, nameof(maximumLoanAmount));
 
+    /// <summary>
+    /// Checks the loan against the largest one the lender grants, so a buyer who asks for too much is told
+    /// where the limit is.
+    /// </summary>
     public LoanRuleResult Evaluate(Loan loan)
     {
         ArgumentNullException.ThrowIfNull(loan);
 
-        bool isValid = loan.Terms.LoanAmount <= _maximumLoanAmount;
         return LoanRuleResult.Create(
             LoanRuleCode.MaximumLoanAmount,
-            isValid,
-            $"Loan amount must not exceed {_maximumLoanAmount:N0}.",
+            loan.Terms.LoanAmount <= _maximumLoanAmount,
             new Params { [LoanRuleParameter.Maximum] = _maximumLoanAmount });
     }
 }

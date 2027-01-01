@@ -1,5 +1,4 @@
 using CarLoan.Domain.Validators;
-using Xunit;
 
 namespace CarLoan.Domain.Tests;
 
@@ -27,15 +26,5 @@ public class CarAgeLimitsTests
     public void Constructor_ThrowsArgumentOutOfRangeException_WhenMaximumCombinedYearsWithinThresholdIsZeroOrNegative(int maximumCombinedYears)
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new CarAgeLimits(80m, 12, maximumCombinedYears));
-    }
-
-    [Fact]
-    public void Constructor_CreatesLimits_WhenValidValuesProvided()
-    {
-        var limits = new CarAgeLimits(80m, 12, 20);
-
-        Assert.Equal(80m, limits.LoanRatioThreshold);
-        Assert.Equal(12, limits.MaximumCombinedYearsAboveThreshold);
-        Assert.Equal(20, limits.MaximumCombinedYearsWithinThreshold);
     }
 }

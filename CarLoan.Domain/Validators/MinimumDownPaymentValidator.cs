@@ -4,19 +4,32 @@ using Params = System.Collections.Generic.Dictionary<CarLoan.Domain.Models.LoanR
 
 namespace CarLoan.Domain.Validators;
 
-public class MinimumDownPaymentValidator(decimal allowedMinimumDownPayment) : ILoanRule
+public sealed class MinimumDownPaymentValidator(decimal minimumDownPayment) : ILoanRule, IBoundingRule
 {
-    private readonly decimal _minimumDownPayment = Guard.Positive(allowedMinimumDownPayment, nameof(allowedMinimumDownPayment));
+    private readonly decimal _minimumDownPayment = Guard.Positive(minimumDownPayment, nameof(minimumDownPayment));
 
+    /// <summary>
+    /// Checks that the buyer puts enough of their own money into the car for the lender to take on the
+    /// loan.
+    /// </summary>
     public LoanRuleResult Evaluate(Loan loan)
     {
         ArgumentNullException.ThrowIfNull(loan);
 
-        bool isValid = loan.Terms.DownPayment >= _minimumDownPayment;
         return LoanRuleResult.Create(
             LoanRuleCode.MinimumDownPayment,
-            isValid,
-            $"Down payment must be at least {_minimumDownPayment:N0}.",
+            loan.Terms.DownPayment >= _minimumDownPayment,
             new Params { [LoanRuleParameter.Minimum] = _minimumDownPayment });
+    }
+
+    /// <summary>
+    /// Contributes the smallest down payment the lender accepts, where the down payment slider starts. It
+    /// also counts towards the lowest price worth offering.
+    /// </summary>
+    public LenderBounds Narrow(LenderBounds bounds)
+    {
+        ArgumentNullException.ThrowIfNull(bounds);
+
+        return bounds with { MinimumDownPayment = Math.Max(bounds.MinimumDownPayment, _minimumDownPayment) };
     }
 }

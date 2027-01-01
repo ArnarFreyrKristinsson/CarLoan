@@ -2,10 +2,6 @@ using CarLoan.Domain.Guards;
 
 namespace CarLoan.Domain.Validators;
 
-/// <summary>
-/// Caps on the car age and the term taken together. The applicable cap depends on which
-/// side of the loan ratio threshold the loan falls.
-/// </summary>
 public sealed record CarAgeLimits(
     decimal LoanRatioThreshold,
     int MaximumCombinedYearsAboveThreshold,
@@ -15,6 +11,10 @@ public sealed record CarAgeLimits(
     public int MaximumCombinedYearsAboveThreshold { get; } = Guard.Positive(MaximumCombinedYearsAboveThreshold, nameof(MaximumCombinedYearsAboveThreshold));
     public int MaximumCombinedYearsWithinThreshold { get; } = Guard.Positive(MaximumCombinedYearsWithinThreshold, nameof(MaximumCombinedYearsWithinThreshold));
 
+    /// <summary>
+    /// Gives how old a used car may be by the end of its loan, which is stricter when more of the price is
+    /// borrowed.
+    /// </summary>
     public int MaximumCombinedYearsFor(decimal loanRatio) =>
         loanRatio > LoanRatioThreshold
             ? MaximumCombinedYearsAboveThreshold

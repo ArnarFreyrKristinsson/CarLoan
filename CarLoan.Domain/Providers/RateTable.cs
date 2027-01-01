@@ -1,38 +1,30 @@
-using CarLoan.Domain.Guards;
+using CarLoan.Domain.Models;
+using CarLoan.Domain.Schedules;
 
 namespace CarLoan.Domain.Providers;
 
-/// <summary>A rate schedule keyed on the financing ratio (LTV).</summary>
-public sealed class RateTable(IReadOnlyList<RateTier> tiers, decimal defaultInterestRate)
+public sealed class RateTable(IReadOnlyList<RateTier> tiers)
 {
-    private readonly IReadOnlyList<RateTier> _tiers = ValidateAndSort(tiers);
-    private readonly decimal _defaultInterestRate = Guard.Positive(defaultInterestRate, nameof(defaultInterestRate));
+    private readonly IReadOnlyList<RateTier> _tiers = Bands.ValidateAndSort(tiers, UpperBound, nameof(tiers));
 
-    ///<summary>
-    ///Returns the rate for the given financing ratio, or the default rate when the ratio sits above every band. 
-    ///</summary>
-    public decimal GetRate(decimal financingRatio)
-    {
-        foreach (var (maximumFinancingRatio, interestRate) in _tiers)
-        {
-            if (financingRatio <= maximumFinancingRatio)
-            {
-                return interestRate;
-            }
-        }
+    /// <summary>
+    /// Finds the interest rate for the share of the price being borrowed. Borrowing more than the lender
+    /// finances has no rate.
+    /// </summary>
+    public decimal? GetRate(decimal financingRatio) => Bands.Covering(_tiers, UpperBound, financingRatio)?.InterestRate;
 
-        return _defaultInterestRate;
-    }
+    /// <summary>
+    /// Gives the range of financing the lender has rates for when a loan is outside it, which becomes the
+    /// buyer's explanation for a missing payment.
+    /// </summary>
+    public PricingGap? FindGap(decimal financingRatio) =>
+        GetRate(financingRatio) is null
+            ? new PricingGap(PricingGapCode.InterestRate, 0m, UpperBound(_tiers[^1]))
+            : null;
 
-    private static IReadOnlyList<RateTier> ValidateAndSort(IReadOnlyList<RateTier> tiers)
-    {
-        Guard.NoNullElements(tiers, nameof(tiers));
-
-        if (tiers.GroupBy(tier => tier.MaximumFinancingRatio).Any(group => group.Count() > 1))
-        {
-            throw new ArgumentException("Tier list must not contain duplicate maximum financing ratios.", nameof(tiers));
-        }
-
-        return [.. tiers.OrderBy(tier => tier.MaximumFinancingRatio)];
-    }
+    /// <summary>
+    /// Marks where a rate tier ends, which lets interest rates share their band lookup with the fee
+    /// schedule.
+    /// </summary>
+    private static decimal UpperBound(RateTier tier) => tier.MaximumFinancingRatio;
 }
