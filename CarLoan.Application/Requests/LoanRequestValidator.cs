@@ -11,6 +11,10 @@ public static class LoanRequestValidator
 
     internal const int SmallestWholeAmount = 1;
 
+    /// <summary>
+    /// Finds every input that makes no sense as a loan, so the buyer can correct them all at once and
+    /// lenders only see requests they can answer.
+    /// </summary>
     public static IReadOnlyList<InputError> Validate(LoanRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -47,8 +51,15 @@ public static class LoanRequestValidator
         return errors;
     }
 
+    /// <summary>
+    /// Answers whether a price is usable on its own, for figures and sliders that only depend on the price.
+    /// </summary>
     internal static bool IsValidPurchasePrice(decimal purchasePrice) => ValidatePurchasePrice(purchasePrice) is null;
 
+    /// <summary>
+    /// Holds the one definition of an acceptable price, so a full request and a price checked alone never
+    /// disagree.
+    /// </summary>
     private static InputError? ValidatePurchasePrice(decimal purchasePrice) =>
         purchasePrice <= 0 ? new(nameof(LoanRequest.PurchasePrice), InputErrorKind.MustBePositive)
         : purchasePrice > MaximumPurchasePrice ? new(nameof(LoanRequest.PurchasePrice), InputErrorKind.TooLarge)

@@ -8,6 +8,10 @@ public sealed class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanR
 {
     private readonly LoanPeriodLimits _limits = Guard.NotNull(limits, nameof(limits));
 
+    /// <summary>
+    /// Gives the longest term open to this car and share of the price borrowed, for the limit marked on the
+    /// term slider.
+    /// </summary>
     public int? MaximumLoanPeriodInMonths(Loan loan)
     {
         ArgumentNullException.ThrowIfNull(loan);
@@ -15,6 +19,10 @@ public sealed class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanR
         return _limits.MaximumLoanPeriodFor(loan.Terms.LoanRatio, loan.Car.Condition);
     }
 
+    /// <summary>
+    /// Checks that the loan is not spread over more months than the lender accepts. A failure names the
+    /// limit for this particular car and financing.
+    /// </summary>
     public LoanRuleResult Evaluate(Loan loan)
     {
         ArgumentNullException.ThrowIfNull(loan);
@@ -28,6 +36,9 @@ public sealed class MaximumLoanPeriodValidator(LoanPeriodLimits limits) : ILoanR
         return LoanRuleResult.Create(LoanRuleCode.MaximumLoanPeriod, loan.Terms.LoanPeriodInMonths <= limit, parameters);
     }
 
+    /// <summary>
+    /// Contributes the longest term the lender offers on any car, where the term slider ends.
+    /// </summary>
     public LenderBounds Narrow(LenderBounds bounds)
     {
         ArgumentNullException.ThrowIfNull(bounds);

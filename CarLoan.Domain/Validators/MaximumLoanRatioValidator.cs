@@ -8,6 +8,10 @@ public sealed class MaximumLoanRatioValidator(decimal maximumLoanRatio) : ILoanR
 {
     private readonly decimal _maximumLoanRatio = Guard.Positive(maximumLoanRatio, nameof(maximumLoanRatio));
 
+    /// <summary>
+    /// Checks that the buyer pays enough of the price themselves for the lender to finance the rest, and
+    /// names the highest share it will finance if not.
+    /// </summary>
     public LoanRuleResult Evaluate(Loan loan)
     {
         ArgumentNullException.ThrowIfNull(loan);
