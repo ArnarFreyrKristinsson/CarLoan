@@ -15,9 +15,28 @@ the display-logic builder (skill `presentation-building`). Each skill adds its o
 
 ## Comments
 
-Default to no comments. Only add one if a competent developer would otherwise change the code
-and break something. One line at most. Don't explain what the code does, defend a design
-choice, or point to docs. If code needs explaining, rename or restructure it first.
+Default to no comments, except summaries. Only add any other if a competent developer would
+otherwise change the code and break something. One line at most. Don't explain what the code does,
+defend a design choice, or point to docs. If code needs explaining, rename or restructure it first.
+
+### Method summaries
+
+Every method has an XML comment (`/// <summary>`) saying what it is for and why it is there.
+Test methods have none.
+
+- 1–2 sentences, in plain language.
+- Let the reason come through naturally, without phrases like "needed because", "required for"
+  or "this is necessary".
+- Don't describe how it works, step by step or otherwise.
+- Don't just repeat the method name or list its parameters.
+- Base the reason on how the method is actually used: check what calls it first.
+- Changing what a method is for means rewriting its summary to match.
+- If you can't find a reason, don't make one up: leave the summary out and report the method.
+  Report any method that traces back to no requirement or user story too, with what calls it.
+
+Bad: "Calculates the fee by multiplying the loan amount by the rate and comparing it to the
+minimum."
+Good: "Works out the origination fee, which is added to the loan and raises the monthly payment."
 
 ## TDD — Red → Green → Refactor
 

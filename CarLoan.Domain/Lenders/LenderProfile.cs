@@ -27,6 +27,10 @@ public sealed record LenderProfile(
 
     public LenderBounds Bounds => Rules.OfType<IBoundingRule>().Aggregate(LenderBounds.None, (bounds, rule) => rule.Narrow(bounds));
 
+    /// <summary>
+    /// Finds the longest term this lender allows for a particular loan, which the buyer sees marked on the
+    /// term slider.
+    /// </summary>
     public int? MaximumLoanPeriodInMonths(Loan loan) =>
         Rules.OfType<ILoanPeriodCap>().Min(cap => cap.MaximumLoanPeriodInMonths(loan));
 }
