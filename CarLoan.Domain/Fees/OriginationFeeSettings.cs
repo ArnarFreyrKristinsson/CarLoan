@@ -17,6 +17,10 @@ public sealed record OriginationFeeSettings(
     // Must stay after Tiers, whose guard refuses an empty list or a null tier first.
     public int MinimumContractMonths { get; } = ValidateMinimumContractMonths(MinimumContractMonths, Tiers, nameof(MinimumContractMonths));
 
+    /// <summary>
+    /// Catches a fee schedule that starts after its own first tier has ended, a mistake that would leave
+    /// that tier unused.
+    /// </summary>
     private static int ValidateMinimumContractMonths(int minimumContractMonths, IReadOnlyList<FeeTier> tiers, string parameterName)
     {
         Guard.Positive(minimumContractMonths, parameterName);
