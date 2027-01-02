@@ -9,6 +9,10 @@ public sealed class LoanPricer(ILoanCalculator calculator) : ILoanPricer
 {
     private readonly ILoanCalculator _calculator = Guard.NotNull(calculator, nameof(calculator));
 
+    /// <summary>
+    /// Brings a lender's rate and fees together into what the buyer borrows and pays each month. A loan the
+    /// lender has no price for still gets an answer, with the reason.
+    /// </summary>
     public LoanPrice Price(LenderProfile lender, Loan loan)
     {
         ArgumentNullException.ThrowIfNull(lender);

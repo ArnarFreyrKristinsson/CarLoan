@@ -8,6 +8,10 @@ public sealed class MinimumDownPaymentValidator(decimal minimumDownPayment) : IL
 {
     private readonly decimal _minimumDownPayment = Guard.Positive(minimumDownPayment, nameof(minimumDownPayment));
 
+    /// <summary>
+    /// Checks that the buyer puts enough of their own money into the car for the lender to take on the
+    /// loan.
+    /// </summary>
     public LoanRuleResult Evaluate(Loan loan)
     {
         ArgumentNullException.ThrowIfNull(loan);
@@ -18,6 +22,10 @@ public sealed class MinimumDownPaymentValidator(decimal minimumDownPayment) : IL
             new Params { [LoanRuleParameter.Minimum] = _minimumDownPayment });
     }
 
+    /// <summary>
+    /// Contributes the smallest down payment the lender accepts, where the down payment slider starts. It
+    /// also counts towards the lowest price worth offering.
+    /// </summary>
     public LenderBounds Narrow(LenderBounds bounds)
     {
         ArgumentNullException.ThrowIfNull(bounds);
