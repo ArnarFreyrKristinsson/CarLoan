@@ -131,9 +131,42 @@ public class MultiLenderLoanApplicationServiceTests
     }
 
     [Fact]
+    public void EvaluateLoanRequest_ReportsPaymentFee_WhenThereIsNoPayment()
+    {
+        var lender = Lenders(_paymentFeeService.EvaluateLoanRequest(_defaultRequest with { LoanPeriodInMonths = 85 })).Single();
+
+        lender.MonthlyPayment.Should().BeNull();
+        lender.PaymentFee.Should().Be(300m);
+    }
+
+    [Fact]
     public void CalculateLoanFigures_ReportsLoanFigures_WhenAmountsAreWellFormed()
     {
         _service.CalculateLoanFigures(5_000_000m, 1_000_000m).Should().Be(new LoanFigures(4_000_000m, 80m, 20m));
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(-1, 0)]
+    [InlineData(1_000_000_000_000.01, 0)]
+    [InlineData(2_000_000, -1)]
+    [InlineData(2_000_000, 2_000_000.01)]
+    [InlineData(1_000_000_000_000.01, 1_000_000_000_000.01)]
+    public void CalculateLoanFigures_ReturnsNull_WhenAnAmountIsOutOfBoundsOrDownPaymentExceedsPrice(decimal purchasePrice, decimal downPayment)
+    {
+        _service.CalculateLoanFigures(purchasePrice, downPayment).Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(0.01, 0, 0.01, 100, 0)]
+    [InlineData(1_000_000_000_000, 0, 1_000_000_000_000, 100, 0)]
+    [InlineData(2_000_000, 1_999_999.99, 0.01, 0.0000005, 99.9999995)]
+    public void CalculateLoanFigures_ReportsLoanFigures_WhenAmountsAreAtTheirLimits(
+        decimal purchasePrice, decimal downPayment,
+        decimal expectedLoanAmount, decimal expectedRatio, decimal expectedDownPaymentShare)
+    {
+        _service.CalculateLoanFigures(purchasePrice, downPayment)
+            .Should().Be(new LoanFigures(expectedLoanAmount, expectedRatio, expectedDownPaymentShare));
     }
 
     [Theory]

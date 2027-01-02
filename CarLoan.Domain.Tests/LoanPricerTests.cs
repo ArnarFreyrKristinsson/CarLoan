@@ -46,4 +46,16 @@ public class LoanPricerTests
     {
         _pricer.Price(_lender, Loans.Create()).TotalInterest.Should().Be(408_109.28m);
     }
+
+    [Fact]
+    public void Price_ReportsPrincipalButNoPayment_WhenScheduleHasNoRateForRatio()
+    {
+        var price = _pricer.Price(_lender, Loans.Create(downPayment: 100_000m));
+
+        price.InterestRate.Should().BeNull();
+        price.Principal.Should().Be(1_963_300m);
+        price.MonthlyPayment.Should().BeNull();
+        price.TotalInterest.Should().BeNull();
+        price.PricingGaps.Should().Equal(new PricingGap(PricingGapCode.InterestRate, 0m, 90m));
+    }
 }

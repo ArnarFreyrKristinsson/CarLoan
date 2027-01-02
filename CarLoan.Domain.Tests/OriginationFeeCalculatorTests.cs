@@ -166,4 +166,12 @@ public class OriginationFeeCalculatorTests
 
         Assert.False(fee.MinimumFeeApplied);
     }
+
+    [Fact]
+    public void Calculate_ReportsMinimumFeeNotApplied_WhenFeeEqualsMinimum()
+    {
+        var fee = _calculator.Calculate(CreateLoan(12, VehicleCategory.PetrolOrDiesel))!;
+
+        Assert.False(fee.MinimumFeeApplied);
+    }
 }

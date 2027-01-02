@@ -43,6 +43,16 @@ public class LoanRequestMapperTests
     }
 
     [Theory]
+    [InlineData(null)]
+    [InlineData(-1)]
+    [InlineData(7)]
+    public void ToLoan_MapsNewCarAsAgeZero_WhenCarIsNew(int? carAgeInYears)
+    {
+        LoanRequestMapper.ToLoan(Requests.Create(carCondition: RequestedCarCondition.New, carAgeInYears: carAgeInYears))
+            .Car.Should().Be(new Car(CarCondition.New, VehicleCategory.PetrolOrDiesel, 0));
+    }
+
+    [Theory]
     [InlineData(RequestedVehicleCategory.PetrolOrDiesel, VehicleCategory.PetrolOrDiesel)]
     [InlineData(RequestedVehicleCategory.PlugInHybrid, VehicleCategory.PlugInHybrid)]
     [InlineData(RequestedVehicleCategory.ElectricOrHydrogen, VehicleCategory.ElectricOrHydrogen)]

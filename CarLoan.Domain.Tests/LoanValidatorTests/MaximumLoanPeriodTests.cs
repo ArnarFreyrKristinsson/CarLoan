@@ -96,6 +96,17 @@ public class MaximumLoanPeriodTests
     }
 
     [Fact]
+    public void Evaluate_ReturnsGeneralLimitParameters_WhenUsedCarAtThresholdExceedsGeneralLimit()
+    {
+        var result = _validator.Evaluate(CreateLoan(CarCondition.Used, 85, 400_000m));
+
+        result.Parameters.Should().BeEquivalentTo(new Dictionary<LoanRuleParameter, decimal>
+        {
+            [LoanRuleParameter.MaximumLoanPeriodMonths] = 84m
+        });
+    }
+
+    [Fact]
     public void Evaluate_ReturnsNullParameters_WhenLoanPeriodIsValid()
     {
         var result = _validator.Evaluate(Loans.Create());
