@@ -34,7 +34,7 @@ if ($Verdict -eq 'Killable') {
     $attempts = @(Read-Pass 'attempts')
     $attempt = $attempts | Where-Object { $_.key -eq $Key } | Select-Object -First 1
     if (-not $attempt) {
-        $attempt = [pscustomobject]@{ key = $Key; used = 0; hinted = $false; killed = $false }
+        $attempt = [pscustomobject]@{ key = $Key; used = 0; hinted = $false; tested = $false; blocks = @() }
         $attempts += $attempt
     }
     $attempt.hinted = $true
